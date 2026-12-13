@@ -1317,4 +1317,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String registrationHasResult(String name, String discipline) {
     return '$name hat ein Ergebnis in $discipline. Lösche es zuerst.';
   }
+
+  @override
+  String get scoreboardFullScreen => 'Vollbild';
+
+  @override
+  String get scoreboardExitFullScreen => 'Vollbild beenden';
 }

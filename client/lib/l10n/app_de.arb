@@ -330,5 +330,7 @@
   "scoreboardFollow": "Neueste Ergebnisse",
   "scoreboardView": "Ansicht",
   "scoreboardClose": "Anzeigetafel schließen",
-  "registrationHasResult": "{name} hat ein Ergebnis in {discipline}. Lösche es zuerst."
+  "registrationHasResult": "{name} hat ein Ergebnis in {discipline}. Lösche es zuerst.",
+  "scoreboardFullScreen": "Vollbild",
+  "scoreboardExitFullScreen": "Vollbild beenden"
 }

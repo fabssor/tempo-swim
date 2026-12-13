@@ -1297,4 +1297,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String registrationHasResult(String name, String discipline) {
     return '$name has a result in $discipline. Clear it first.';
   }
+
+  @override
+  String get scoreboardFullScreen => 'Full screen';
+
+  @override
+  String get scoreboardExitFullScreen => 'Exit full screen';
 }

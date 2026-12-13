@@ -96,7 +96,7 @@ Prerequisites (Ubuntu):
 
 ```bash
 sudo apt install build-essential clang cmake ninja-build pkg-config git \
-  libgtk-3-dev liblzma-dev protobuf-compiler libprotobuf-dev \
+  libgtk-3-dev libx11-dev libxi-dev liblzma-dev protobuf-compiler libprotobuf-dev \
   libsqlite3-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev
 ```
 

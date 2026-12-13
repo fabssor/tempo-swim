@@ -991,5 +991,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "scoreboardFullScreen": "Full screen",
+  "scoreboardExitFullScreen": "Exit full screen"
 }

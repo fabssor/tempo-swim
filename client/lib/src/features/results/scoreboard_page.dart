@@ -12,15 +12,16 @@ import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
 import '../competition/competition_provider.dart';
 import '../participants/participants_provider.dart';
+import 'full_screen.dart';
 import 'ranking_view.dart';
 import 'results_provider.dart';
 
 /// What the scoreboard shows.
 enum _Mode { latest, discipline, overall }
 
-/// The results for an audience: the whole window, large dark text, updated
-/// live. A list longer than the window scrolls through by itself. Escape
-/// closes it.
+/// The results for an audience: full screen, large dark text, updated live. A
+/// list longer than the screen scrolls through by itself. F11 leaves and
+/// enters full screen, Escape closes the scoreboard.
 class ScoreboardPage extends ConsumerStatefulWidget {
   const ScoreboardPage({super.key, required this.competitionId});
 
@@ -43,15 +44,24 @@ class _ScoreboardPageState extends ConsumerState<ScoreboardPage> {
   final _scroll = ScrollController();
   late final Timer _timer;
 
+  late final FullScreen _window = ref.read(fullScreenProvider);
+
+  /// Restored when the scoreboard closes.
+  late final bool _wasFullScreen;
+  bool _fullScreen = true;
+
   @override
   void initState() {
     super.initState();
+    _wasFullScreen = _window.isOn;
+    _window.set(true);
     _timer = Timer.periodic(_pageTime, (_) => _turnPage());
   }
 
   @override
   void dispose() {
     _timer.cancel();
+    _window.set(_wasFullScreen);
     _scroll.dispose();
     super.dispose();
   }
@@ -65,6 +75,11 @@ class _ScoreboardPageState extends ConsumerState<ScoreboardPage> {
         ? 0.0
         : (position.pixels + position.viewportDimension * 0.85).clamp(0.0, position.maxScrollExtent);
     _scroll.animateTo(next, duration: const Duration(milliseconds: 700), curve: Curves.easeInOut);
+  }
+
+  void _toggleFullScreen() {
+    setState(() => _fullScreen = !_fullScreen);
+    _window.set(_fullScreen);
   }
 
   void _show(_Mode mode, [Int64? disciplineId]) {
@@ -85,7 +100,10 @@ class _ScoreboardPageState extends ConsumerState<ScoreboardPage> {
     return Theme(
       data: AppTheme.dark(),
       child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop()},
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
+          const SingleActivator(LogicalKeyboardKey.f11): _toggleFullScreen,
+        },
         child: Focus(
           autofocus: true,
           child: MediaQuery(
@@ -150,6 +168,11 @@ class _ScoreboardPageState extends ConsumerState<ScoreboardPage> {
                 ),
                 _viewMenu(context, disciplines),
                 const SizedBox(width: Space.s),
+                IconButton(
+                  tooltip: _fullScreen ? l.scoreboardExitFullScreen : l.scoreboardFullScreen,
+                  icon: Icon(_fullScreen ? Icons.fullscreen_exit : Icons.fullscreen),
+                  onPressed: _toggleFullScreen,
+                ),
                 IconButton(
                   tooltip: l.scoreboardClose,
                   icon: const Icon(Icons.close),

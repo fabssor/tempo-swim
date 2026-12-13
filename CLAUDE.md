@@ -21,9 +21,6 @@ Next, in this order (see requirements §5):
 1. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
 
-Open: the scoreboard fills the app window but does not switch the window to full screen
-(needs a plugin such as `window_manager` or code in both platform runners).
-
 ## Commands
 
 ```bash
@@ -90,3 +87,5 @@ passes, `flutter analyze` is clean, `flutter test` and the integration tests pas
   default is `TEMPO_USE_SYSTEM_DROGON=OFF` (FetchContent).
 - Development is on WSL2. The Windows Flutter build must run on Windows itself.
 - Times are integers (milliseconds), never floating point.
+- `window_manager` (scoreboard full screen) calls native code directly: go through
+  `fullScreenProvider` and override it in tests.

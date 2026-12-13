@@ -2080,6 +2080,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} has a result in {discipline}. Clear it first.'**
   String registrationHasResult(String name, String discipline);
+
+  /// No description provided for @scoreboardFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get scoreboardFullScreen;
+
+  /// No description provided for @scoreboardExitFullScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit full screen'**
+  String get scoreboardExitFullScreen;
 }
 
 class _AppLocalizationsDelegate

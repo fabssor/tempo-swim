@@ -11,6 +11,7 @@ import 'package:tempo_client/src/api/api_client.dart';
 import 'package:tempo_client/src/api/event_stream.dart';
 import 'package:tempo_client/src/connection/server_connection.dart';
 import 'package:tempo_client/src/features/competition/competition_provider.dart';
+import 'package:tempo_client/src/features/results/full_screen.dart';
 import 'package:tempo_client/src/features/results/results_tab.dart';
 import 'package:tempo_client/src/features/results/scoreboard_page.dart';
 import 'package:tempo_client/src/features/results/times_tab.dart';
@@ -88,6 +89,16 @@ class FakeServer {
   }
 }
 
+class FakeFullScreen implements FullScreen {
+  @override
+  var isOn = false;
+
+  @override
+  void set(bool on) => isOn = on;
+}
+
+final window = FakeFullScreen();
+
 Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake]) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
@@ -96,6 +107,7 @@ Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake]) as
   final api = ApiClient(Uri.parse('http://fake'), clientName: 'test', httpClient: MockClient(server.handle));
   await tester.pumpWidget(ProviderScope(
     overrides: [
+      fullScreenProvider.overrideWithValue(window),
       apiProvider.overrideWithValue(api),
       eventStreamProvider.overrideWithValue(EventStream(Uri.parse('http://fake/events'))),
     ],
@@ -214,8 +226,17 @@ void main() {
     expect(find.text('Test, Berta'), findsOneWidget);
     expect(find.text('Test, Carla'), findsNothing);
 
+    expect(window.isOn, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.f11);
+    await tester.pumpAndSettle();
+    expect(window.isOn, isFalse);
+    await tester.tap(find.byTooltip('Full screen'));
+    await tester.pumpAndSettle();
+    expect(window.isOn, isTrue);
+
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.byType(ScoreboardPage), findsNothing);
+    expect(window.isOn, isFalse);
   });
 }

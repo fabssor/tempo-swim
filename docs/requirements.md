@@ -122,8 +122,7 @@ leaderboards. Several devices on the local network share one server.
 4. Heat and lane assignment: random seeding, reseeding, manual editing. *(done)*
 5. Time entry per heat: time or DNS, DNF or DSQ. *(done)*
 6. Leaderboards per discipline and category, and overall. *(done)*
-7. **Scoreboard view** in the client (full screen, live updates). *(fills the app window;
-   switching the window itself to full screen is open)*
+7. **Scoreboard view** in the client (full screen, live updates). *(done)*
 8. Printing or PDF export of start lists and results, generated **on the client**.
 9. Change log view.
 10. Start page: work "On this computer" (with a data folder of choice) or connect to a
