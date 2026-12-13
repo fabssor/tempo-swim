@@ -13,6 +13,7 @@ import 'package:tempo_client/src/features/competition/competition_page.dart';
 import 'package:tempo_client/src/features/competitions/competitions_page.dart';
 import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/l10n/app_localizations.dart';
 import 'package:tempo_client/src/theme/app_theme.dart';
 
 import 'l10n.dart';
@@ -40,12 +41,27 @@ class ListServer {
       final created = Competition(id: Int64(99), name: body.name, date: body.date, revision: Int64(7));
       return http.Response(jsonEncode(created.toProto3Json()), 201);
     }
+    final id = Int64.tryParseInt(path.replaceFirst('competitions/', ''));
+    final index = competitions.indexWhere((c) => c.id == id);
+    if (request.method == 'PUT' && index >= 0) {
+      writes.add(request.body);
+      final body = UpdateCompetitionRequest()..mergeFromProto3Json(jsonDecode(request.body));
+      final updated = Competition(
+          id: id!, name: body.name, date: body.date, location: body.location, revision: Int64(8));
+      competitions[index] = updated;
+      return http.Response(jsonEncode(updated.toProto3Json()), 200);
+    }
+    if (request.method == 'DELETE' && index >= 0) {
+      writes.add('DELETE $path');
+      competitions.removeAt(index);
+      return http.Response('', 204);
+    }
     return http.Response(jsonEncode({'code': 'not_found', 'message': ApiClient.unknownEndpointMessage}), 404);
   }
 }
 
-Future<void> pumpPage(WidgetTester tester, ListServer server, {Duration? Function(int, Object)? retry}) async {
-  tester.view.physicalSize = const Size(1400, 1000);
+Future<void> pumpPage(WidgetTester tester, ListServer server, {Duration? Function(int, Object)? retry, Size size = const Size(1400, 1000), Locale? locale}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
@@ -58,6 +74,8 @@ Future<void> pumpPage(WidgetTester tester, ListServer server, {Duration? Functio
     ],
     child: MaterialApp(
       localizationsDelegates: localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: locale,
       theme: AppTheme.light(),
       home: const CompetitionsPage(),
     ),
@@ -115,5 +133,66 @@ void main() {
 
     expect(jsonDecode(server.writes.single), containsPair('name', 'Winter meet'));
     expect(find.byType(CompetitionPage), findsOneWidget);
+  });
+
+  testWidgets('a competition is edited from the list', (tester) async {
+    final server = ListServer([Competition(id: Int64(1), name: 'Spring meet', location: 'City pool')]);
+    await pumpPage(tester, server);
+    await tester.tap(find.text('Edit competition'));
+    await tester.pumpAndSettle();
+    // The dialog, not the competition itself.
+    expect(find.byType(CompetitionPage), findsNothing);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Summer meet');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(jsonDecode(server.writes.single),
+        allOf(containsPair('name', 'Summer meet'), containsPair('location', 'City pool')));
+    expect(find.text('Summer meet'), findsOneWidget);
+    expect(find.text('Spring meet'), findsNothing);
+  });
+
+  testWidgets('a competition is deleted from the list after asking', (tester) async {
+    final server = ListServer(
+        [Competition(id: Int64(1), name: 'Spring meet'), Competition(id: Int64(2), name: 'Autumn meet')]);
+    await pumpPage(tester, server);
+
+    Future<void> askToDelete() async {
+      await tester.tap(find.descendant(
+          of: find.widgetWithText(ListTile, 'Spring meet'), matching: find.text('Edit competition')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Delete competition'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete competition?'), findsOneWidget);
+    }
+
+    await askToDelete();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(server.writes, isEmpty);
+    expect(find.text('Spring meet'), findsOneWidget);
+
+    await askToDelete();
+    await tester.tap(find.widgetWithText(FilledButton, 'Delete competition'));
+    await tester.pumpAndSettle();
+    expect(server.writes, ['DELETE competitions/1']);
+    expect(find.text('Spring meet'), findsNothing);
+    expect(find.text('Autumn meet'), findsOneWidget);
+  });
+
+  testWidgets('the list fits a narrow window in German', (tester) async {
+    await pumpPage(
+        tester,
+        ListServer([
+          Competition(
+              id: Int64(1),
+              name: 'Offene Vereinsmeisterschaften der Schwimmabteilung',
+              date: '2027-03-14',
+              location: 'Hallenbad an der Stadthalle'),
+        ]),
+        size: const Size(700, 600),
+        locale: const Locale('de'));
+    expect(find.text('Wettkampf bearbeiten'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

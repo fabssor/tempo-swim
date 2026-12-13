@@ -7,7 +7,6 @@ import '../../l10n/l10n.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/messages.dart';
-import '../competitions/competition_dialog.dart';
 import '../heats/heats_tab.dart';
 import '../participants/participants_tab.dart';
 import '../participants/registration_tab.dart';
@@ -62,39 +61,6 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
     return sections;
   }
 
-  Future<void> _edit(BuildContext context, WidgetRef ref, CompetitionSetup setup) async {
-    final c = setup.competition;
-    final input = await showDialog<CompetitionInput>(
-      context: context,
-      builder: (_) => CompetitionDialog(
-          initial: CompetitionInput(name: c.name, date: c.date, location: c.location),
-          onDelete: () => _delete(context, ref, setup)),
-    );
-    if (input == null) return;
-    try {
-      await ref
-          .read(competitionProvider(competitionId).notifier)
-          .updateDetails(name: input.name, date: input.date, location: input.location);
-    } catch (e) {
-      if (context.mounted) showError(context, context.l10n.errorSaveCompetition, e);
-    }
-  }
-
-  Future<void> _delete(BuildContext context, WidgetRef ref, CompetitionSetup setup) async {
-    final l = context.l10n;
-    final ok = await confirm(context,
-        title: l.competitionDeleteTitle,
-        message: l.competitionDeleteMessage(setup.competition.name),
-        action: l.competitionDeleteAction);
-    if (!ok) return;
-    try {
-      await ref.read(competitionProvider(competitionId).notifier).delete();
-      if (context.mounted) Navigator.of(context).pop();
-    } catch (e) {
-      if (context.mounted) showError(context, l.errorDeleteCompetition, e);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final setup = ref.watch(competitionProvider(competitionId));
@@ -135,13 +101,6 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
               onTap: () => setState(() => _section = i),
             ),
       ],
-      titleAction: !editable
-          ? null
-          : OutlinedButton.icon(
-              onPressed: () => _edit(context, ref, data),
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l.competitionEdit),
-            ),
       body: AsyncValueView(
         value: setup,
         onRetry: () => ref.invalidate(competitionProvider(competitionId)),

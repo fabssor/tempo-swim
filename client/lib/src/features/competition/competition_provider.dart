@@ -74,14 +74,6 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
   // --- Mutations. The server's answer is applied right away; the matching
   // live event arrives shortly after and is ignored as already applied. ---
 
-  Future<void> updateDetails({required String name, required String date, required String location}) async {
-    final updated = await api.updateCompetition(
-        competitionId, UpdateCompetitionRequest(name: name, date: date, location: location));
-    applyLocal((s) => _withCompetition(s, updated));
-  }
-
-  Future<void> delete() => api.deleteCompetition(competitionId);
-
   Future<void> setAgeGroups(List<AgeGroup> groups) async {
     final updated = await api.setAgeGroups(competitionId, groups);
     applyLocal((s) => _withCompetition(s, updated));

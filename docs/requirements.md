@@ -119,7 +119,7 @@ leaderboards. Several devices on the local network share one server.
 ## 5. Client features (version 1)
 
 1. Create, edit and delete a competition: disciplines, lanes per discipline, age group
-   generation. *(done, except editing from the overview)*
+   generation. *(done)*
    - **Edit from the overview:** the "Edit competition" button (name, date, location,
      delete) moves from the competition's page to its entry in the list of competitions.
 2. Manage participants and clubs, and import them from a previous competition.

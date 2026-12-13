@@ -35,8 +35,42 @@ class CompetitionsPage extends ConsumerWidget {
     }
   }
 
+  Future<void> _edit(BuildContext context, WidgetRef ref, Competition c) async {
+    final input = await showDialog<CompetitionInput>(
+      context: context,
+      builder: (_) => CompetitionDialog(
+          initial: CompetitionInput(name: c.name, date: c.date, location: c.location),
+          onDelete: () => _delete(context, ref, c)),
+    );
+    if (input == null) return;
+    try {
+      await ref
+          .read(competitionsProvider.notifier)
+          .updateDetails(c.id, name: input.name, date: input.date, location: input.location);
+    } catch (e) {
+      if (context.mounted) showError(context, context.l10n.errorSaveCompetition, e);
+    }
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref, Competition c) async {
+    final l = context.l10n;
+    final ok = await confirm(context,
+        title: l.competitionDeleteTitle,
+        message: l.competitionDeleteMessage(c.name),
+        action: l.competitionDeleteAction);
+    if (!ok) return;
+    try {
+      await ref.read(competitionsProvider.notifier).delete(c.id);
+    } catch (e) {
+      if (context.mounted) showError(context, l.errorDeleteCompetition, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The list builders below have their own context, which may be gone by
+    // the time a dialog closes.
+    final pageContext = context;
     final competitions = ref.watch(competitionsProvider);
     final l = context.l10n;
 
@@ -84,6 +118,7 @@ class CompetitionsPage extends ConsumerWidget {
                             key: ValueKey(list[i].id),
                             competition: list[i],
                             onOpen: () => Navigator.of(context).push(CompetitionPage.route(list[i].id)),
+                            onEdit: () => _edit(pageContext, ref, list[i]),
                           ),
                         ],
                       ],
@@ -100,10 +135,11 @@ class CompetitionsPage extends ConsumerWidget {
 }
 
 class _CompetitionTile extends StatelessWidget {
-  const _CompetitionTile({super.key, required this.competition, required this.onOpen});
+  const _CompetitionTile({super.key, required this.competition, required this.onOpen, required this.onEdit});
 
   final Competition competition;
   final VoidCallback onOpen;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -128,7 +164,18 @@ class _CompetitionTile extends StatelessWidget {
           if (c.location.isNotEmpty) _Meta(icon: Icons.place_outlined, text: c.location, style: muted),
         ],
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OutlinedButton.icon(
+            onPressed: onEdit,
+            icon: const Icon(Icons.edit_outlined),
+            label: Text(context.l10n.competitionEdit),
+          ),
+          const SizedBox(width: Space.m),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
       onTap: onOpen,
     );
   }

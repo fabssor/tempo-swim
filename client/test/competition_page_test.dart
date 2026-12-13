@@ -56,14 +56,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Participants'), findsNWidgets(2));
 
-    // Deleting is offered in the edit dialog, and asks first.
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Edit competition'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Delete competition'));
-    await tester.pumpAndSettle();
-    expect(find.text('Delete competition?'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    // Editing is offered in the list of competitions, not here.
+    expect(find.text('Edit competition'), findsNothing);
 
     await tester.tap(find.text('All competitions'));
     await tester.pumpAndSettle();

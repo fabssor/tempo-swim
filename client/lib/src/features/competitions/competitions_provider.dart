@@ -1,3 +1,4 @@
+import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_client.dart';
@@ -31,6 +32,19 @@ class CompetitionsNotifier extends LiveNotifier<List<Competition>> {
         CreateCompetitionRequest(name: name, date: date, location: location));
     applyLocal((current) => _upsert(current, created));
     return created;
+  }
+
+  Future<void> updateDetails(Int64 id,
+      {required String name, required String date, required String location}) async {
+    final updated = await api.updateCompetition(
+        id, UpdateCompetitionRequest(name: name, date: date, location: location));
+    // Not added again if another device has deleted it in the meantime.
+    applyLocal((current) => current.any((c) => c.id == id) ? _upsert(current, updated) : current);
+  }
+
+  Future<void> delete(Int64 id) async {
+    await api.deleteCompetition(id);
+    applyLocal((current) => current.where((c) => c.id != id).toList());
   }
 
   static List<Competition> _upsert(List<Competition> current, Competition competition) {

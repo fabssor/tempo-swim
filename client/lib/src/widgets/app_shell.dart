@@ -26,7 +26,6 @@ class AppShell extends StatelessWidget {
     super.key,
     this.title,
     this.subtitle,
-    this.titleAction,
     this.back,
     required this.entries,
     required this.body,
@@ -41,8 +40,6 @@ class AppShell extends StatelessWidget {
   /// Null: no top bar (the page's own header says it all).
   final String? title;
   final String? subtitle;
-  /// Action on what [title] names; placed right next to it.
-  final Widget? titleAction;
 
   /// Entry above [entries] that leads one level up.
   final SidebarEntry? back;
@@ -68,27 +65,20 @@ class AppShell extends StatelessWidget {
                       automaticallyImplyLeading: false,
                       toolbarHeight: 72,
                       titleSpacing: Space.l,
-                      title: Row(
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Flexible(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(title!,
-                                      overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall),
-                                ),
-                                if (subtitle != null)
-                                  Text(subtitle!,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                              ],
-                            ),
+                          Semantics(
+                            header: true,
+                            child: Text(title!,
+                                overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall),
                           ),
-                          if (titleAction != null) ...[const SizedBox(width: Space.l), titleAction!],
+                          if (subtitle != null)
+                            Text(subtitle!,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium
+                                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                         ],
                       ),
                     ),

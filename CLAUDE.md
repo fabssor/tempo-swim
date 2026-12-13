@@ -6,7 +6,7 @@ Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) a
 ## Status (2026-12-13)
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
-age groups) end to end. Clubs, participants, registrations and import from a previous
+age groups) end to end; competitions are edited and deleted from the list of competitions. Clubs, participants, registrations and import from a previous
 competition end to end (incl. the per-discipline lock, requirements §4.5). Navigation is a dark
 indigo sidebar (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
 new sections are sidebar entries). Competition sections: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
@@ -19,7 +19,6 @@ folder; checkbox to allow other devices, otherwise loopback only) or "Connect to
 
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements 4.8 and §5:
-   - edit competitions from the overview
    - time entry one heat per page, with a warning for unlikely times
    - time gaps and running totals in the rankings (Results page and scoreboard), next
      heats on the scoreboard
