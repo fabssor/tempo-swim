@@ -1228,4 +1228,93 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDark => 'Dunkel';
+
+  @override
+  String get tabTimes => 'Zeiten';
+
+  @override
+  String get tabResults => 'Ergebnisse';
+
+  @override
+  String get timesSubtitle =>
+      'Zeit eingeben und mit Enter bestätigen: 10245 bedeutet 1:02.45. DNS, DNF und DSQ gehen auch.';
+
+  @override
+  String get timesRegistered => 'Gemeldete Schwimmer';
+
+  @override
+  String timesEntered(int done, int total) {
+    return '$done von $total erfasst';
+  }
+
+  @override
+  String resultFieldLabel(String name) {
+    return 'Ergebnis von $name';
+  }
+
+  @override
+  String get resultInvalid => 'Keine gültige Zeit';
+
+  @override
+  String resultMenu(String name) {
+    return 'Status von $name';
+  }
+
+  @override
+  String get statusDns => 'Nicht gestartet (DNS)';
+
+  @override
+  String get statusDnf => 'Nicht beendet (DNF)';
+
+  @override
+  String get statusDsq => 'Disqualifizieren (DSQ)…';
+
+  @override
+  String get resultClear => 'Ergebnis löschen';
+
+  @override
+  String dsqTitle(String name) {
+    return '$name disqualifizieren?';
+  }
+
+  @override
+  String get dsqReason => 'Grund (optional)';
+
+  @override
+  String get dsqAction => 'Disqualifizieren';
+
+  @override
+  String get errorSaveResult => 'Ergebnis konnte nicht gespeichert werden';
+
+  @override
+  String get resultsSubtitle => 'Wertung je Kategorie, live aktualisiert.';
+
+  @override
+  String get resultsOverall => 'Gesamtwertung';
+
+  @override
+  String get resultsIncomplete => 'unvollständig';
+
+  @override
+  String get resultsNoCategory => 'Keine Altersklasse: nicht gewertet';
+
+  @override
+  String get resultsNone => 'Noch keine Ergebnisse';
+
+  @override
+  String get scoreboardOpen => 'Anzeigetafel';
+
+  @override
+  String get scoreboardFollow => 'Neueste Ergebnisse';
+
+  @override
+  String get scoreboardView => 'Ansicht';
+
+  @override
+  String get scoreboardClose => 'Anzeigetafel schließen';
+
+  @override
+  String registrationHasResult(String name, String discipline) {
+    return '$name hat ein Ergebnis in $discipline. Lösche es zuerst.';
+  }
 }

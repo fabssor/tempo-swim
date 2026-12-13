@@ -1208,4 +1208,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDark => 'Dark';
+
+  @override
+  String get tabTimes => 'Times';
+
+  @override
+  String get tabResults => 'Results';
+
+  @override
+  String get timesSubtitle =>
+      'Type a time and press Enter: 10245 means 1:02.45. DNS, DNF and DSQ work too.';
+
+  @override
+  String get timesRegistered => 'Registered swimmers';
+
+  @override
+  String timesEntered(int done, int total) {
+    return '$done of $total entered';
+  }
+
+  @override
+  String resultFieldLabel(String name) {
+    return 'Result of $name';
+  }
+
+  @override
+  String get resultInvalid => 'Not a time';
+
+  @override
+  String resultMenu(String name) {
+    return 'Status of $name';
+  }
+
+  @override
+  String get statusDns => 'Did not start (DNS)';
+
+  @override
+  String get statusDnf => 'Did not finish (DNF)';
+
+  @override
+  String get statusDsq => 'Disqualify (DSQ)…';
+
+  @override
+  String get resultClear => 'Clear result';
+
+  @override
+  String dsqTitle(String name) {
+    return 'Disqualify $name?';
+  }
+
+  @override
+  String get dsqReason => 'Reason (optional)';
+
+  @override
+  String get dsqAction => 'Disqualify';
+
+  @override
+  String get errorSaveResult => 'Could not save the result';
+
+  @override
+  String get resultsSubtitle => 'Rankings per category, updated live.';
+
+  @override
+  String get resultsOverall => 'Overall';
+
+  @override
+  String get resultsIncomplete => 'incomplete';
+
+  @override
+  String get resultsNoCategory => 'No age group: not ranked';
+
+  @override
+  String get resultsNone => 'No results yet';
+
+  @override
+  String get scoreboardOpen => 'Scoreboard';
+
+  @override
+  String get scoreboardFollow => 'Latest results';
+
+  @override
+  String get scoreboardView => 'View';
+
+  @override
+  String get scoreboardClose => 'Close scoreboard';
+
+  @override
+  String registrationHasResult(String name, String discipline) {
+    return '$name has a result in $discipline. Clear it first.';
+  }
 }

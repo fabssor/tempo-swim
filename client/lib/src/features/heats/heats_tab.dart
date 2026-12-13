@@ -11,8 +11,10 @@ import '../../generated/tempo/v1/participant.pb.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
+import '../../widgets/discipline_chips.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/swimmer_label.dart';
 import '../competition/competition_provider.dart';
 import '../participants/participants_provider.dart';
 import 'heats_provider.dart';
@@ -145,7 +147,16 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
         children: [
           SectionHeader(l.tabHeats, subtitle: l.heatsSubtitle),
           const SizedBox(height: Space.s),
-          _disciplineChips(all),
+          DisciplineChips(
+            disciplines: widget.setup.disciplines,
+            selected: discipline.id,
+            // Checked: swimmers are assigned.
+            checked: (d) => all.of(d.id).any((h) => h.lanes.isNotEmpty),
+            onSelected: (id) => setState(() {
+              _disciplineId = id;
+              _selected = null;
+            }),
+          ),
           const SizedBox(height: Space.m),
           _toolbar(all, discipline, heats, registered),
           if (selectedSwimmer != null) ...[
@@ -186,36 +197,6 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _disciplineChips(CompetitionHeats all) {
-    final l = context.l10n;
-    final current = _discipline;
-    final scheme = Theme.of(context).colorScheme;
-    return Wrap(
-      spacing: Space.s,
-      runSpacing: Space.s,
-      children: [
-        for (final d in widget.setup.disciplines)
-          ChoiceChip(
-            label: Text(disciplineName(l, d)),
-            // A solid fill, so that the selection stands out among the checks.
-            selectedColor: scheme.primary,
-            labelStyle: d.id == current?.id ? TextStyle(color: scheme.onPrimary) : null,
-            // The check means "swimmers are assigned"; the chip's own selection
-            // checkmark would look the same, so the fill alone shows the selection.
-            showCheckmark: false,
-            avatar: all.of(d.id).any((h) => h.lanes.isNotEmpty)
-                ? Icon(Icons.check, size: 18, color: d.id == current?.id ? scheme.onPrimary : scheme.primary)
-                : null,
-            selected: d.id == current?.id,
-            onSelected: (_) => setState(() {
-              _disciplineId = d.id;
-              _selected = null;
-            }),
-          ),
-      ],
     );
   }
 
@@ -487,8 +468,8 @@ class _HeatCard extends StatelessWidget {
                           : Draggable<Int64>(
                               data: occupant.id,
                               feedback: _DragFeedback(participant: occupant),
-                              childWhenDragging: Opacity(opacity: 0.4, child: _SwimmerLabel(occupant, roster)),
-                              child: _SwimmerLabel(occupant, roster),
+                              childWhenDragging: Opacity(opacity: 0.4, child: SwimmerLabel(occupant, roster)),
+                              child: SwimmerLabel(occupant, roster),
                             ),
                     ),
                     if (occupantId != null)
@@ -563,7 +544,7 @@ class _UnassignedPanel extends StatelessWidget {
             ),
             for (final p in byCategory[category]!)
               category == null
-                  ? ListTile(dense: true, enabled: false, title: _SwimmerLabel(p, roster))
+                  ? ListTile(dense: true, enabled: false, title: SwimmerLabel(p, roster))
                   : Material(
                       color: p.id == selected ? scheme.secondaryContainer : Colors.transparent,
                       child: InkWell(
@@ -573,8 +554,8 @@ class _UnassignedPanel extends StatelessWidget {
                           child: Draggable<Int64>(
                             data: p.id,
                             feedback: _DragFeedback(participant: p),
-                            childWhenDragging: Opacity(opacity: 0.4, child: _SwimmerLabel(p, roster)),
-                            child: _SwimmerLabel(p, roster),
+                            childWhenDragging: Opacity(opacity: 0.4, child: SwimmerLabel(p, roster)),
+                            child: SwimmerLabel(p, roster),
                           ),
                         ),
                       ),
@@ -583,34 +564,6 @@ class _UnassignedPanel extends StatelessWidget {
           const SizedBox(height: Space.s),
         ],
       ),
-    );
-  }
-}
-
-/// "Adler, Anna" with birth year and club below.
-class _SwimmerLabel extends StatelessWidget {
-  const _SwimmerLabel(this.participant, this.roster);
-
-  final Participant participant;
-  final Roster roster;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final club = roster.club(participant.clubId)?.name;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(participantName(participant), overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
-        Text(
-          ['${participant.birthYear}', ?club].join(' · '),
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabularFigures),
-        ),
-      ],
     );
   }
 }

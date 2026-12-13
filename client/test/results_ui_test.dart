@@ -1,0 +1,221 @@
+import 'dart:convert';
+
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tempo_client/src/api/api_client.dart';
+import 'package:tempo_client/src/api/event_stream.dart';
+import 'package:tempo_client/src/connection/server_connection.dart';
+import 'package:tempo_client/src/features/competition/competition_provider.dart';
+import 'package:tempo_client/src/features/results/results_tab.dart';
+import 'package:tempo_client/src/features/results/scoreboard_page.dart';
+import 'package:tempo_client/src/features/results/times_tab.dart';
+import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/heat.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/result.pb.dart';
+import 'package:tempo_client/src/theme/app_theme.dart';
+
+import 'l10n.dart';
+
+final competitionId = Int64(1);
+final disciplineId = Int64(10);
+final competition = Competition(id: competitionId, name: 'Summer meet', date: '2026-06-01');
+final discipline = Discipline(
+    id: disciplineId, competitionId: competitionId, distanceM: 50, stroke: Stroke.STROKE_FREESTYLE, laneCount: 3);
+final setup = CompetitionSetup(competition: competition, disciplines: [discipline]);
+
+Participant swimmer(int id, String first) => Participant(
+    id: Int64(id),
+    competitionId: competitionId,
+    firstName: first,
+    lastName: 'Test',
+    birthYear: 2015,
+    gender: Gender.GENDER_FEMALE,
+    disciplineIds: [disciplineId]);
+
+/// Anna (lane 1) and Berta (lane 2) swim in heat 1; Carla has no lane.
+final participants = [swimmer(1, 'Anna'), swimmer(2, 'Berta'), swimmer(3, 'Carla')];
+final heats = DisciplineHeats(disciplineId: disciplineId, competitionId: competitionId, revision: Int64(1), heats: [
+  Heat(number: 1, gender: Gender.GENDER_FEMALE, lanes: [
+    LaneAssignment(lane: 1, participantId: Int64(1)),
+    LaneAssignment(lane: 2, participantId: Int64(2)),
+  ]),
+]);
+
+/// A fake server that keeps results and records the writes.
+class FakeServer {
+  final results = <Int64, Result>{};
+  final writes = <String>[];
+  var revision = 100;
+  var fail = false;
+
+  Future<http.Response> handle(http.Request request) async {
+    final path = request.url.path;
+    String json(Object message) => jsonEncode((message as dynamic).toProto3Json());
+    if (request.method == 'GET') {
+      if (path.endsWith('/heats')) return http.Response(json(HeatsList(disciplines: [heats])), 200);
+      if (path.endsWith('/clubs')) return http.Response(json(ClubList()), 200);
+      if (path.endsWith('/participants')) {
+        return http.Response(json(ParticipantList(participants: participants)), 200);
+      }
+      if (path.endsWith('/results')) return http.Response(json(ResultList(results: results.values)), 200);
+      return http.Response(json(CompetitionDetails(competition: competition, disciplines: [discipline])), 200);
+    }
+    final id = Int64.parseInt(request.url.pathSegments.last);
+    if (fail) return http.Response('{"code":"invalid_argument","message":"rejected"}', 400);
+    if (request.method == 'DELETE') {
+      writes.add('clear $id');
+      results.remove(id);
+      return http.Response('', 204);
+    }
+    final body = SetResultRequest()..mergeFromProto3Json(jsonDecode(request.body));
+    writes.add('set $id ${body.status.name.split('_').last} ${body.timeMs} ${body.dsqReason}'.trim());
+    final result = results[id] = Result(
+        competitionId: competitionId,
+        disciplineId: disciplineId,
+        participantId: id,
+        status: body.status,
+        timeMs: body.timeMs,
+        dsqReason: body.dsqReason,
+        revision: Int64(++revision));
+    return http.Response(json(result), 200);
+  }
+}
+
+Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake]) async {
+  tester.view.physicalSize = const Size(1400, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final server = fake ?? FakeServer();
+  final api = ApiClient(Uri.parse('http://fake'), clientName: 'test', httpClient: MockClient(server.handle));
+  await tester.pumpWidget(ProviderScope(
+    overrides: [
+      apiProvider.overrideWithValue(api),
+      eventStreamProvider.overrideWithValue(EventStream(Uri.parse('http://fake/events'))),
+    ],
+    child: MaterialApp(
+      localizationsDelegates: localizationsDelegates,
+      theme: AppTheme.light(),
+      home: Scaffold(body: page),
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return server;
+}
+
+Finder get fields => find.byType(TextField);
+String text(WidgetTester tester, int field) => tester.widget<TextField>(fields.at(field)).controller!.text;
+bool focused(WidgetTester tester, int field) => tester.widget<TextField>(fields.at(field)).focusNode!.hasFocus;
+
+void main() {
+  testWidgets('typing times: Enter saves and moves on', (tester) async {
+    final server = await pump(tester, TimesTab(competitionId: competitionId, setup: setup));
+    expect(find.text('Heat 1'), findsOneWidget);
+    expect(find.text('Not in a heat'), findsOneWidget);
+    expect(find.text('0 of 2 entered'), findsOneWidget);
+    expect(fields, findsNWidgets(3));
+
+    await tester.tap(fields.at(0));
+    await tester.enterText(fields.at(0), '10245');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(server.writes, ['set 1 OK 62450']);
+    expect(text(tester, 0), '1:02.45');
+    expect(focused(tester, 1), isTrue);
+    expect(find.text('1 of 2 entered'), findsOneWidget);
+
+    // Invalid input is not sent and keeps the focus.
+    await tester.enterText(fields.at(1), '99');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('Not a time'), findsOneWidget);
+    expect(focused(tester, 1), isTrue);
+    expect(server.writes, hasLength(1));
+
+    // Leaving the field saves too.
+    await tester.enterText(fields.at(1), 'dns');
+    await tester.tap(fields.at(2));
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'set 2 DNS 0');
+    expect(text(tester, 1), 'DNS');
+
+    // An emptied field clears the result.
+    await tester.enterText(fields.at(0), '');
+    await tester.tap(fields.at(2));
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'clear 1');
+  });
+
+  testWidgets('disqualifying with a reason; retyping DSQ keeps it', (tester) async {
+    final server = await pump(tester, TimesTab(competitionId: competitionId, setup: setup));
+    await tester.tap(find.byTooltip('Status of Anna Test'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Disqualify (DSQ)…'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Reason (optional)'), 'False start');
+    await tester.tap(find.text('Disqualify'));
+    await tester.pumpAndSettle();
+    expect(server.writes, ['set 1 DSQ 0 False start']);
+    expect(text(tester, 0), 'DSQ');
+    expect(find.text('False start'), findsOneWidget);
+
+    await tester.enterText(fields.at(0), 'dsq');
+    await tester.tap(fields.at(1));
+    await tester.pumpAndSettle();
+    expect(server.writes, hasLength(1));
+  });
+
+  testWidgets('a rejected time is taken back', (tester) async {
+    final server = await pump(tester, TimesTab(competitionId: competitionId, setup: setup));
+    server.fail = true;
+    await tester.tap(fields.at(0));
+    await tester.enterText(fields.at(0), '30.00');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not save the result'), findsOneWidget);
+    expect(text(tester, 0), '');
+  });
+
+  testWidgets('leaderboard, overall ranking and scoreboard', (tester) async {
+    final server = FakeServer();
+    for (final (id, ms) in [(1, 31000), (2, 30000)]) {
+      server.results[Int64(id)] = Result(
+          competitionId: competitionId,
+          disciplineId: disciplineId,
+          participantId: Int64(id),
+          status: ResultStatus.RESULT_STATUS_OK,
+          timeMs: ms,
+          revision: Int64(id));
+    }
+    await pump(tester, ResultsTab(competitionId: competitionId, setup: setup), server);
+
+    double y(String name) => tester.getTopLeft(find.text('Test, $name')).dy;
+    expect(y('Berta'), lessThan(y('Anna')));
+    // Carla has no time yet: listed, without a rank.
+    expect(find.text('–'), findsOneWidget);
+
+    await tester.tap(find.text('Overall'));
+    await tester.pumpAndSettle();
+    expect(find.text('incomplete'), findsOneWidget);
+    expect(find.text('0:30.00'), findsWidgets);
+
+    await tester.tap(find.text('Scoreboard'));
+    await tester.pumpAndSettle();
+    // Follows the latest result; swimmers without one are left out.
+    expect(find.byType(ScoreboardPage), findsOneWidget);
+    expect(find.text('Summer meet'), findsOneWidget);
+    expect(find.text('50 m Freestyle'), findsOneWidget);
+    expect(find.text('Test, Berta'), findsOneWidget);
+    expect(find.text('Test, Carla'), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byType(ScoreboardPage), findsNothing);
+  });
+}

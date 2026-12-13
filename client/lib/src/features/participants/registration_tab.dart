@@ -12,6 +12,7 @@ import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../competition/competition_provider.dart';
 import '../heats/heats_provider.dart';
+import '../results/results_provider.dart';
 import 'participants_provider.dart';
 import '../../l10n/l10n.dart';
 
@@ -39,6 +40,9 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
   /// Swimmers with a lane cannot be unregistered from that discipline.
   CompetitionHeats? _heats;
 
+  /// Nor can swimmers with a result.
+  CompetitionResults? _results;
+
   RosterNotifier get _notifier => ref.read(rosterProvider(widget.competitionId).notifier);
 
   @override
@@ -58,12 +62,17 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
     }
   }
 
-  bool _isAssigned(Participant p, Discipline d) => _heats?.isAssigned(p.id, d.id) ?? false;
+  bool _hasResult(Participant p, Discipline d) => _results?.has(p.id, d.id) ?? false;
+
+  /// The server refuses to unregister such a swimmer.
+  bool _isLocked(Participant p, Discipline d) =>
+      (_heats?.isAssigned(p.id, d.id) ?? false) || _hasResult(p, d);
 
   @override
   Widget build(BuildContext context) {
     final roster = ref.watch(rosterProvider(widget.competitionId));
     _heats = ref.watch(heatsProvider(widget.competitionId)).value;
+    _results = ref.watch(resultsProvider(widget.competitionId)).value;
     return AsyncValueView(
       value: roster,
       onRetry: () => ref.invalidate(rosterProvider(widget.competitionId)),
@@ -247,17 +256,18 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
                   ? null
                   : (_) => _set(p, [
                         for (final d in disciplines)
-                          if (count != disciplines.length || _isAssigned(p, d)) d.id,
+                          if (count != disciplines.length || _isLocked(p, d)) d.id,
                       ]),
             ),
           ),
           for (final d in disciplines)
             SizedBox(
               width: _cellWidth,
-              child: _isAssigned(p, d)
-                  // In a heat: unregistering would leave an orphaned lane.
+              child: _isLocked(p, d)
                   ? Tooltip(
-                      message: l.registrationInHeat(name, disciplineName(l, d)),
+                      message: _hasResult(p, d)
+                          ? l.registrationHasResult(name, disciplineName(l, d))
+                          : l.registrationInHeat(name, disciplineName(l, d)),
                       child: Checkbox(value: true, semanticLabel: '$name: ${disciplineName(l, d)}', onChanged: null),
                     )
                   : Checkbox(

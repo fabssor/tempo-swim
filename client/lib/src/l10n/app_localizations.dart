@@ -1924,6 +1924,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark'**
   String get settingsDark;
+
+  /// No description provided for @tabTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Times'**
+  String get tabTimes;
+
+  /// No description provided for @tabResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get tabResults;
+
+  /// No description provided for @timesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a time and press Enter: 10245 means 1:02.45. DNS, DNF and DSQ work too.'**
+  String get timesSubtitle;
+
+  /// No description provided for @timesRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered swimmers'**
+  String get timesRegistered;
+
+  /// No description provided for @timesEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} entered'**
+  String timesEntered(int done, int total);
+
+  /// No description provided for @resultFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Result of {name}'**
+  String resultFieldLabel(String name);
+
+  /// No description provided for @resultInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a time'**
+  String get resultInvalid;
+
+  /// No description provided for @resultMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Status of {name}'**
+  String resultMenu(String name);
+
+  /// No description provided for @statusDns.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not start (DNS)'**
+  String get statusDns;
+
+  /// No description provided for @statusDnf.
+  ///
+  /// In en, this message translates to:
+  /// **'Did not finish (DNF)'**
+  String get statusDnf;
+
+  /// No description provided for @statusDsq.
+  ///
+  /// In en, this message translates to:
+  /// **'Disqualify (DSQ)…'**
+  String get statusDsq;
+
+  /// No description provided for @resultClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear result'**
+  String get resultClear;
+
+  /// No description provided for @dsqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disqualify {name}?'**
+  String dsqTitle(String name);
+
+  /// No description provided for @dsqReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get dsqReason;
+
+  /// No description provided for @dsqAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Disqualify'**
+  String get dsqAction;
+
+  /// No description provided for @errorSaveResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the result'**
+  String get errorSaveResult;
+
+  /// No description provided for @resultsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rankings per category, updated live.'**
+  String get resultsSubtitle;
+
+  /// No description provided for @resultsOverall.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall'**
+  String get resultsOverall;
+
+  /// No description provided for @resultsIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'incomplete'**
+  String get resultsIncomplete;
+
+  /// No description provided for @resultsNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No age group: not ranked'**
+  String get resultsNoCategory;
+
+  /// No description provided for @resultsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No results yet'**
+  String get resultsNone;
+
+  /// No description provided for @scoreboardOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoreboard'**
+  String get scoreboardOpen;
+
+  /// No description provided for @scoreboardFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest results'**
+  String get scoreboardFollow;
+
+  /// No description provided for @scoreboardView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get scoreboardView;
+
+  /// No description provided for @scoreboardClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close scoreboard'**
+  String get scoreboardClose;
+
+  /// No description provided for @registrationHasResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a result in {discipline}. Clear it first.'**
+  String registrationHasResult(String name, String discipline);
 }
 
 class _AppLocalizationsDelegate

@@ -11,12 +11,14 @@ import '../competitions/competition_dialog.dart';
 import '../heats/heats_tab.dart';
 import '../participants/participants_tab.dart';
 import '../participants/registration_tab.dart';
+import '../results/results_tab.dart';
+import '../results/times_tab.dart';
 import 'age_groups_tab.dart';
 import 'competition_provider.dart';
 import 'disciplines_tab.dart';
 
-/// One competition: disciplines, participants, registration, age groups and
-/// heats, in the order they are usually set up.
+/// One competition: disciplines, participants, registration, age groups,
+/// heats, times and results, in the order they are usually needed.
 class CompetitionPage extends ConsumerStatefulWidget {
   const CompetitionPage({super.key, required this.competitionId});
 
@@ -84,6 +86,8 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
       (Icons.how_to_reg_outlined, l.tabRegistration),
       (Icons.groups_outlined, l.tabAgeGroups),
       (Icons.pool_outlined, l.tabHeats),
+      (Icons.timer_outlined, l.tabTimes),
+      (Icons.emoji_events_outlined, l.tabResults),
     ];
     final competition = data?.competition;
 
@@ -144,6 +148,8 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
               RegistrationTab(competitionId: competitionId, setup: data),
               AgeGroupsTab(competitionId: competitionId, competition: data.competition),
               HeatsTab(competitionId: competitionId, setup: data),
+              TimesTab(competitionId: competitionId, setup: data),
+              ResultsTab(competitionId: competitionId, setup: data),
             ],
           );
         },

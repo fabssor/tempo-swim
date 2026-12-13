@@ -1,0 +1,201 @@
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter/foundation.dart' show immutable;
+
+import '../generated/tempo/v1/competition.pb.dart';
+import '../generated/tempo/v1/participant.pb.dart';
+import '../generated/tempo/v1/result.pb.dart';
+import 'heats.dart';
+import 'participants.dart';
+
+// Times, result entry and rankings. Time limits are the same as on the server
+// (server/src/domain/rules.cpp); rankings exist only on the client.
+
+const maxTimeMs = 100 * 60 * 1000 - 10;
+const maxReasonLength = 200;
+
+/// "m:ss.hh", e.g. 0:29.45.
+String formatTime(int ms) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${ms ~/ 60000}:${two(ms ~/ 1000 % 60)}.${two(ms ~/ 10 % 100)}';
+}
+
+/// What a swimmer's result is shown and typed as: a time, "DNS", "DNF", "DSQ".
+String resultText(Result r) => switch (r.status) {
+      ResultStatus.RESULT_STATUS_OK => formatTime(r.timeMs),
+      ResultStatus.RESULT_STATUS_DNS => 'DNS',
+      ResultStatus.RESULT_STATUS_DNF => 'DNF',
+      ResultStatus.RESULT_STATUS_DSQ => 'DSQ',
+      _ => '',
+    };
+
+typedef ResultEntry = ({ResultStatus status, int timeMs});
+
+/// Reads typed input: "1:02.45", "62,45", "29.4", "dsq", or digits only, where
+/// the last two are hundredths and the two before are seconds (10245 is
+/// 1:02.45). Null if [input] is none of these; one or two digits alone are
+/// rejected as ambiguous.
+ResultEntry? parseResult(String input) {
+  final text = input.trim().toUpperCase().replaceAll(',', '.');
+  final status = switch (text) {
+    'DNS' => ResultStatus.RESULT_STATUS_DNS,
+    'DNF' => ResultStatus.RESULT_STATUS_DNF,
+    'DSQ' => ResultStatus.RESULT_STATUS_DSQ,
+    _ => null,
+  };
+  if (status != null) return (status: status, timeMs: 0);
+
+  int? minutes;
+  int seconds;
+  String fraction;
+  if (RegExp(r'^\d{3,6}$').hasMatch(text)) {
+    final digits = text.padLeft(6, '0');
+    minutes = int.parse(digits.substring(0, 2));
+    seconds = int.parse(digits.substring(2, 4));
+    fraction = digits.substring(4);
+    if (seconds > 59) return null;
+  } else {
+    final match = RegExp(r'^(?:(\d{1,2}):)?(\d{1,4})\.(\d{1,2})$').firstMatch(text) ??
+        RegExp(r'^(\d{1,2}):(\d{2})()$').firstMatch(text);
+    if (match == null) return null;
+    minutes = match[1] == null ? null : int.parse(match[1]!);
+    seconds = int.parse(match[2]!);
+    fraction = match[3]!;
+    // With minutes, seconds are two digits below 60.
+    if (minutes != null && (match[2]!.length != 2 || seconds > 59)) return null;
+  }
+  final ms = ((minutes ?? 0) * 60 + seconds) * 1000 + int.parse(fraction.padRight(2, '0')) * 10;
+  if (ms <= 0 || ms > maxTimeMs) return null;
+  return (status: ResultStatus.RESULT_STATUS_OK, timeMs: ms);
+}
+
+/// Results of a competition by discipline and participant.
+typedef ResultMap = Map<(Int64 disciplineId, Int64 participantId), Result>;
+
+/// One line of a discipline ranking.
+@immutable
+class DisciplineRow {
+  const DisciplineRow(this.participant, this.result, this.rank);
+
+  final Participant participant;
+
+  /// Null: nothing entered yet.
+  final Result? result;
+
+  /// Null without a time, and for swimmers without a category.
+  final int? rank;
+}
+
+/// One line of an overall ranking.
+@immutable
+class OverallRow {
+  const OverallRow(this.participant, this.totalMs, this.rank, this.results);
+
+  final Participant participant;
+
+  /// Sum of all times; null if incomplete.
+  final int? totalMs;
+  final int? rank;
+
+  /// Per discipline in running order; null: nothing entered.
+  final List<Result?> results;
+}
+
+/// The ranking of one category.
+@immutable
+class CategoryRanking<T> {
+  const CategoryRanking(this.category, this.rows);
+
+  /// Null: swimmers whose age falls into a gap between the age groups.
+  final Category? category;
+  final List<T> rows;
+}
+
+/// Shared ranks skip the following ones (1, 2, 2, 4). [sorted] by [value].
+List<int> _ranks(List<int> sorted) {
+  final ranks = <int>[];
+  for (var i = 0; i < sorted.length; i++) {
+    ranks.add(i > 0 && sorted[i] == sorted[i - 1] ? ranks[i - 1] : i + 1);
+  }
+  return ranks;
+}
+
+/// Categories in running order, the one without a category last.
+List<CategoryRanking<T>> _byCategory<T>(
+  Competition competition,
+  Iterable<Participant> participants,
+  List<T> Function(Category? category, List<Participant> swimmers) rank,
+) {
+  final groups = <Category?, List<Participant>>{};
+  for (final p in participants) {
+    groups.putIfAbsent(categoryOf(competition, p), () => []).add(p);
+  }
+  final categories = groups.keys.toList()
+    ..sort((a, b) => a == null ? 1 : (b == null ? -1 : compareCategories(a, b)));
+  return [for (final c in categories) CategoryRanking(c, rank(c, groups[c]!..sort(compareParticipants)))];
+}
+
+/// Ranking of one discipline per category: by time, then DSQ, DNF, DNS, then
+/// swimmers without an entry (each by name).
+List<CategoryRanking<DisciplineRow>> rankDiscipline(
+  Competition competition,
+  Int64 disciplineId,
+  Iterable<Participant> participants,
+  ResultMap results,
+) {
+  final registered = participants.where((p) => p.disciplineIds.contains(disciplineId));
+  return _byCategory(competition, registered, (category, swimmers) {
+    Result? of(Participant p) => results[(disciplineId, p.id)];
+    final timed = swimmers.where((p) => of(p)?.status == ResultStatus.RESULT_STATUS_OK).toList()
+      ..sort((a, b) {
+        final byTime = of(a)!.timeMs.compareTo(of(b)!.timeMs);
+        return byTime != 0 ? byTime : compareParticipants(a, b);
+      });
+    final ranks = _ranks([for (final p in timed) of(p)!.timeMs]);
+    return [
+      for (var i = 0; i < timed.length; i++)
+        DisciplineRow(timed[i], of(timed[i]), category == null ? null : ranks[i]),
+      for (final status in const [
+        ResultStatus.RESULT_STATUS_DSQ,
+        ResultStatus.RESULT_STATUS_DNF,
+        ResultStatus.RESULT_STATUS_DNS,
+        null,
+      ])
+        for (final p in swimmers)
+          if (of(p)?.status == status) DisciplineRow(p, of(p), null),
+    ];
+  });
+}
+
+/// Overall ranking per category: the sum of the times in all disciplines of the
+/// competition. Swimmers missing any of them (not registered, nothing entered,
+/// DNS, DNF or DSQ) get no rank and are listed last. Only swimmers registered
+/// for something appear.
+List<CategoryRanking<OverallRow>> rankOverall(
+  Competition competition,
+  List<Discipline> disciplines,
+  Iterable<Participant> participants,
+  ResultMap results,
+) {
+  final starters = participants.where((p) => p.disciplineIds.isNotEmpty);
+  return _byCategory(competition, starters, (category, swimmers) {
+    List<Result?> of(Participant p) => [for (final d in disciplines) results[(d.id, p.id)]];
+    int? total(Participant p) {
+      final all = of(p);
+      if (all.isEmpty || all.any((r) => r?.status != ResultStatus.RESULT_STATUS_OK)) return null;
+      return all.fold<int>(0, (sum, r) => sum + r!.timeMs);
+    }
+
+    final complete = swimmers.where((p) => total(p) != null).toList()
+      ..sort((a, b) {
+        final byTime = total(a)!.compareTo(total(b)!);
+        return byTime != 0 ? byTime : compareParticipants(a, b);
+      });
+    final ranks = _ranks([for (final p in complete) total(p)!]);
+    return [
+      for (var i = 0; i < complete.length; i++)
+        OverallRow(complete[i], total(complete[i]), category == null ? null : ranks[i], of(complete[i])),
+      for (final p in swimmers)
+        if (total(p) == null) OverallRow(p, null, null, of(p)),
+    ];
+  });
+}

@@ -924,5 +924,72 @@
   "settingsAppearance": "Appearance",
   "settingsSystem": "System",
   "settingsLight": "Light",
-  "settingsDark": "Dark"
+  "settingsDark": "Dark",
+  "tabTimes": "Times",
+  "tabResults": "Results",
+  "timesSubtitle": "Type a time and press Enter: 10245 means 1:02.45. DNS, DNF and DSQ work too.",
+  "timesRegistered": "Registered swimmers",
+  "timesEntered": "{done} of {total} entered",
+  "@timesEntered": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultFieldLabel": "Result of {name}",
+  "@resultFieldLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resultInvalid": "Not a time",
+  "resultMenu": "Status of {name}",
+  "@resultMenu": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusDns": "Did not start (DNS)",
+  "statusDnf": "Did not finish (DNF)",
+  "statusDsq": "Disqualify (DSQ)…",
+  "resultClear": "Clear result",
+  "dsqTitle": "Disqualify {name}?",
+  "@dsqTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dsqReason": "Reason (optional)",
+  "dsqAction": "Disqualify",
+  "errorSaveResult": "Could not save the result",
+  "resultsSubtitle": "Rankings per category, updated live.",
+  "resultsOverall": "Overall",
+  "resultsIncomplete": "incomplete",
+  "resultsNoCategory": "No age group: not ranked",
+  "resultsNone": "No results yet",
+  "scoreboardOpen": "Scoreboard",
+  "scoreboardFollow": "Latest results",
+  "scoreboardView": "View",
+  "scoreboardClose": "Close scoreboard",
+  "registrationHasResult": "{name} has a result in {discipline}. Clear it first.",
+  "@registrationHasResult": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "discipline": {
+        "type": "String"
+      }
+    }
+  }
 }

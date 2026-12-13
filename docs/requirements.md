@@ -1,6 +1,6 @@
 # Requirements: Tempo (swimming competition software)
 
-Status: agreed scope for version 1. Last updated: 2026-12-13 (heats and lanes).
+Status: agreed scope for version 1. Last updated: 2026-12-13 (results and rankings).
 
 ## 1. Goal
 
@@ -120,9 +120,10 @@ leaderboards. Several devices on the local network share one server.
    *(done)*
 3. Registration: assign participants to disciplines. *(done)*
 4. Heat and lane assignment: random seeding, reseeding, manual editing. *(done)*
-5. Time entry per heat: time or DNS, DNF or DSQ.
-6. Leaderboards per discipline and category, and overall.
-7. **Scoreboard view** in the client (full screen, live updates).
+5. Time entry per heat: time or DNS, DNF or DSQ. *(done)*
+6. Leaderboards per discipline and category, and overall. *(done)*
+7. **Scoreboard view** in the client (full screen, live updates). *(fills the app window;
+   switching the window itself to full screen is open)*
 8. Printing or PDF export of start lists and results, generated **on the client**.
 9. Change log view.
 10. Start page: work "On this computer" (with a data folder of choice) or connect to a

@@ -8,6 +8,7 @@ import '../generated/tempo/v1/api.pb.dart';
 import '../generated/tempo/v1/competition.pb.dart';
 import '../generated/tempo/v1/heat.pb.dart';
 import '../generated/tempo/v1/participant.pb.dart';
+import '../generated/tempo/v1/result.pb.dart';
 
 /// Error returned by the server (or a network failure).
 class ApiException implements Exception {
@@ -162,6 +163,17 @@ class ApiClient {
         body: SetHeatsRequest(heats: heats),
         result: DisciplineHeats(),
       );
+
+  // --- Results ---
+
+  Future<List<Result>> listResults(Int64 competitionId) async =>
+      (await _send('GET', 'competitions/$competitionId/results', result: ResultList())).results;
+
+  Future<Result> setResult(Int64 disciplineId, Int64 participantId, SetResultRequest request) =>
+      _send('PUT', 'disciplines/$disciplineId/results/$participantId', body: request, result: Result());
+
+  Future<void> deleteResult(Int64 disciplineId, Int64 participantId) =>
+      _send('DELETE', 'disciplines/$disciplineId/results/$participantId');
 
   // --- Transport ---
 
