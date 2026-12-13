@@ -104,7 +104,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     final ok = await confirm(
       context,
       title: l.participantDeleteTitle,
-      message: l.participantDeleteMessage('${p.firstName} ${p.lastName}', p.disciplineIds.length),
+      message: l.participantDeleteMessage(fullName(p), p.disciplineIds.length),
       action: l.participantDeleteAction,
     );
     if (!ok) return;
@@ -115,10 +115,10 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     }
   }
 
-  Future<void> _import(Roster roster) async {
+  Future<void> _import() async {
     final result = await showDialog<({int added, int skipped})>(
       context: context,
-      builder: (_) => ImportDialog(competitionId: widget.competitionId, roster: roster),
+      builder: (_) => ImportDialog(competitionId: widget.competitionId),
     );
     if (result == null || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -159,7 +159,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
               label: Text(l.participantAdd),
             ),
             OutlinedButton.icon(
-              onPressed: () => _import(roster),
+              onPressed: _import,
               icon: const Icon(Icons.download_outlined),
               label: Text(l.importEllipsis),
             ),
@@ -171,13 +171,9 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     final query = _search.text.trim().toLowerCase();
     final shown = query.isEmpty
         ? roster.participants
-        : roster.participants.where((p) {
-            final club = roster.club(p.clubId)?.name ?? '';
-            // Matches "Anna Adler" as well as "Adler, Anna".
-            return '${p.firstName} ${p.lastName} ${participantName(p)} ${p.birthYear} $club'.toLowerCase().contains(
-              query,
-            );
-          }).toList();
+        : roster.participants
+            .where((p) => searchText(p, [p.birthYear, roster.club(p.clubId)?.name]).contains(query))
+            .toList();
     final n = roster.participants.length;
     final clubs = roster.clubs.length;
 
@@ -191,7 +187,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
           label: Text(l.clubsTitle),
         ),
         OutlinedButton.icon(
-          onPressed: () => _import(roster),
+          onPressed: _import,
           icon: const Icon(Icons.download_outlined),
           label: Text(l.importEllipsis),
         ),
@@ -235,19 +231,19 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
               itemCount: shown.length,
               itemBuilder: (context, index) {
                 final p = shown[index];
-          return ContentWidth(
-            key: ValueKey(p.id),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: _ParticipantCard(
-                participant: p,
-                clubName: roster.club(p.clubId)?.name,
-                category: categoryOf(widget.setup.competition, p),
-                onEdit: () => _openDialog(roster, initial: p),
-                onDelete: () => _delete(p),
-              ),
-            ),
-          );
+                return ContentWidth(
+                  key: ValueKey(p.id),
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: Space.s),
+                    child: _ParticipantCard(
+                      participant: p,
+                      clubName: roster.club(p.clubId)?.name,
+                      category: categoryOf(widget.setup.competition, p),
+                      onEdit: () => _openDialog(roster, initial: p),
+                      onDelete: () => _delete(p),
+                    ),
+                  ),
+                );
               },
             ),
           ),
@@ -278,7 +274,7 @@ class _ParticipantCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
     final p = participant;
-    final name = '${p.firstName} ${p.lastName}';
+    final name = fullName(p);
     final registered = p.disciplineIds.length;
     final l = context.l10n;
 

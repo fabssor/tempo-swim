@@ -16,10 +16,12 @@ import 'package:tempo_client/src/features/participants/import_dialog.dart';
 import 'package:tempo_client/src/features/participants/participants_provider.dart';
 import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/events.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
 import 'package:tempo_client/src/theme/app_theme.dart';
 
 import 'l10n.dart';
+import 'support.dart' show FakeEventStream, at;
 
 // The dialogs of the competition setup: disciplines, clubs, importing
 // participants from another competition.
@@ -95,7 +97,9 @@ class SetupServer {
 }
 
 /// Shows [dialog] over a page and collects what it returns.
-Future<(SetupServer, List<T?>)> open<T>(WidgetTester tester, Widget Function() dialog) async {
+/// With [keepRoster] the page watches the roster, like the participants page.
+Future<(SetupServer, List<T?>)> open<T>(WidgetTester tester, Widget Function() dialog,
+    {bool keepRoster = true, EventStream? events}) async {
   tester.view.physicalSize = const Size(1200, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -105,16 +109,15 @@ Future<(SetupServer, List<T?>)> open<T>(WidgetTester tester, Widget Function() d
     overrides: [
       apiProvider.overrideWithValue(
           ApiClient(Uri.parse('http://fake'), clientName: 'test', httpClient: MockClient(server.handle))),
-      eventStreamProvider.overrideWithValue(EventStream(Uri.parse('http://fake/events'))),
+      eventStreamProvider.overrideWithValue(events ?? EventStream(Uri.parse('http://fake/events'))),
     ],
     child: MaterialApp(
       localizationsDelegates: localizationsDelegates,
       theme: AppTheme.light(),
-      // Like the participants page, which keeps the roster loaded.
       home: Scaffold(
         body: Consumer(
           builder: (context, ref, _) {
-            ref.watch(rosterProvider(target));
+            if (keepRoster) ref.watch(rosterProvider(target));
             return TextButton(
               onPressed: () async => results.add(await showDialog<T>(context: context, builder: (_) => dialog())),
               child: const Text('Open'),
@@ -254,13 +257,19 @@ void main() {
   });
 
   group('import dialog', () {
-    final roster = Roster(clubs: const [], participants: [person(1, target, 'Anna', 'Adler', 2015)]);
     CheckboxListTile tile(WidgetTester tester, String title) =>
         tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, title));
 
+    Future<void> chooseSource(WidgetTester tester) async {
+      await tester.tap(find.byType(DropdownButtonFormField<Int64>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Last year').last);
+      await tester.pumpAndSettle();
+    }
+
     testWidgets('swimmers already in the competition cannot be chosen', (tester) async {
       final (server, results) = await open<({int added, int skipped})>(
-          tester, () => ImportDialog(competitionId: target, roster: roster));
+          tester, () => ImportDialog(competitionId: target));
       expect(find.text('Choose the competition to copy from.'), findsOneWidget);
       expect(onPressed<FilledButton>(tester, 'Import 0 participants'), isNull);
 
@@ -288,8 +297,31 @@ void main() {
       expect(results.single, (added: 1, skipped: 0));
     });
 
+    testWidgets('imports without the page behind keeping the roster', (tester) async {
+      final (_, results) = await open<({int added, int skipped})>(
+          tester, () => ImportDialog(competitionId: target),
+          keepRoster: false);
+      await chooseSource(tester);
+      await tester.tap(find.text('Import 2 participants'));
+      await tester.pumpAndSettle();
+      expect(results.single, (added: 2, skipped: 0));
+    });
+
+    testWidgets('swimmers added elsewhere meanwhile are marked as already there', (tester) async {
+      final events = FakeEventStream();
+      await open<void>(tester, () => ImportDialog(competitionId: target), events: events);
+      await chooseSource(tester);
+      expect(tile(tester, 'Berg, Ben').value, isTrue);
+
+      events.send(at(200, Event(participantChanged: ParticipantChanged(
+          participant: person(2, target, 'Ben', 'Berg', 2014)..revision = Int64(200)))));
+      await tester.pumpAndSettle();
+      expect(tile(tester, 'Berg, Ben').onChanged, isNull);
+      expect(find.text('Import 1 participant'), findsOneWidget);
+    });
+
     testWidgets('select all toggles every selectable swimmer', (tester) async {
-      await open<({int added, int skipped})>(tester, () => ImportDialog(competitionId: target, roster: roster));
+      await open<({int added, int skipped})>(tester, () => ImportDialog(competitionId: target));
       await tester.tap(find.byType(DropdownButtonFormField<Int64>));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Last year').last);

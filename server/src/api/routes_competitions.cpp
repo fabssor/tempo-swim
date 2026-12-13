@@ -25,12 +25,8 @@ void registerCompetitionRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions",
         [store](const HttpRequestPtr& request, Callback&& callback) {
-            auto body = parseBody<v1::CreateCompetitionRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->createCompetition(*body, changeContext(request)), drogon::k201Created);
+            respondToBody<v1::CreateCompetitionRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->createCompetition(body, changeContext(request)), drogon::k201Created);
             });
         },
         {drogon::Post});
@@ -45,12 +41,9 @@ void registerCompetitionRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::UpdateCompetitionRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback,
-                    [&] { return jsonResponse(store->updateCompetition(parseId(idText), *body, changeContext(request))); });
+            respondToBody<v1::UpdateCompetitionRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->updateCompetition(parseId(idText), body, changeContext(request)));
+            });
         },
         {drogon::Put});
 
@@ -67,11 +60,9 @@ void registerCompetitionRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}/age-groups",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::SetAgeGroupsRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] { return jsonResponse(store->setAgeGroups(parseId(idText), *body, changeContext(request))); });
+            respondToBody<v1::SetAgeGroupsRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->setAgeGroups(parseId(idText), body, changeContext(request)));
+            });
         },
         {drogon::Put});
 }

@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../generated/tempo/v1/api.pb.dart';
 import '../generated/tempo/v1/events.pb.dart';
 import 'sse.dart';
 
@@ -15,7 +16,13 @@ enum EventStreamStatus { connecting, connected, reconnecting, closed }
 /// Reconnects automatically. On reconnect it sends `Last-Event-ID`, so the
 /// server replays every missed event (or sends `resyncRequired`).
 class EventStream {
-  EventStream(this.uri, {Map<String, String> headers = const {}}) : _headers = Map.of(headers);
+  /// [since]: the server as read before this client loads any data. The first
+  /// connect then replays the changes made since, so none are lost while it is
+  /// still connecting.
+  EventStream(this.uri, {Map<String, String> headers = const {}, ServerInfo? since})
+      : _headers = Map.of(headers),
+        _lastEventId = since?.revision.toString(),
+        _instanceId = since?.instanceId;
 
   final Uri uri;
   final Map<String, String> _headers;

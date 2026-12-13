@@ -21,6 +21,14 @@ String genderLabel(AppLocalizations l, Gender g) => switch (g) {
 /// "Adler, Anna".
 String participantName(Participant p) => '${p.lastName}, ${p.firstName}';
 
+/// "Anna Adler".
+String fullName(Participant p) => '${p.firstName} ${p.lastName}';
+
+/// What the participant searches look through, lower case: the name either
+/// way round, then [extra] (such as the club).
+String searchText(Participant p, List<Object?> extra) =>
+    [fullName(p), participantName(p), ...extra].nonNulls.join(' ').toLowerCase();
+
 /// Error message for a name field, or null. [name] is trimmed first; [what]
 /// is the field's label (default: "Name").
 String? validateName(AppLocalizations l, String name, {String? what}) {

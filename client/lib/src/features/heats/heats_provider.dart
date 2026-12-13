@@ -50,7 +50,9 @@ class HeatsNotifier extends LiveNotifier<CompetitionHeats> {
         return _withHeats(current, event.heatsChanged.heats);
       case Event_Payload.disciplineDeleted:
         final deleted = event.disciplineDeleted;
-        if (deleted.competitionId != competitionId) return current;
+        if (deleted.competitionId != competitionId || !current.byDiscipline.containsKey(deleted.disciplineId)) {
+          return current;
+        }
         return CompetitionHeats({...current.byDiscipline}..remove(deleted.disciplineId));
       default:
         return current;

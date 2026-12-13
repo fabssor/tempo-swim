@@ -4,6 +4,7 @@
 
 #include <drogon/drogon.h>
 
+#include <charconv>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
@@ -35,6 +36,20 @@ void printUsage(const char* program)
               << "  --help             show this help\n";
 }
 
+// The whole of [text] as a number from min to max; std::invalid_argument if it
+// is anything else.
+template <typename Number>
+Number parseNumber(const std::string& text, Number min, Number max)
+{
+    Number number{};
+    const auto* end = text.data() + text.size();
+    const auto [parsed, error] = std::from_chars(text.data(), end, number);
+    if (error != std::errc{} || parsed != end || number < min || number > max) {
+        throw std::invalid_argument(text);
+    }
+    return number;
+}
+
 Config parseArgs(int argc, char** argv)
 {
     Config config;
@@ -51,13 +66,14 @@ Config parseArgs(int argc, char** argv)
             if (arg == "--host") {
                 config.host = value();
             } else if (arg == "--port") {
-                config.port = static_cast<std::uint16_t>(std::stoul(value()));
+                config.port = parseNumber<std::uint16_t>(value(), 1, 65535);
             } else if (arg == "--db") {
                 config.database = value();
             } else if (arg == "--name") {
                 config.name = value();
             } else if (arg == "--threads") {
-                config.threads = std::stoul(value());
+                // 0: one per CPU core.
+                config.threads = parseNumber<std::size_t>(value(), 0, 256);
             } else if (arg == "--exit-on-stdin-eof") {
                 config.exitOnStdinEof = true;
             } else if (arg == "--help" || arg == "-h") {

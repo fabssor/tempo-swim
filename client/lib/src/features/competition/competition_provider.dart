@@ -50,7 +50,7 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
       case Event_Payload.competitionChanged:
         return _withCompetition(current, event.competitionChanged.competition);
       case Event_Payload.competitionDeleted:
-        return event.competitionDeleted.competitionId == competitionId
+        return event.competitionDeleted.competitionId == competitionId && !current.deleted
             ? current.copyWith(deleted: true)
             : current;
       case Event_Payload.disciplineChanged:
@@ -58,11 +58,13 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
       case Event_Payload.disciplineDeleted:
         final deleted = event.disciplineDeleted;
         if (deleted.competitionId != competitionId) return current;
-        return current.copyWith(
-            disciplines: _renumber(current.disciplines.where((d) => d.id != deleted.disciplineId)));
+        return _withoutDiscipline(current, deleted.disciplineId);
       case Event_Payload.disciplinesReordered:
         final reordered = event.disciplinesReordered;
-        if (reordered.competitionId != competitionId) return current;
+        if (reordered.competitionId != competitionId ||
+            listEquals(reordered.disciplineIds, [for (final d in current.disciplines) d.id])) {
+          return current;
+        }
         return current.copyWith(disciplines: _ordered(current.disciplines, reordered.disciplineIds));
       default:
         return current;
@@ -100,8 +102,7 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
 
   Future<void> deleteDiscipline(Int64 disciplineId) async {
     await api.deleteDiscipline(disciplineId);
-    applyLocal((s) =>
-        s.copyWith(disciplines: _renumber(s.disciplines.where((d) => d.id != disciplineId))));
+    applyLocal((s) => _withoutDiscipline(s, disciplineId));
   }
 
   /// Moves a discipline in the running order. Shown immediately; reverted
@@ -123,7 +124,7 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
   // --- Helpers ---
 
   CompetitionSetup _withCompetition(CompetitionSetup s, Competition c) {
-    if (c.id != competitionId || c.revision < s.competition.revision) return s;
+    if (c.id != competitionId || c.revision <= s.competition.revision) return s;
     return s.copyWith(competition: c);
   }
 
@@ -134,6 +135,11 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
     final list = [...s.disciplines.where((x) => x.id != d.id), d]
       ..sort((a, b) => a.position.compareTo(b.position));
     return s.copyWith(disciplines: list);
+  }
+
+  CompetitionSetup _withoutDiscipline(CompetitionSetup s, Int64 disciplineId) {
+    if (!s.disciplines.any((d) => d.id == disciplineId)) return s;
+    return s.copyWith(disciplines: _renumber(s.disciplines.where((d) => d.id != disciplineId)));
   }
 
   static List<Discipline> _ordered(List<Discipline> disciplines, List<Int64> ids) {

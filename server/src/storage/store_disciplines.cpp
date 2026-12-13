@@ -35,6 +35,15 @@ std::optional<v1::Discipline> Store::findDiscipline(std::int64_t disciplineId)
     return readDisciplineRow(stmt);
 }
 
+v1::Discipline Store::requireDiscipline(std::int64_t disciplineId)
+{
+    auto discipline = findDiscipline(disciplineId);
+    if (!discipline) {
+        throw NotFoundError("discipline " + std::to_string(disciplineId) + " not found");
+    }
+    return std::move(*discipline);
+}
+
 std::vector<v1::Discipline> Store::listDisciplines(std::int64_t competitionId)
 {
     auto stmt = db_.prepare("SELECT " + std::string(kColumns) +
@@ -103,14 +112,11 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
     domain::validateDiscipline(request.distance_m(), request.stroke(), request.lane_count());
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findDiscipline(disciplineId);
-        if (!old) {
-            throw NotFoundError("discipline " + std::to_string(disciplineId) + " not found");
-        }
-        checkDuplicateDiscipline(old->competition_id(), request.distance_m(), request.stroke(), disciplineId);
+        const auto old = requireDiscipline(disciplineId);
+        checkDuplicateDiscipline(old.competition_id(), request.distance_m(), request.stroke(), disciplineId);
         // Swimmers registered for "50 m freestyle" must not silently end up in
         // another race. Lanes may change.
-        if ((request.distance_m() != old->distance_m() || request.stroke() != old->stroke()) &&
+        if ((request.distance_m() != old.distance_m() || request.stroke() != old.stroke()) &&
             countRegistrations(disciplineId) > 0) {
             throw ValidationError("distance and stroke cannot be changed while participants are registered");
         }
@@ -120,7 +126,7 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
                                   " is used in a heat; the lane count cannot be lower");
         }
 
-        auto discipline = *old;
+        auto discipline = old;
         discipline.set_distance_m(request.distance_m());
         discipline.set_stroke(request.stroke());
         discipline.set_lane_count(request.lane_count());
@@ -133,7 +139,7 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
             .bind(5, disciplineId)
             .run();
 
-        writeAudit(revision, context, kEntity, disciplineId, "update", &*old, &discipline);
+        writeAudit(revision, context, kEntity, disciplineId, "update", &old, &discipline);
         *event.mutable_discipline_changed()->mutable_discipline() = discipline;
         return discipline;
     });
@@ -142,10 +148,7 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
 void Store::deleteDiscipline(std::int64_t disciplineId, const ChangeContext& context)
 {
     write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findDiscipline(disciplineId);
-        if (!old) {
-            throw NotFoundError("discipline " + std::to_string(disciplineId) + " not found");
-        }
+        const auto old = requireDiscipline(disciplineId);
         if (const auto count = countRegistrations(disciplineId); count > 0) {
             throw ValidationError("the discipline cannot be deleted: " + std::to_string(count) +
                                   " participant(s) are registered");
@@ -153,13 +156,13 @@ void Store::deleteDiscipline(std::int64_t disciplineId, const ChangeContext& con
         db_.prepare("DELETE FROM discipline WHERE id = ?").bind(1, disciplineId).run();
         // Close the gap in the running order.
         db_.prepare("UPDATE discipline SET position = position - 1 WHERE competition_id = ? AND position > ?")
-            .bind(1, old->competition_id())
-            .bind(2, old->position())
+            .bind(1, old.competition_id())
+            .bind(2, old.position())
             .run();
 
-        writeAudit(revision, context, kEntity, disciplineId, "delete", &*old, nullptr);
+        writeAudit(revision, context, kEntity, disciplineId, "delete", &old, nullptr);
         auto* deleted = event.mutable_discipline_deleted();
-        deleted->set_competition_id(old->competition_id());
+        deleted->set_competition_id(old.competition_id());
         deleted->set_discipline_id(disciplineId);
         return true;
     });

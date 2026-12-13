@@ -125,13 +125,10 @@ List<CategoryRanking<T>> _byCategory<T>(
   Iterable<Participant> participants,
   List<T> Function(Category? category, List<Participant> swimmers) rank,
 ) {
-  final groups = <Category?, List<Participant>>{};
-  for (final p in participants) {
-    groups.putIfAbsent(categoryOf(competition, p), () => []).add(p);
-  }
-  final categories = groups.keys.toList()
-    ..sort((a, b) => a == null ? 1 : (b == null ? -1 : compareCategories(a, b)));
-  return [for (final c in categories) CategoryRanking(c, rank(c, groups[c]!..sort(compareParticipants)))];
+  return [
+    for (final MapEntry(key: category, value: swimmers) in groupByCategory(competition, participants).entries)
+      CategoryRanking(category, rank(category, swimmers..sort(compareParticipants))),
+  ];
 }
 
 /// Ranking of one discipline per category: by time, then DSQ, DNF, DNS, then

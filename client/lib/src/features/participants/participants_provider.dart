@@ -12,7 +12,7 @@ import '../../generated/tempo/v1/participant.pb.dart';
 /// Clubs and participants (with their registrations) of one competition.
 @immutable
 class Roster {
-  const Roster({required this.clubs, required this.participants});
+  Roster({required this.clubs, required this.participants});
 
   /// Sorted by name.
   final List<Club> clubs;
@@ -22,9 +22,17 @@ class Roster {
   /// does not touch participants). Sort by discipline position for display.
   final List<Participant> participants;
 
-  Club? club(Int64 id) => id == 0 ? null : clubs.where((c) => c.id == id).firstOrNull;
+  late final _clubsById = {for (final c in clubs) c.id: c};
+  late final _participantsById = {for (final p in participants) p.id: p};
 
-  Participant? participant(Int64 id) => participants.where((p) => p.id == id).firstOrNull;
+  /// Null for 0 ("no club").
+  Club? club(Int64 id) => _clubsById[id];
+
+  Participant? participant(Int64 id) => _participantsById[id];
+
+  /// Those registered for [disciplineId], by name.
+  List<Participant> registeredFor(Int64 disciplineId) =>
+      participants.where((p) => p.disciplineIds.contains(disciplineId)).toList();
 
   /// True once anyone is registered for any discipline.
   bool get hasRegistrations => participants.any((p) => p.disciplineIds.isNotEmpty);
@@ -58,7 +66,7 @@ class RosterNotifier extends LiveNotifier<Roster> {
       case Event_Payload.clubDeleted:
         final deleted = event.clubDeleted;
         if (deleted.competitionId != competitionId) return current;
-        return current.copyWith(clubs: current.clubs.where((c) => c.id != deleted.clubId).toList());
+        return _withoutClub(current, deleted.clubId);
       case Event_Payload.participantChanged:
         return _withParticipant(current, event.participantChanged.participant);
       case Event_Payload.participantDeleted:
@@ -91,7 +99,7 @@ class RosterNotifier extends LiveNotifier<Roster> {
   /// Fails while the club has participants.
   Future<void> deleteClub(Int64 clubId) async {
     await api.deleteClub(clubId);
-    applyLocal((r) => r.copyWith(clubs: r.clubs.where((c) => c.id != clubId).toList()));
+    applyLocal((r) => _withoutClub(r, clubId));
   }
 
   /// [clubId] 0 means no club. [disciplineIds] registers right away.
@@ -188,9 +196,37 @@ class RosterNotifier extends LiveNotifier<Roster> {
     return r.copyWith(participants: [...r.participants.where((x) => x.id != p.id), p]..sort(compareParticipants));
   }
 
-  Roster _withoutParticipant(Roster r, Int64 participantId) =>
-      r.copyWith(participants: r.participants.where((p) => p.id != participantId).toList());
+  Roster _withoutClub(Roster r, Int64 clubId) {
+    if (r.club(clubId) == null) return r;
+    return r.copyWith(clubs: r.clubs.where((c) => c.id != clubId).toList());
+  }
 
-  Roster _withImport(Roster r, List<Club> clubs, List<Participant> participants) =>
-      participants.fold(clubs.fold(r, _withClub), _withParticipant);
+  Roster _withoutParticipant(Roster r, Int64 participantId) {
+    if (r.participant(participantId) == null) return r;
+    return r.copyWith(participants: r.participants.where((p) => p.id != participantId).toList());
+  }
+
+  /// Like [_withClub] and [_withParticipant] for all of them, sorting once.
+  Roster _withImport(Roster r, List<Club> clubs, List<Participant> participants) {
+    final newClubs = _merged(r.clubs, clubs.where((c) => c.competitionId == competitionId),
+        (c) => c.id, (c) => c.revision);
+    final newParticipants = _merged(r.participants, participants.where((p) => p.competitionId == competitionId),
+        (p) => p.id, (p) => p.revision);
+    if (newClubs == null && newParticipants == null) return r;
+    return r.copyWith(clubs: newClubs?..sort(compareClubs), participants: newParticipants?..sort(compareParticipants));
+  }
+
+  /// [current] with every entry of [incoming] that is new or newer, unsorted;
+  /// null if none is.
+  static List<T>? _merged<T>(List<T> current, Iterable<T> incoming, Int64 Function(T) id, Int64 Function(T) revision) {
+    final byId = {for (final x in current) id(x): x};
+    var changed = false;
+    for (final x in incoming) {
+      final existing = byId[id(x)];
+      if (existing != null && revision(existing) >= revision(x)) continue;
+      byId[id(x)] = x;
+      changed = true;
+    }
+    return changed ? byId.values.toList() : null;
+  }
 }

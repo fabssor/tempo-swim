@@ -20,6 +20,7 @@ class CompetitionsNotifier extends LiveNotifier<List<Competition>> {
     if (event.hasCompetitionChanged()) return _upsert(current, event.competitionChanged.competition);
     if (event.hasCompetitionDeleted()) {
       final id = event.competitionDeleted.competitionId;
+      if (!current.any((c) => c.id == id)) return current;
       return current.where((c) => c.id != id).toList();
     }
     return current;

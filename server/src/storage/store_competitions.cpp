@@ -2,9 +2,13 @@
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
+#include <google/protobuf/util/message_differencer.h>
+
 namespace tempo::storage {
 
 namespace {
+
+using google::protobuf::util::MessageDifferencer;
 
 constexpr std::string_view kEntity = "competition";
 
@@ -162,12 +166,9 @@ v1::Competition Store::setAgeGroups(std::int64_t competitionId, const v1::SetAge
 
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireCompetition(competitionId);
-        if (competitionHasHeats(competitionId) &&
-            v1::SetAgeGroupsRequest(request).SerializeAsString() != [&] {
-                v1::SetAgeGroupsRequest current;
-                *current.mutable_age_groups() = old.age_groups();
-                return current.SerializeAsString();
-            }()) {
+        v1::SetAgeGroupsRequest current;
+        *current.mutable_age_groups() = old.age_groups();
+        if (competitionHasHeats(competitionId) && !MessageDifferencer::Equals(request, current)) {
             throw ValidationError("age groups cannot be changed while heats exist; clear the heats first");
         }
         db_.prepare("DELETE FROM age_group WHERE competition_id = ?").bind(1, competitionId).run();

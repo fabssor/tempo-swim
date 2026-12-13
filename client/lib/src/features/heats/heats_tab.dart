@@ -136,7 +136,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
       return EmptyState(icon: Icons.pool_outlined, title: l.heatsEmptyTitle, message: l.heatsNeedDisciplines);
     }
     final heats = all.of(discipline.id);
-    final registered = roster.participants.where((p) => p.disciplineIds.contains(discipline.id)).toList();
+    final registered = roster.registeredFor(discipline.id);
     final selected = _selected;
     final selectedSwimmer = selected == null ? null : roster.participant(selected);
 
@@ -284,7 +284,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
           Icon(Icons.touch_app_outlined, color: scheme.onSecondaryContainer),
           const SizedBox(width: Space.m),
           Expanded(
-            child: Text(l.heatsSelected('${swimmer.firstName} ${swimmer.lastName}'),
+            child: Text(l.heatsSelected(fullName(swimmer)),
                 style: TextStyle(color: scheme.onSecondaryContainer)),
           ),
           TextButton(onPressed: () => setState(() => _selected = null), child: Text(l.actionCancel)),
@@ -442,7 +442,7 @@ class _HeatCard extends StatelessWidget {
         final hovering = candidates.isNotEmpty;
         return Semantics(
           button: true,
-          label: l.laneSemantic(lane, occupant == null ? l.laneFree : '${occupant.firstName} ${occupant.lastName}'),
+          label: l.laneSemantic(lane, occupant == null ? l.laneFree : fullName(occupant)),
           excludeSemantics: true,
           child: Material(
             color: hovering
@@ -512,12 +512,7 @@ class _UnassignedPanel extends StatelessWidget {
     final scheme = theme.colorScheme;
     final l = context.l10n;
 
-    final byCategory = <Category?, List<Participant>>{};
-    for (final p in swimmers) {
-      byCategory.putIfAbsent(categoryOf(competition, p), () => []).add(p);
-    }
-    final categories = byCategory.keys.toList()
-      ..sort((a, b) => a == null ? 1 : (b == null ? -1 : compareCategories(a, b)));
+    final byCategory = groupByCategory(competition, swimmers);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -534,7 +529,7 @@ class _UnassignedPanel extends StatelessWidget {
               padding: const EdgeInsets.all(Space.m),
               child: Text(l.heatsUnassignedNone, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             ),
-          for (final category in categories) ...[
+          for (final MapEntry(key: category, value: group) in byCategory.entries) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.xs),
               child: Text(
@@ -542,7 +537,7 @@ class _UnassignedPanel extends StatelessWidget {
                 style: theme.textTheme.labelLarge?.copyWith(color: category == null ? scheme.error : scheme.primary),
               ),
             ),
-            for (final p in byCategory[category]!)
+            for (final p in group)
               category == null
                   ? ListTile(dense: true, enabled: false, title: SwimmerLabel(p, roster))
                   : Material(

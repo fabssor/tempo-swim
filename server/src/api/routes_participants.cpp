@@ -26,12 +26,8 @@ void registerParticipantRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}/participants",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::CreateParticipantRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->createParticipant(parseId(idText), *body, changeContext(request)),
+            respondToBody<v1::CreateParticipantRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->createParticipant(parseId(idText), body, changeContext(request)),
                                     drogon::k201Created);
             });
         },
@@ -40,12 +36,8 @@ void registerParticipantRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}/participant-import",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::ImportParticipantsRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->importParticipants(parseId(idText), *body, changeContext(request)));
+            respondToBody<v1::ImportParticipantsRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->importParticipants(parseId(idText), body, changeContext(request)));
             });
         },
         {drogon::Post});
@@ -53,12 +45,8 @@ void registerParticipantRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/participants/{id}",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::UpdateParticipantRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->updateParticipant(parseId(idText), *body, changeContext(request)));
+            respondToBody<v1::UpdateParticipantRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->updateParticipant(parseId(idText), body, changeContext(request)));
             });
         },
         {drogon::Put});
@@ -76,12 +64,8 @@ void registerParticipantRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/participants/{id}/disciplines",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::SetRegistrationsRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->setRegistrations(parseId(idText), *body, changeContext(request)));
+            respondToBody<v1::SetRegistrationsRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->setRegistrations(parseId(idText), body, changeContext(request)));
             });
         },
         {drogon::Put});

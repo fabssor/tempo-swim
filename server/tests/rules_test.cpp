@@ -185,3 +185,13 @@ DROGON_TEST(DateRules)
         CHECK_THROWS_AS(validateDate(invalid), ValidationError);
     }
 }
+
+DROGON_TEST(DatesMustExistInTheCalendar)
+{
+    using tempo::domain::validateDate;
+    validateDate("2028-02-29");
+    validateDate("2000-02-29");  // a leap year, unlike 1900
+    for (const auto* impossible : {"2027-02-29", "2027-02-30", "1900-02-29", "2027-04-31", "2027-11-31"}) {
+        CHECK_THROWS_AS(validateDate(impossible), ValidationError);
+    }
+}

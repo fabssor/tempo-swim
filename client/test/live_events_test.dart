@@ -52,6 +52,11 @@ void main() {
       expect(deleted.map((c) => c.id), [Int64(2)]);
       expect(notifier.apply(list, Event(clubChanged: ClubChanged(club: club(1, 'Sharks')))), same(list));
     });
+
+    test('deleting a competition that is not listed keeps the same list', () {
+      final list = [competition(1)];
+      expect(notifier.apply(list, Event(competitionDeleted: CompetitionDeleted(competitionId: Int64(9)))), same(list));
+    });
   });
 
   group('competition setup', () {
@@ -107,6 +112,20 @@ void main() {
       expect(order(after), [Int64(12), Int64(10), Int64(11)]);
       expect(positions(after), [0, 1, 2]);
     });
+
+    // Such as the echo of this client's own change, which it applied already.
+    // Every section of the competition page is rebuilt for a new setup.
+    test('an event that changes nothing keeps the same state', () {
+      for (final event in [
+        Event(competitionChanged: CompetitionChanged(competition: competition(1, revision: 5))),
+        Event(disciplineDeleted: DisciplineDeleted(competitionId: ours, disciplineId: Int64(99))),
+        Event(disciplinesReordered: DisciplinesReordered(competitionId: ours, disciplineIds: order(setup))),
+      ]) {
+        expect(notifier.apply(setup, event), same(setup), reason: '${event.whichPayload()}');
+      }
+      final gone = setup.copyWith(deleted: true);
+      expect(notifier.apply(gone, Event(competitionDeleted: CompetitionDeleted(competitionId: ours))), same(gone));
+    });
   });
 
   group('roster', () {
@@ -156,9 +175,18 @@ void main() {
       final after = notifier.apply(roster, event);
       expect(clubNames(after), ['Alpha', 'Bravo', 'charlie']);
       expect(people(after), ['Aaron Adler', 'Anna Adler', 'Ben Berg', 'Carl Corn']);
+      // The echo of this client's own import.
+      expect(notifier.apply(after, event), same(after));
 
       final elsewhere = event.deepCopy()..participantsImported.competitionId = other;
       expect(notifier.apply(roster, elsewhere), same(roster));
+    });
+
+    test('deleting what is already gone keeps the same state', () {
+      final gone = Int64(9);
+      expect(notifier.apply(roster, Event(clubDeleted: ClubDeleted(competitionId: ours, clubId: gone))), same(roster));
+      expect(notifier.apply(roster, Event(participantDeleted: ParticipantDeleted(competitionId: ours, participantId: gone))),
+          same(roster));
     });
 
     test('lookups', () {
@@ -189,6 +217,11 @@ void main() {
           current, Event(disciplineDeleted: DisciplineDeleted(competitionId: ours, disciplineId: Int64(10))));
       expect(after.byDiscipline.keys, [Int64(11)]);
       expect(after.any, isFalse);
+    });
+
+    test('deleting a discipline without heats keeps the same state', () {
+      final event = Event(disciplineDeleted: DisciplineDeleted(competitionId: ours, disciplineId: Int64(99)));
+      expect(notifier.apply(current, event), same(current));
     });
 
     test('lookups', () {

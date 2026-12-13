@@ -156,7 +156,7 @@ class ConnectionNotifier extends Notifier<ServerConnection> {
       rethrow;
     }
 
-    final stream = EventStream(api.uri('events'), headers: {'X-Client-Name': api.clientName});
+    final stream = EventStream(api.uri('events'), headers: {'X-Client-Name': api.clientName}, since: info);
     void onStatus() => state = state.withStatus(switch (stream.status.value) {
           EventStreamStatus.connected => ConnectionStatus.connected,
           EventStreamStatus.closed => ConnectionStatus.disconnected,

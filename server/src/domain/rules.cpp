@@ -2,6 +2,7 @@
 
 #include "common/errors.h"
 
+#include <chrono>
 #include <regex>
 
 namespace tempo::domain {
@@ -124,9 +125,20 @@ void validateResult(v1::ResultStatus status, int timeMs, const std::string& dsqR
 
 void validateDate(const std::string& date)
 {
-    static const std::regex kIsoDate(R"(^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$)");
-    if (!date.empty() && !std::regex_match(date, kIsoDate)) {
-        throw ValidationError("date must have the format YYYY-MM-DD");
+    if (date.empty()) {
+        return;
+    }
+    static const std::regex kIsoDate(R"(^(\d{4})-(\d{2})-(\d{2})$)");
+    std::smatch parts;
+    const auto number = [&](int i) { return std::stoi(parts[i].str()); };
+    const auto exists = [&] {
+        return std::chrono::year_month_day{std::chrono::year{number(1)},
+                                           std::chrono::month{static_cast<unsigned>(number(2))},
+                                           std::chrono::day{static_cast<unsigned>(number(3))}}
+            .ok();
+    };
+    if (!std::regex_match(date, parts, kIsoDate) || !exists()) {
+        throw ValidationError("date must be a date in the format YYYY-MM-DD");
     }
 }
 

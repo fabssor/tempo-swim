@@ -30,6 +30,15 @@ std::optional<v1::Club> Store::findClub(std::int64_t clubId)
     return readClubRow(stmt);
 }
 
+v1::Club Store::requireClub(std::int64_t clubId)
+{
+    auto club = findClub(clubId);
+    if (!club) {
+        throw NotFoundError("club " + std::to_string(clubId) + " not found");
+    }
+    return std::move(*club);
+}
+
 // Case-insensitive for ASCII letters (SQLite NOCASE), like the unique index.
 std::optional<v1::Club> Store::findClubByName(std::int64_t competitionId, const std::string& name,
                                               std::int64_t exceptId)
@@ -102,14 +111,11 @@ v1::Club Store::updateClub(std::int64_t clubId, const v1::UpdateClubRequest& req
     domain::validateClubName(name);
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findClub(clubId);
-        if (!old) {
-            throw NotFoundError("club " + std::to_string(clubId) + " not found");
-        }
-        if (findClubByName(old->competition_id(), name, clubId)) {
+        const auto old = requireClub(clubId);
+        if (findClubByName(old.competition_id(), name, clubId)) {
             throw ValidationError("a club named \"" + name + "\" already exists");
         }
-        auto club = *old;
+        auto club = old;
         club.set_name(name);
         club.set_revision(revision);
         db_.prepare("UPDATE club SET name = ?, revision = ? WHERE id = ?")
@@ -117,7 +123,7 @@ v1::Club Store::updateClub(std::int64_t clubId, const v1::UpdateClubRequest& req
             .bind(2, revision)
             .bind(3, clubId)
             .run();
-        writeAudit(revision, context, kEntity, clubId, "update", &*old, &club);
+        writeAudit(revision, context, kEntity, clubId, "update", &old, &club);
         *event.mutable_club_changed()->mutable_club() = club;
         return club;
     });
@@ -126,10 +132,7 @@ v1::Club Store::updateClub(std::int64_t clubId, const v1::UpdateClubRequest& req
 void Store::deleteClub(std::int64_t clubId, const ChangeContext& context)
 {
     write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findClub(clubId);
-        if (!old) {
-            throw NotFoundError("club " + std::to_string(clubId) + " not found");
-        }
+        const auto old = requireClub(clubId);
         auto used = db_.prepare("SELECT COUNT(*) FROM participant WHERE club_id = ?");
         used.bind(1, clubId);
         used.step();
@@ -137,9 +140,9 @@ void Store::deleteClub(std::int64_t clubId, const ChangeContext& context)
             throw ValidationError("the club still has " + std::to_string(count) + " participant(s)");
         }
         db_.prepare("DELETE FROM club WHERE id = ?").bind(1, clubId).run();
-        writeAudit(revision, context, kEntity, clubId, "delete", &*old, nullptr);
+        writeAudit(revision, context, kEntity, clubId, "delete", &old, nullptr);
         auto* deleted = event.mutable_club_deleted();
-        deleted->set_competition_id(old->competition_id());
+        deleted->set_competition_id(old.competition_id());
         deleted->set_club_id(clubId);
         return true;
     });

@@ -184,7 +184,7 @@ class _AgeGroupEditorState extends State<AgeGroupEditor> {
             title: l.ageGroupsTitle,
             subtitle: l.ageGroupsSubtitle,
             child: ListView(
-            padding: pagePadding(context, top: Space.s),
+              padding: pagePadding(context, top: Space.s),
               children: [
                 ContentWidth(
                   child: Column(
@@ -302,7 +302,7 @@ class _AgeGroupEditorState extends State<AgeGroupEditor> {
                   ),
                 ),
               ],
-          ),
+            ),
           ),
         ),
 

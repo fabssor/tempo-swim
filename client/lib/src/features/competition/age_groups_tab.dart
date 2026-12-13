@@ -136,7 +136,7 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
               ],
             ),
           ),
-      ],
+        ],
       ),
     );
   }

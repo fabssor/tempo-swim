@@ -56,7 +56,7 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
     try {
       await _notifier.setRegistrations(p.id, disciplineIds);
     } catch (e) {
-      if (mounted) showError(context, context.l10n.errorChangeRegistration('${p.firstName} ${p.lastName}'), e);
+      if (mounted) showError(context, context.l10n.errorChangeRegistration(fullName(p)), e);
     } finally {
       if (mounted) setState(() => _pending.remove(p.id));
     }
@@ -92,11 +92,9 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
     }
 
     final query = _search.text.trim().toLowerCase();
-    final shown = roster.participants.where((p) {
-      if (query.isEmpty) return true;
-      final club = roster.club(p.clubId)?.name ?? '';
-      return '${p.firstName} ${p.lastName} ${participantName(p)} $club'.toLowerCase().contains(query);
-    }).toList();
+    final shown = roster.participants
+        .where((p) => query.isEmpty || searchText(p, [roster.club(p.clubId)?.name]).contains(query))
+        .toList();
     final gridWidth = _nameWidth + _allWidth + disciplines.length * _cellWidth;
     final registrations = roster.participants.fold(0, (n, p) => n + p.disciplineIds.length);
 
@@ -217,7 +215,7 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final l = context.l10n;
-    final name = '${p.firstName} ${p.lastName}';
+    final name = fullName(p);
     final busy = _pending.contains(p.id);
     final registered = p.disciplineIds.toSet();
     final count = disciplines.where((d) => registered.contains(d.id)).length;

@@ -16,12 +16,18 @@ auto Store::write(Change&& change)
     std::lock_guard lock(mutex_);
     Transaction tx(db_);
 
-    db_.exec("UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key = 'revision'");
-    auto stmt = db_.prepare("SELECT CAST(value AS INTEGER) FROM meta WHERE key = 'revision'");
-    if (!stmt.step()) {
-        throw DatabaseError("revision counter missing");
+    std::int64_t revision = 0;
+    {
+        // Finished before the commit: a statement still active at COMMIT keeps
+        // a read transaction open, and SQLite then cannot checkpoint the WAL.
+        auto stmt = db_.prepare(
+            "UPDATE meta SET value = CAST(value AS INTEGER) + 1 WHERE key = 'revision' "
+            "RETURNING CAST(value AS INTEGER)");
+        if (!stmt.step()) {
+            throw DatabaseError("revision counter missing");
+        }
+        revision = stmt.columnInt64(0);
     }
-    const std::int64_t revision = stmt.columnInt64(0);
 
     v1::Event event;
     event.set_revision(revision);

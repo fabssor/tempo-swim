@@ -64,4 +64,14 @@ std::optional<Message> parseBody(const HttpRequestPtr& request, const Callback& 
     return message;
 }
 
+// Parses the body (see parseBody), then responds with what `handler` makes of
+// it (see respond).
+template <typename Message, typename Handler>
+void respondToBody(const HttpRequestPtr& request, const Callback& callback, Handler&& handler)
+{
+    if (const auto body = parseBody<Message>(request, callback)) {
+        respond(callback, [&] { return handler(*body); });
+    }
+}
+
 }  // namespace tempo::api

@@ -2,7 +2,6 @@
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
-#include <chrono>
 #include <map>
 #include <set>
 
@@ -83,6 +82,15 @@ std::optional<v1::Participant> Store::findParticipant(std::int64_t participantId
         participant.add_discipline_ids(id);
     }
     return participant;
+}
+
+v1::Participant Store::requireParticipant(std::int64_t participantId)
+{
+    auto participant = findParticipant(participantId);
+    if (!participant) {
+        throw NotFoundError("participant " + std::to_string(participantId) + " not found");
+    }
+    return std::move(*participant);
 }
 
 std::vector<v1::Participant> Store::queryParticipants(std::int64_t competitionId)
@@ -189,13 +197,6 @@ void Store::writeRegistrations(v1::Participant& participant,
 
 namespace {
 
-// Calendar year (UTC), the upper bound for birth years.
-int currentYear()
-{
-    const auto today = std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now());
-    return static_cast<int>(std::chrono::year_month_day{today}.year());
-}
-
 template <typename Request>
 void applyFields(const Request& request, v1::Participant& participant)
 {
@@ -204,8 +205,9 @@ void applyFields(const Request& request, v1::Participant& participant)
     participant.set_birth_year(request.birth_year());
     participant.set_gender(request.gender());
     participant.set_club_id(request.club_id());
+    // The current year is the upper bound for birth years.
     domain::validateParticipant(participant.first_name(), participant.last_name(), participant.birth_year(),
-                                participant.gender(), currentYear());
+                                participant.gender(), domain::currentYear());
 }
 
 }  // namespace
@@ -247,11 +249,8 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
     applyFields(request, validated);
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findParticipant(participantId);
-        if (!old) {
-            throw NotFoundError("participant " + std::to_string(participantId) + " not found");
-        }
-        auto participant = *old;
+        const auto old = requireParticipant(participantId);
+        auto participant = old;
         applyFields(request, participant);
         participant.set_revision(revision);
         checkClub(participant);
@@ -259,9 +258,9 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
         if (const auto heats = heatDisciplinesOf(participantId); !heats.empty()) {
             const auto competition = requireCompetition(participant.competition_id());
             const auto year = domain::referenceYear(competition.date(), domain::currentYear());
-            if (domain::categoryOf(competition.age_groups(), year, *old) !=
+            if (domain::categoryOf(competition.age_groups(), year, old) !=
                 domain::categoryOf(competition.age_groups(), year, participant)) {
-                throw ValidationError(displayName(*old) + " is assigned to " + heatCountText(heats.size()) +
+                throw ValidationError(displayName(old) + " is assigned to " + heatCountText(heats.size()) +
                                       "; remove them from the heats before changing the category");
             }
         }
@@ -276,7 +275,7 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
         bindClub(update, 5, participant.club_id());
         update.bind(6, revision).bind(7, participantId).run();
 
-        writeAudit(revision, context, kEntity, participantId, "update", &*old, &participant);
+        writeAudit(revision, context, kEntity, participantId, "update", &old, &participant);
         *event.mutable_participant_changed()->mutable_participant() = participant;
         return participant;
     });
@@ -285,22 +284,19 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
 void Store::deleteParticipant(std::int64_t participantId, const ChangeContext& context)
 {
     write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findParticipant(participantId);
-        if (!old) {
-            throw NotFoundError("participant " + std::to_string(participantId) + " not found");
-        }
+        const auto old = requireParticipant(participantId);
         if (const auto heats = heatDisciplinesOf(participantId); !heats.empty()) {
-            throw ValidationError(displayName(*old) + " is assigned to " + heatCountText(heats.size()) +
+            throw ValidationError(displayName(old) + " is assigned to " + heatCountText(heats.size()) +
                                   "; remove them from the heats first");
         }
         if (!resultDisciplinesOf(participantId).empty()) {
-            throw ValidationError(displayName(*old) + " has results; clear them first");
+            throw ValidationError(displayName(old) + " has results; clear them first");
         }
         // Registrations are removed by ON DELETE CASCADE; the audit entry keeps them.
         db_.prepare("DELETE FROM participant WHERE id = ?").bind(1, participantId).run();
-        writeAudit(revision, context, kEntity, participantId, "delete", &*old, nullptr);
+        writeAudit(revision, context, kEntity, participantId, "delete", &old, nullptr);
         auto* deleted = event.mutable_participant_deleted();
-        deleted->set_competition_id(old->competition_id());
+        deleted->set_competition_id(old.competition_id());
         deleted->set_participant_id(participantId);
         return true;
     });
@@ -310,24 +306,21 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
                                         const ChangeContext& context)
 {
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto old = findParticipant(participantId);
-        if (!old) {
-            throw NotFoundError("participant " + std::to_string(participantId) + " not found");
-        }
+        const auto old = requireParticipant(participantId);
         const std::set<std::int64_t> kept(request.discipline_ids().begin(), request.discipline_ids().end());
         for (const auto disciplineId : heatDisciplinesOf(participantId)) {
             if (!kept.contains(disciplineId)) {
-                throw ValidationError(displayName(*old) +
+                throw ValidationError(displayName(old) +
                                       " is assigned to a heat of the discipline; remove them from the heat first");
             }
         }
         for (const auto disciplineId : resultDisciplinesOf(participantId)) {
             if (!kept.contains(disciplineId)) {
-                throw ValidationError(displayName(*old) +
+                throw ValidationError(displayName(old) +
                                       " has a result in the discipline; clear the result first");
             }
         }
-        auto participant = *old;
+        auto participant = old;
         writeRegistrations(participant, request.discipline_ids());
         participant.set_revision(revision);
         db_.prepare("UPDATE participant SET revision = ? WHERE id = ?")
@@ -335,7 +328,7 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
             .bind(2, participantId)
             .run();
 
-        writeAudit(revision, context, kEntity, participantId, "set_registrations", &*old, &participant);
+        writeAudit(revision, context, kEntity, participantId, "set_registrations", &old, &participant);
         *event.mutable_participant_changed()->mutable_participant() = participant;
         return participant;
     });

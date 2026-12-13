@@ -32,14 +32,6 @@ std::map<std::int64_t, std::optional<domain::Category>> registeredCategories(Dat
     return result;
 }
 
-v1::Discipline requireDiscipline(std::optional<v1::Discipline> discipline, std::int64_t disciplineId)
-{
-    if (!discipline) {
-        throw NotFoundError("discipline " + std::to_string(disciplineId) + " not found");
-    }
-    return std::move(*discipline);
-}
-
 }  // namespace
 
 // --- Readers and writers (caller holds mutex_) ------------------------------
@@ -152,7 +144,7 @@ v1::HeatsList Store::listHeats(std::int64_t competitionId)
 v1::DisciplineHeats Store::seedHeats(std::int64_t disciplineId, const ChangeContext& context)
 {
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto discipline = requireDiscipline(findDiscipline(disciplineId), disciplineId);
+        const auto discipline = requireDiscipline(disciplineId);
         const auto competition = requireCompetition(discipline.competition_id());
 
         std::vector<domain::SeedEntry> swimmers;
@@ -176,7 +168,7 @@ v1::DisciplineHeats Store::setHeats(std::int64_t disciplineId, const v1::SetHeat
                                     const ChangeContext& context)
 {
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto discipline = requireDiscipline(findDiscipline(disciplineId), disciplineId);
+        const auto discipline = requireDiscipline(disciplineId);
         const auto competition = requireCompetition(discipline.competition_id());
         domain::validateHeats(request.heats(), discipline.lane_count(), competition.age_groups_size(),
                               registeredCategories(db_, competition, disciplineId));

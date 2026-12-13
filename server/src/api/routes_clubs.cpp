@@ -25,12 +25,8 @@ void registerClubRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}/clubs",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::CreateClubRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->createClub(parseId(idText), *body, changeContext(request)),
+            respondToBody<v1::CreateClubRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->createClub(parseId(idText), body, changeContext(request)),
                                     drogon::k201Created);
             });
         },
@@ -39,12 +35,9 @@ void registerClubRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/clubs/{id}",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::UpdateClubRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback,
-                    [&] { return jsonResponse(store->updateClub(parseId(idText), *body, changeContext(request))); });
+            respondToBody<v1::UpdateClubRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->updateClub(parseId(idText), body, changeContext(request)));
+            });
         },
         {drogon::Put});
 

@@ -19,6 +19,9 @@ class InfoServer {
   final _streams = <HttpResponse>[];
   final eventRequests = <HttpHeaders>[];
 
+  /// The server instance the event stream says it is; /info always says 'A'.
+  var streamInstance = 'A';
+
   int get port => _server.port;
 
   Future<void> start() async {
@@ -36,7 +39,8 @@ class InfoServer {
           response
             ..bufferOutput = false
             ..headers.contentType = ContentType('text', 'event-stream')
-            ..write('data: ${jsonEncode(Event(hello: Hello(instanceId: 'A', revision: Int64(42))).toProto3Json())}\n\n');
+            ..write(
+                'data: ${jsonEncode(Event(hello: Hello(instanceId: streamInstance, revision: Int64(42))).toProto3Json())}\n\n');
           _streams.add(response);
         default:
           response.statusCode = HttpStatus.notFound;
@@ -88,6 +92,27 @@ void main() {
     expect(connection().status, ConnectionStatus.disconnected);
     expect(connection().isConnected, isFalse);
     expect(() => container.read(apiProvider), throwsA(predicate((e) => '$e'.contains('not connected'))));
+  });
+
+  // Changes made while the event stream was still connecting would be missing
+  // from what was loaded in the meantime.
+  test('the first event stream resumes from the revision read on connecting', () async {
+    final server = InfoServer();
+    await server.start();
+    final container = newContainer();
+    await container.read(connectionProvider.notifier).connect('127.0.0.1', server.port);
+    await eventually(() => server.eventRequests.length == 1);
+    expect(server.eventRequests.single.value('last-event-id'), '42');
+  });
+
+  test('a server restarted while connecting makes the listeners reload', () async {
+    final server = InfoServer()..streamInstance = 'B';
+    await server.start();
+    final container = newContainer();
+    await container.read(connectionProvider.notifier).connect('127.0.0.1', server.port);
+    final received = <Event>[];
+    container.read(eventStreamProvider).events.listen(received.add);
+    await eventually(() => received.any((e) => e.hasResyncRequired()));
   });
 
   test('an unreachable server leaves it disconnected', () async {

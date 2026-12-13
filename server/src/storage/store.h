@@ -112,16 +112,19 @@ private:
     std::optional<v1::Competition> findCompetition(std::int64_t competitionId);
     v1::Competition requireCompetition(std::int64_t competitionId);
     std::optional<v1::Discipline> findDiscipline(std::int64_t disciplineId);
+    v1::Discipline requireDiscipline(std::int64_t disciplineId);
     std::vector<v1::Discipline> listDisciplines(std::int64_t competitionId);
     void checkDuplicateDiscipline(std::int64_t competitionId, std::int32_t distance, v1::Stroke stroke,
                                   std::int64_t exceptId);
     std::int64_t countRegistrations(std::int64_t disciplineId);
     std::optional<v1::Club> findClub(std::int64_t clubId);
+    v1::Club requireClub(std::int64_t clubId);
     std::vector<v1::Club> queryClubs(std::int64_t competitionId);
     std::optional<v1::Club> findClubByName(std::int64_t competitionId, const std::string& name,
                                            std::int64_t exceptId);
     v1::Club insertClub(std::int64_t competitionId, const std::string& name, std::int64_t revision);
     std::optional<v1::Participant> findParticipant(std::int64_t participantId);
+    v1::Participant requireParticipant(std::int64_t participantId);
     std::vector<v1::Participant> queryParticipants(std::int64_t competitionId);
     void checkClub(const v1::Participant& participant);
     void insertParticipant(v1::Participant& participant, std::int64_t revision);

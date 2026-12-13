@@ -27,12 +27,8 @@ void registerHeatRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/disciplines/{id}/heats",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::SetHeatsRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->setHeats(parseId(idText), *body, changeContext(request)));
+            respondToBody<v1::SetHeatsRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->setHeats(parseId(idText), body, changeContext(request)));
             });
         },
         {drogon::Put});

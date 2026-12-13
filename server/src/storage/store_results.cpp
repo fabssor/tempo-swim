@@ -72,10 +72,7 @@ v1::Result Store::setResult(std::int64_t disciplineId, std::int64_t participantI
     domain::validateResult(request.status(), request.time_ms(), reason);
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        const auto discipline = findDiscipline(disciplineId);
-        if (!discipline) {
-            throw NotFoundError("discipline " + std::to_string(disciplineId) + " not found");
-        }
+        const auto discipline = requireDiscipline(disciplineId);
         auto registered =
             db_.prepare("SELECT 1 FROM registration WHERE participant_id = ? AND discipline_id = ?");
         registered.bind(1, participantId).bind(2, disciplineId);
@@ -86,7 +83,7 @@ v1::Result Store::setResult(std::int64_t disciplineId, std::int64_t participantI
 
         const auto old = findResult(disciplineId, participantId);
         v1::Result result;
-        result.set_competition_id(discipline->competition_id());
+        result.set_competition_id(discipline.competition_id());
         result.set_discipline_id(disciplineId);
         result.set_participant_id(participantId);
         result.set_status(request.status());

@@ -39,7 +39,28 @@ class CompetitionPage extends ConsumerStatefulWidget {
 class _CompetitionPageState extends ConsumerState<CompetitionPage> {
   int _section = 0;
 
+  /// The sections and the setup they were made for.
+  (CompetitionSetup, List<Widget>)? _sections;
+
   Int64 get competitionId => widget.competitionId;
+
+  /// Made again only when the setup changes: Flutter does not rebuild a
+  /// widget that stays the same, so switching sections rebuilds only the
+  /// one shown.
+  List<Widget> _sectionsFor(CompetitionSetup setup) {
+    if (_sections case (final madeFor, final sections) when identical(madeFor, setup)) return sections;
+    final sections = [
+      DisciplinesTab(competitionId: competitionId, setup: setup),
+      ParticipantsTab(competitionId: competitionId, setup: setup),
+      RegistrationTab(competitionId: competitionId, setup: setup),
+      AgeGroupsTab(competitionId: competitionId, competition: setup.competition),
+      HeatsTab(competitionId: competitionId, setup: setup),
+      TimesTab(competitionId: competitionId, setup: setup),
+      ResultsTab(competitionId: competitionId, setup: setup),
+    ];
+    _sections = (setup, sections);
+    return sections;
+  }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, CompetitionSetup setup) async {
     final c = setup.competition;
@@ -138,18 +159,15 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
             );
           }
           // Keeps search texts, selections and scroll positions when
-          // switching between sections.
+          // switching between sections. Hidden sections have their tickers
+          // off, which pauses their providers too: they do not rebuild for
+          // live data until they are shown again.
           return IndexedStack(
             index: _section,
             sizing: StackFit.expand,
             children: [
-              DisciplinesTab(competitionId: competitionId, setup: data),
-              ParticipantsTab(competitionId: competitionId, setup: data),
-              RegistrationTab(competitionId: competitionId, setup: data),
-              AgeGroupsTab(competitionId: competitionId, competition: data.competition),
-              HeatsTab(competitionId: competitionId, setup: data),
-              TimesTab(competitionId: competitionId, setup: data),
-              ResultsTab(competitionId: competitionId, setup: data),
+              for (final (i, section) in _sectionsFor(data).indexed)
+                TickerMode(enabled: i == _section, child: section),
             ],
           );
         },

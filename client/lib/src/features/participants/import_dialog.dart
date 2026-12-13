@@ -15,13 +15,9 @@ import '../../l10n/l10n.dart';
 /// Copies participants from another competition. Pops with the result of the
 /// import, or null if cancelled.
 class ImportDialog extends ConsumerStatefulWidget {
-  const ImportDialog({super.key, required this.competitionId, required this.roster});
+  const ImportDialog({super.key, required this.competitionId});
 
   final Int64 competitionId;
-
-  /// Participants already in the target competition (shown as "already
-  /// there" and not selectable).
-  final Roster roster;
 
   @override
   ConsumerState<ImportDialog> createState() => _ImportDialogState();
@@ -33,13 +29,6 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
   /// Deselected participants of the source; everything else is imported.
   final _excluded = <Int64>{};
   bool _importing = false;
-
-  bool _exists(Participant p) => isDuplicateParticipant(
-    widget.roster.participants,
-    firstName: p.firstName,
-    lastName: p.lastName,
-    birthYear: p.birthYear,
-  );
 
   Future<void> _import(List<Int64> ids) async {
     setState(() => _importing = true);
@@ -65,7 +54,13 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         .toList();
     final source = _sourceId == null ? null : ref.watch(rosterProvider(_sourceId!));
     final candidates = source?.value?.participants ?? const <Participant>[];
-    final selectable = candidates.where((p) => !_exists(p)).toList();
+    // Those already here cannot be chosen. Watching the roster also keeps it
+    // loaded, which the import needs to write to it.
+    final present = ref.watch(rosterProvider(widget.competitionId)).value?.participants ?? const <Participant>[];
+    final selectable = candidates
+        .where((p) => !isDuplicateParticipant(present,
+            firstName: p.firstName, lastName: p.lastName, birthYear: p.birthYear))
+        .toList();
     final selected = [
       for (final p in selectable)
         if (!_excluded.contains(p.id)) p.id,
@@ -169,7 +164,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             itemCount: candidates.length,
             itemBuilder: (context, i) {
               final p = candidates[i];
-              final exists = _exists(p);
+              final exists = !selectable.contains(p);
               final club = clubs.club(p.clubId)?.name;
               return CheckboxListTile(
                 contentPadding: EdgeInsets.zero,

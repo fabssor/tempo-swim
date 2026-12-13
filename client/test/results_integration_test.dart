@@ -15,13 +15,7 @@ import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/result.pb.dart';
 
-Future<void> eventually(bool Function() condition, {Duration timeout = const Duration(seconds: 3)}) async {
-  final deadline = DateTime.now().add(timeout);
-  while (!condition()) {
-    if (DateTime.now().isAfter(deadline)) fail('condition not met within $timeout');
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  }
-}
+import 'support.dart' show eventually;
 
 Matcher rejected(String message) => throwsA(isA<ApiException>()
     .having((e) => e.statusCode, 'statusCode', 400)

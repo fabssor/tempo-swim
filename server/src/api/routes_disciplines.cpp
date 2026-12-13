@@ -12,12 +12,8 @@ void registerDisciplineRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}/disciplines",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::CreateDisciplineRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
-                return jsonResponse(store->createDiscipline(parseId(idText), *body, changeContext(request)),
+            respondToBody<v1::CreateDisciplineRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->createDiscipline(parseId(idText), body, changeContext(request)),
                                     drogon::k201Created);
             });
         },
@@ -26,13 +22,9 @@ void registerDisciplineRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/competitions/{id}/discipline-order",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::SetDisciplineOrderRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] {
+            respondToBody<v1::SetDisciplineOrderRequest>(request, callback, [&](const auto& body) {
                 v1::DisciplineList list;
-                for (auto& d : store->setDisciplineOrder(parseId(idText), *body, changeContext(request))) {
+                for (auto& d : store->setDisciplineOrder(parseId(idText), body, changeContext(request))) {
                     *list.add_disciplines() = std::move(d);
                 }
                 return jsonResponse(list);
@@ -43,11 +35,9 @@ void registerDisciplineRoutes(std::shared_ptr<storage::Store> store)
     app.registerHandler(
         "/api/v1/disciplines/{id}",
         [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
-            auto body = parseBody<v1::UpdateDisciplineRequest>(request, callback);
-            if (!body) {
-                return;
-            }
-            respond(callback, [&] { return jsonResponse(store->updateDiscipline(parseId(idText), *body, changeContext(request))); });
+            respondToBody<v1::UpdateDisciplineRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->updateDiscipline(parseId(idText), body, changeContext(request)));
+            });
         },
         {drogon::Put});
 

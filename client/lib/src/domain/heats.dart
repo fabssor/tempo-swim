@@ -24,6 +24,17 @@ int compareCategories(Category a, Category b) {
   return rank(a.gender).compareTo(rank(b.gender));
 }
 
+/// [participants] by category, in running order; those without one (null) last.
+Map<Category?, List<Participant>> groupByCategory(Competition competition, Iterable<Participant> participants) {
+  final groups = <Category?, List<Participant>>{};
+  for (final p in participants) {
+    groups.putIfAbsent(categoryOf(competition, p), () => []).add(p);
+  }
+  final categories = groups.keys.toList()
+    ..sort((a, b) => a == null ? 1 : (b == null ? -1 : compareCategories(a, b)));
+  return {for (final c in categories) c: groups[c]!};
+}
+
 /// The category of [heat] in [competition].
 Category heatCategory(Competition competition, Heat heat) {
   final groups = competition.ageGroups;
