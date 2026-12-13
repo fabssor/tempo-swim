@@ -1,7 +1,6 @@
 # Requirements: Tempo (swimming competition software)
 
-Status: agreed scope for version 1. Last updated: 2026-12-13 (usability: time entry,
-navigation, forms).
+Status: agreed scope for version 1. Last updated: 2026-12-13 (usability notes in 4.8 and §5).
 
 ## 1. Goal
 
@@ -109,14 +108,20 @@ leaderboards. Several devices on the local network share one server.
 - **Overall per category:** sum of the participant's times in all disciplines of the
   competition.
   - A participant with a missing time, DNS, DNF or DSQ in any discipline gets **no
-    overall rank**. They are listed below the ranked participants as "incomplete".
+    overall rank**. They are listed below the ranked participants.
+  - **Running totals:** participants still missing a discipline show the sum of their
+    times so far, marked (for example "2 of 3"), in groups: first those missing one
+    discipline, then those missing two, and so on, each group sorted by total.
+    Participants with DNS, DNF or DSQ come last.
 - **Ties:** shared rank, and the next rank is skipped (1, 2, 2, 4).
 - Participants with DNS, DNF or DSQ get no rank in that discipline.
 
 ## 5. Client features (version 1)
 
 1. Create, edit and delete a competition: disciplines, lanes per discipline, age group
-   generation. *(done)*
+   generation. *(done, except editing from the overview)*
+   - **Edit from the overview:** the "Edit competition" button (name, date, location,
+     delete) moves from the competition's page to its entry in the list of competitions.
 2. Manage participants and clubs, and import them from a previous competition.
    *(done)*
 3. Registration: assign participants to disciplines. *(done)*
@@ -131,8 +136,12 @@ leaderboards. Several devices on the local network share one server.
    - The page shows which heats are complete, and any heat can be opened directly.
    - Swimmers without a heat (all of them if the discipline has no heats yet) get a page
      of their own after the discipline's last heat; that page may scroll.
-6. Leaderboards per discipline and category, and overall. *(done)*
-7. **Scoreboard view** in the client (full screen, live updates). *(done)*
+6. Leaderboards per discipline and category, and overall. *(done, except time gaps
+   and running totals, see 4.8)*
+   - **Time gaps:** in each ranking (per discipline and overall), every ranked swimmer
+     after the first shows the gap to the swimmer directly ahead, for example "+0.45".
+7. **Scoreboard view** in the client (full screen, live updates). *(done, except
+   running totals, see 4.8)*
 8. Printing or PDF export of start lists and results, generated **on the client**.
 9. Change log view.
 10. Start page: work "On this computer" (with a data folder of choice) or connect to a
@@ -143,6 +152,10 @@ leaderboards. Several devices on the local network share one server.
 12. **Form buttons:** the main button of a form or dialog (Add, Create, Save, …) stays
     disabled until everything required is filled in and valid, instead of reporting
     errors only after the click. Adding and renaming a club already work this way.
+13. **Plain error messages:** an error says in plain words and in the UI language what went
+    wrong and what to do, for example "Cannot reach the server at localhost:8080. Check that
+    it is running and that the address is correct." Technical text (today "ClientException
+    with SocketException: Connection refused …") is shown only on request.
 
 All connected clients see changes **live**.
 
