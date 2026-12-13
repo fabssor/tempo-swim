@@ -3,17 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/dates.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/app_shell.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/messages.dart';
 import '../competitions/competition_dialog.dart';
-import '../participants/participants_tab.dart';
 import '../heats/heats_tab.dart';
+import '../participants/participants_tab.dart';
 import '../participants/registration_tab.dart';
 import 'age_groups_tab.dart';
 import 'competition_provider.dart';
 import 'disciplines_tab.dart';
-import '../../l10n/l10n.dart';
 
 /// One competition: disciplines, participants, registration, age groups and
 /// heats, in the order they are usually set up.

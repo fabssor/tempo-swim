@@ -2,7 +2,7 @@
 # Removes build output. The next build starts from scratch (the server's first
 # configure downloads and builds Drogon again, ~2 min).
 #
-#   scripts/clean.sh            server builds, client build, dist/, uploads/
+#   scripts/clean.sh            server builds, client build, dist/
 #   scripts/clean.sh server     only server/build and server/build-release
 #   scripts/clean.sh client     only the Flutter build (flutter clean)
 #   scripts/clean.sh --data     also delete the local database ./tempo.db (asks first)
@@ -41,8 +41,8 @@ if [[ $what != server ]]; then
 fi
 
 if [[ $what == all ]]; then
-  step "Cleaning packages and server upload folder"
-  remove "$ROOT/dist" "$ROOT/uploads"
+  step "Cleaning packages"
+  remove "$ROOT/dist"
 fi
 
 if [[ $data -eq 1 ]]; then

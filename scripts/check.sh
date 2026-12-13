@@ -34,9 +34,8 @@ if [[ $quick -eq 0 ]]; then
   step "Integration tests"
   tmp="$(mktemp -d)"
   port="$(free_port)"
-  # Run from the temp dir: the server puts its upload folder in the working directory.
-  (cd "$tmp" && exec "$SERVER_DIR/build/tempo_server" --host 127.0.0.1 --port "$port" \
-      --db "$tmp/test.db" --name "check.sh") >"$tmp/server.log" 2>&1 &
+  "$SERVER_DIR/build/tempo_server" --host 127.0.0.1 --port "$port" \
+      --db "$tmp/test.db" --name "check.sh" >"$tmp/server.log" 2>&1 &
   server_pid=$!
   trap 'kill $server_pid 2>/dev/null; wait $server_pid 2>/dev/null; rm -rf "$tmp"' EXIT
   wait_for_server "127.0.0.1:$port" || { cat "$tmp/server.log"; fail "test server did not start"; }

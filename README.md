@@ -81,7 +81,7 @@ crashes.
 | `scripts/build.sh --release` | Release builds, packaged into `dist/linux/` (`tempo_server` and `client/tempo_client`) |
 | `scripts/run.sh` | Builds the server and starts the client, which starts the server itself for "On this computer" (via `--dart-define=TEMPO_SERVER_BINARY`). `--server-only [--port N] [--db file]` runs a standalone server instead |
 | `scripts/check.sh` | Every check before finishing work: server build without warnings, `tempo_tests`, `flutter analyze`, `flutter test`, and the integration tests against a temporary server. `--quick` skips the integration tests |
-| `scripts/clean.sh` | Removes build output: server build folders, Flutter build, `dist/`, `uploads/` (`server` / `client` to clean only one). `--data` also deletes the local `tempo.db` after asking |
+| `scripts/clean.sh` | Removes build output: server build folders, Flutter build and `dist/` (`server` / `client` to clean only one). `--data` also deletes the local `tempo.db` after asking |
 | `protocol/generate_dart.sh` | Regenerates the Dart protobuf code |
 
 The scripts expect Flutter in `~/flutter/bin` or on the `PATH`. If the project folder

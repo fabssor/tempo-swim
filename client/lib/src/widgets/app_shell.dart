@@ -65,33 +65,33 @@ class AppShell extends StatelessWidget {
               appBar: title == null
                   ? null
                   : AppBar(
-                    automaticallyImplyLeading: false,
-                    toolbarHeight: 72,
-                    titleSpacing: Space.l,
-                    title: Row(
-                      children: [
-                        Flexible(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Semantics(
-                                header: true,
-                                child: Text(title!,
-                                    overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall),
-                              ),
-                              if (subtitle != null)
-                                Text(subtitle!,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodyMedium
-                                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                            ],
+                      automaticallyImplyLeading: false,
+                      toolbarHeight: 72,
+                      titleSpacing: Space.l,
+                      title: Row(
+                        children: [
+                          Flexible(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text(title!,
+                                      overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall),
+                                ),
+                                if (subtitle != null)
+                                  Text(subtitle!,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                              ],
+                            ),
                           ),
-                        ),
-                        if (titleAction != null) ...[const SizedBox(width: Space.l), titleAction!],
-                      ],
+                          if (titleAction != null) ...[const SizedBox(width: Space.l), titleAction!],
+                        ],
+                      ),
                     ),
-                  ),
               body: body,
             ),
           ),

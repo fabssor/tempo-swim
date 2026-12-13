@@ -14,9 +14,10 @@ leaderboards. Several devices on the local network share one server.
   PC or server in the local network.
 - **Clients:** a Flutter app. **Desktop first (Windows and Linux)**, then a web app.
   Android and iOS come later. Linux is also the main development platform.
-- **Embedded mode:** the PC client can start the server locally ("Host competition") so
-  that small events need only one machine. Before starting, a file chooser dialog asks
-  where the data (database etc.) is stored; the last choice is remembered.
+- **Embedded mode:** the PC client can run the server itself ("On this computer") so
+  that small events need only one machine. The user chooses the folder for the data
+  (database etc.); the last choice is remembered. Other devices can connect only if
+  the user allows it.
 - **Network:** local WiFi or LAN only. Public internet access is not required.
 - **Offline sync:** not required. Clients need a connection to the server.
 
@@ -122,8 +123,8 @@ leaderboards. Several devices on the local network share one server.
 7. **Scoreboard view** in the client (full screen, live updates).
 8. Printing or PDF export of start lists and results, generated **on the client**.
 9. Change log view.
-10. Connect to a server (enter IP/port) or host one locally. Hosting locally first opens
-    a file chooser dialog for the data location (database etc.).
+10. Start page: work "On this computer" (with a data folder of choice) or connect to a
+    server (IP and port). *(done)*
 
 All connected clients see changes **live**.
 

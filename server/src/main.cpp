@@ -5,6 +5,7 @@
 #include <drogon/drogon.h>
 
 #include <cstdlib>
+#include <filesystem>
 #include <iostream>
 #include <random>
 #include <string>
@@ -109,7 +110,10 @@ int main(int argc, char** argv)
     auto& app = drogon::app();
     app.addListener(config.host, config.port)
         .setThreadNum(config.threads)
-        .setLogLevel(trantor::Logger::kInfo);
+        .setLogLevel(trantor::Logger::kInfo)
+        // Drogon creates its upload folder at startup, by default in the working
+        // directory, which is the user's data folder. There are no uploads.
+        .setUploadPath((std::filesystem::temp_directory_path() / "tempo-server-uploads").string());
 
     // Keep SSE connections alive and detect disconnected clients.
     app.getLoop()->runEvery(15.0, [hub] { hub->heartbeat(); });

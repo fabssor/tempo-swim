@@ -206,7 +206,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
             // The check means "swimmers are assigned"; the chip's own selection
             // checkmark would look the same, so the fill alone shows the selection.
             showCheckmark: false,
-            avatar: all.of(d.id).any((h) => h.lanes.isNotEmpty) 
+            avatar: all.of(d.id).any((h) => h.lanes.isNotEmpty)
                 ? Icon(Icons.check, size: 18, color: d.id == current?.id ? scheme.onPrimary : scheme.primary)
                 : null,
             selected: d.id == current?.id,

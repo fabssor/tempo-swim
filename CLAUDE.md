@@ -68,7 +68,8 @@ passes, `flutter analyze` is clean, `flutter test` and the integration tests pas
   subtitle and the page's actions on the right (main action last, filled). No floating
   action buttons; no icon-only or one-item menus for page actions.
 - UI texts: English and German, following the system language unless one is chosen in the
-  sidebar settings (`features/settings/`, language and light/dark, kept on this client). Every text goes into both
+  sidebar settings (`features/settings/`, language and light/dark, kept on this client).
+  Every text goes into both
   `client/lib/l10n/app_en.arb` (template) and `app_de.arb`; use `context.l10n.<key>`
   (`lib/src/l10n/l10n.dart`), ICU plurals for counts. Domain functions that produce text
   take `AppLocalizations` as first argument (e.g. `disciplineName(l, d)`). German terms:

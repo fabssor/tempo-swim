@@ -16,7 +16,5 @@ server/.cache/
 .DS_Store
 
 # Drogon upload folder (created in the server working directory)
-uploads/
-
 # Release packages (scripts/build.sh --release)
 dist/
