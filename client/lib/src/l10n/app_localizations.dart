@@ -527,18 +527,6 @@ abstract class AppLocalizations {
   /// **'Competition'**
   String get competitionFallbackTitle;
 
-  /// No description provided for @competitionEditTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit name, date and location'**
-  String get competitionEditTooltip;
-
-  /// No description provided for @moreActions.
-  ///
-  /// In en, this message translates to:
-  /// **'More actions'**
-  String get moreActions;
-
   /// No description provided for @tabDisciplines.
   ///
   /// In en, this message translates to:
@@ -1691,6 +1679,18 @@ abstract class AppLocalizations {
   /// **'Disconnect'**
   String get sidebarDisconnect;
 
+  /// No description provided for @heatsClearThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This discipline'**
+  String get heatsClearThis;
+
+  /// No description provided for @heatsClearEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'All disciplines'**
+  String get heatsClearEvery;
+
   /// No description provided for @tabHeats.
   ///
   /// In en, this message translates to:
@@ -1768,12 +1768,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All heats and lanes of this discipline are removed on all connected devices.'**
   String get heatsClearMessage;
-
-  /// No description provided for @heatsClearAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear the heats of all disciplines'**
-  String get heatsClearAll;
 
   /// No description provided for @heatsClearAllTitle.
   ///

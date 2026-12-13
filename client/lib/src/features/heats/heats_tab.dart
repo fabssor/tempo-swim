@@ -143,30 +143,11 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SectionHeader(
-            l.tabHeats,
-            subtitle: l.heatsSubtitle,
-            trailing: all.any
-                ? MenuAnchor(
-                    builder: (context, controller, _) => IconButton(
-                      tooltip: l.moreActions,
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-                    ),
-                    menuChildren: [
-                      MenuItemButton(
-                        leadingIcon: Icon(Icons.delete_sweep_outlined, color: Theme.of(context).colorScheme.error),
-                        onPressed: _busy ? null : _clearAll,
-                        child: Text(l.heatsClearAll),
-                      ),
-                    ],
-                  )
-                : null,
-          ),
+          SectionHeader(l.tabHeats, subtitle: l.heatsSubtitle),
           const SizedBox(height: Space.s),
           _disciplineChips(all),
           const SizedBox(height: Space.m),
-          _toolbar(discipline, heats, registered),
+          _toolbar(all, discipline, heats, registered),
           if (selectedSwimmer != null) ...[
             const SizedBox(height: Space.s),
             _selectionBanner(selectedSwimmer),
@@ -211,6 +192,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
   Widget _disciplineChips(CompetitionHeats all) {
     final l = context.l10n;
     final current = _discipline;
+    final scheme = Theme.of(context).colorScheme;
     return Wrap(
       spacing: Space.s,
       runSpacing: Space.s,
@@ -218,10 +200,15 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
         for (final d in widget.setup.disciplines)
           ChoiceChip(
             label: Text(disciplineName(l, d)),
+            // A solid fill, so that the selection stands out among the checks.
+            selectedColor: scheme.primary,
+            labelStyle: d.id == current?.id ? TextStyle(color: scheme.onPrimary) : null,
             // The check means "swimmers are assigned"; the chip's own selection
             // checkmark would look the same, so the fill alone shows the selection.
             showCheckmark: false,
-            avatar: all.of(d.id).any((h) => h.lanes.isNotEmpty) ? const Icon(Icons.check, size: 18) : null,
+            avatar: all.of(d.id).any((h) => h.lanes.isNotEmpty) 
+                ? Icon(Icons.check, size: 18, color: d.id == current?.id ? scheme.onPrimary : scheme.primary)
+                : null,
             selected: d.id == current?.id,
             onSelected: (_) => setState(() {
               _disciplineId = d.id;
@@ -232,7 +219,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
     );
   }
 
-  Widget _toolbar(Discipline d, List<Heat> heats, List<Participant> registered) {
+  Widget _toolbar(CompetitionHeats all, Discipline d, List<Heat> heats, List<Participant> registered) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final competition = widget.setup.competition;
@@ -280,12 +267,27 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
                 ),
             ],
           ),
-          TextButton.icon(
-            onPressed: _busy ? null : () => _clear(d),
-            icon: const Icon(Icons.delete_outline),
-            label: Text(l.heatsClear),
-          ),
         ],
+        // Also offered on a discipline without heats: clearing all of them
+        // unlocks the setup.
+        if (all.any)
+          MenuAnchor(
+            builder: (context, controller, _) => TextButton.icon(
+              onPressed: _busy ? null : () => controller.isOpen ? controller.close() : controller.open(),
+              icon: const Icon(Icons.delete_outline),
+              label: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text(l.heatsClear), const Icon(Icons.arrow_drop_down)],
+              ),
+            ),
+            menuChildren: [
+              MenuItemButton(
+                onPressed: heats.isEmpty ? null : () => _clear(d),
+                child: Text(l.heatsClearThis),
+              ),
+              MenuItemButton(onPressed: _clearAll, child: Text(l.heatsClearEvery)),
+            ],
+          ),
       ],
     );
   }

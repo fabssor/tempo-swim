@@ -44,7 +44,8 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
     final input = await showDialog<CompetitionInput>(
       context: context,
       builder: (_) => CompetitionDialog(
-          initial: CompetitionInput(name: c.name, date: c.date, location: c.location)),
+          initial: CompetitionInput(name: c.name, date: c.date, location: c.location),
+          onDelete: () => _delete(context, ref, setup)),
     );
     if (input == null) return;
     try {
@@ -109,30 +110,13 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
               onTap: () => setState(() => _section = i),
             ),
       ],
-      actions: [
-        if (editable) ...[
-          IconButton(
-            tooltip: l.competitionEditTooltip,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => _edit(context, ref, data),
-          ),
-          // Destructive and rare: kept in a menu, away from everyday actions.
-          MenuAnchor(
-            builder: (context, controller, _) => IconButton(
-              tooltip: l.moreActions,
-              icon: const Icon(Icons.more_vert),
-              onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+      titleAction: !editable
+          ? null
+          : OutlinedButton.icon(
+              onPressed: () => _edit(context, ref, data),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l.competitionEdit),
             ),
-            menuChildren: [
-              MenuItemButton(
-                leadingIcon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-                onPressed: () => _delete(context, ref, data),
-                child: Text(l.competitionDeleteMenu),
-              ),
-            ],
-          ),
-        ],
-      ],
       body: AsyncValueView(
         value: setup,
         onRetry: () => ref.invalidate(competitionProvider(competitionId)),

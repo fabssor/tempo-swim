@@ -265,12 +265,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get competitionFallbackTitle => 'Wettkampf';
 
   @override
-  String get competitionEditTooltip => 'Name, Datum und Ort bearbeiten';
-
-  @override
-  String get moreActions => 'Weitere Aktionen';
-
-  @override
   String get tabDisciplines => 'Disziplinen';
 
   @override
@@ -1066,6 +1060,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sidebarDisconnect => 'Trennen';
 
   @override
+  String get heatsClearThis => 'Diese Disziplin';
+
+  @override
+  String get heatsClearEvery => 'Alle Disziplinen';
+
+  @override
   String get tabHeats => 'Läufe';
 
   @override
@@ -1129,9 +1129,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get heatsClearMessage =>
       'Alle Läufe und Bahnen dieser Disziplin werden auf allen verbundenen Geräten entfernt.';
-
-  @override
-  String get heatsClearAll => 'Läufe aller Disziplinen löschen';
 
   @override
   String get heatsClearAllTitle => 'Alle Läufe löschen?';

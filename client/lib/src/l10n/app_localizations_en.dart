@@ -263,12 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get competitionFallbackTitle => 'Competition';
 
   @override
-  String get competitionEditTooltip => 'Edit name, date and location';
-
-  @override
-  String get moreActions => 'More actions';
-
-  @override
   String get tabDisciplines => 'Disciplines';
 
   @override
@@ -1049,6 +1043,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sidebarDisconnect => 'Disconnect';
 
   @override
+  String get heatsClearThis => 'This discipline';
+
+  @override
+  String get heatsClearEvery => 'All disciplines';
+
+  @override
   String get tabHeats => 'Heats';
 
   @override
@@ -1111,9 +1111,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get heatsClearMessage =>
       'All heats and lanes of this discipline are removed on all connected devices.';
-
-  @override
-  String get heatsClearAll => 'Clear the heats of all disciplines';
 
   @override
   String get heatsClearAllTitle => 'Clear all heats?';

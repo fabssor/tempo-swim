@@ -181,6 +181,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(chip().avatar, isNotNull);
 
+    await tester.tap(find.text('Clear heats'));
+    await tester.pumpAndSettle();
+    expect(find.text('This discipline'), findsOneWidget);
+    expect(find.text('All disciplines'), findsOneWidget);
+    await tester.tapAt(Offset.zero);
+    await tester.pumpAndSettle();
+
     // Heats without swimmers do not count.
     while (find.byTooltip('Remove from heat').evaluate().isNotEmpty) {
       await tester.tap(find.byTooltip('Remove from heat').first);

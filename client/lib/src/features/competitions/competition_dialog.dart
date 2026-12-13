@@ -17,9 +17,12 @@ class CompetitionInput {
 
 /// Creates a new competition, or edits one if [initial] is given.
 class CompetitionDialog extends StatefulWidget {
-  const CompetitionDialog({super.key, this.initial});
+  const CompetitionDialog({super.key, this.initial, this.onDelete});
 
   final CompetitionInput? initial;
+
+  /// Offers to delete the competition; called after the dialog has closed.
+  final VoidCallback? onDelete;
 
   @override
   State<CompetitionDialog> createState() => _CompetitionDialogState();
@@ -62,6 +65,8 @@ class _CompetitionDialogState extends State<CompetitionDialog> {
   Widget build(BuildContext context) {
     final editing = widget.initial != null;
     final l = context.l10n;
+    final cancel = TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionCancel));
+    final submit = FilledButton(onPressed: _submit, child: Text(editing ? l.actionSave : l.actionCreate));
     return AlertDialog(
       title: Text(editing ? l.competitionEdit : l.competitionNew),
       content: SizedBox(
@@ -122,8 +127,25 @@ class _CompetitionDialogState extends State<CompetitionDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionCancel)),
-        FilledButton(onPressed: _submit, child: Text(editing ? l.actionSave : l.actionCreate)),
+        if (widget.onDelete == null) ...[cancel, submit] else
+          // Destructive and rare: apart from the everyday buttons.
+          Row(
+            children: [
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  widget.onDelete!();
+                },
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l.competitionDeleteMenu),
+              ),
+              const Spacer(),
+              cancel,
+              const SizedBox(width: Space.s),
+              submit,
+            ],
+          ),
       ],
     );
   }
