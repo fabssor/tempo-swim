@@ -1,0 +1,162 @@
+syntax = "proto3";
+
+package swim.v1;
+
+import "swim/v1/competition.proto";
+import "swim/v1/participant.proto";
+
+// Request and response bodies of the REST API (/api/v1/...).
+// On the wire they use the proto3 JSON mapping (lowerCamelCase field names,
+// int64 encoded as strings).
+
+// GET /api/v1/info
+message ServerInfo {
+  string server_name = 1;
+  string version = 2;
+  // Random id that changes on every server start. Clients use it to detect a
+  // restarted server and reload their data.
+  string instance_id = 3;
+  // Current global revision (incremented by every change).
+  int64 revision = 4;
+}
+
+// GET /api/v1/competitions
+message CompetitionList {
+  repeated Competition competitions = 1;
+}
+
+// GET /api/v1/competitions/{id}
+message CompetitionDetails {
+  Competition competition = 1;
+  // In running order.
+  repeated Discipline disciplines = 2;
+}
+
+// POST /api/v1/competitions
+message CreateCompetitionRequest {
+  string name = 1;
+  string date = 2;
+  string location = 3;
+}
+
+// PUT /api/v1/competitions/{id}  (returns Competition)
+message UpdateCompetitionRequest {
+  string name = 1;
+  string date = 2;
+  string location = 3;
+}
+
+// PUT /api/v1/competitions/{id}/age-groups  (returns Competition)
+// Replaces all age groups. Groups must not overlap.
+message SetAgeGroupsRequest {
+  repeated AgeGroup age_groups = 1;
+}
+
+// POST /api/v1/competitions/{id}/disciplines  (returns Discipline)
+// The new discipline is appended at the end of the running order.
+message CreateDisciplineRequest {
+  int32 distance_m = 1;
+  Stroke stroke = 2;
+  int32 lane_count = 3;
+}
+
+// PUT /api/v1/disciplines/{id}  (returns Discipline)
+message UpdateDisciplineRequest {
+  int32 distance_m = 1;
+  Stroke stroke = 2;
+  int32 lane_count = 3;
+}
+
+// PUT /api/v1/competitions/{id}/discipline-order  (returns DisciplineList)
+// Must contain every discipline of the competition exactly once.
+message SetDisciplineOrderRequest {
+  repeated int64 discipline_ids = 1;
+}
+
+message DisciplineList {
+  repeated Discipline disciplines = 1;
+}
+
+// --- Clubs ---
+
+// GET /api/v1/competitions/{id}/clubs  (sorted by name)
+message ClubList {
+  repeated Club clubs = 1;
+}
+
+// POST /api/v1/competitions/{id}/clubs  (returns Club)
+message CreateClubRequest {
+  string name = 1;
+}
+
+// PUT /api/v1/clubs/{id}  (returns Club)
+// DELETE /api/v1/clubs/{id} is rejected while the club has participants.
+message UpdateClubRequest {
+  string name = 1;
+}
+
+// --- Participants and registration ---
+
+// GET /api/v1/competitions/{id}/participants  (sorted by last, first name)
+message ParticipantList {
+  repeated Participant participants = 1;
+}
+
+// POST /api/v1/competitions/{id}/participants  (returns Participant)
+// The same person (first name, last name, birth year; ignoring case) can
+// exist only once per competition.
+message CreateParticipantRequest {
+  string first_name = 1;
+  string last_name = 2;
+  int32 birth_year = 3;
+  Gender gender = 4;
+  // 0: no club.
+  int64 club_id = 5;
+  // Disciplines to register for right away (may be empty).
+  repeated int64 discipline_ids = 6;
+}
+
+// PUT /api/v1/participants/{id}  (returns Participant)
+// Personal data only; registrations are set with SetRegistrationsRequest.
+message UpdateParticipantRequest {
+  string first_name = 1;
+  string last_name = 2;
+  int32 birth_year = 3;
+  Gender gender = 4;
+  int64 club_id = 5;
+}
+
+// PUT /api/v1/participants/{id}/disciplines  (returns Participant)
+// Replaces the participant's registrations.
+message SetRegistrationsRequest {
+  repeated int64 discipline_ids = 1;
+}
+
+// POST /api/v1/competitions/{id}/participant-import
+// Copies participants (without registrations) from another competition.
+// Clubs are matched by name or created. Participants that already exist in
+// the target competition are skipped.
+message ImportParticipantsRequest {
+  int64 source_competition_id = 1;
+  // Participants of the source competition to copy; empty: all of them.
+  repeated int64 participant_ids = 2;
+}
+
+message ImportParticipantsResponse {
+  // Newly created clubs and participants.
+  repeated Club clubs = 1;
+  repeated Participant participants = 2;
+  // Number of participants skipped because they already existed.
+  int32 skipped = 3;
+}
+
+// Body of every 4xx/5xx response.
+message ErrorResponse {
+  // Machine-readable code: "invalid_argument", "invalid_json", "not_found",
+  // "internal".
+  // A route the server does not have returns "not_found" with the message
+  // "unknown endpoint"; clients use it to recognize an outdated server, so
+  // keep that message unchanged (server/src/api/routes.cpp).
+  string code = 1;
+  string message = 2;
+}

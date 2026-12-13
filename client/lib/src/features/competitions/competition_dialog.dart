@@ -1,0 +1,130 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../domain/dates.dart';
+import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
+
+/// Values entered in [CompetitionDialog].
+class CompetitionInput {
+  const CompetitionInput({required this.name, required this.date, required this.location});
+
+  final String name;
+
+  /// ISO date (YYYY-MM-DD) or empty.
+  final String date;
+  final String location;
+}
+
+/// Creates a new competition, or edits one if [initial] is given.
+class CompetitionDialog extends StatefulWidget {
+  const CompetitionDialog({super.key, this.initial});
+
+  final CompetitionInput? initial;
+
+  @override
+  State<CompetitionDialog> createState() => _CompetitionDialogState();
+}
+
+class _CompetitionDialogState extends State<CompetitionDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.initial?.name);
+  late final _location = TextEditingController(text: widget.initial?.location);
+  late DateTime? _date = DateTime.tryParse(widget.initial?.date ?? '');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _location.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date ?? now,
+      firstDate: DateTime(now.year - 10),
+      lastDate: DateTime(now.year + 10),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  void _submit() {
+    if (!_formKey.currentState!.validate()) return;
+    Navigator.of(context).pop(CompetitionInput(
+      name: _name.text.trim(),
+      date: _date == null ? '' : toIsoDate(_date!),
+      location: _location.text.trim(),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final editing = widget.initial != null;
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(editing ? l.competitionEdit : l.competitionNew),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                controller: _name,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: l.fieldName,
+                  hintText: l.competitionNameHint,
+                ),
+                textInputAction: TextInputAction.next,
+                validator: (v) => (v == null || v.trim().isEmpty) ? l.competitionNameMissing : null,
+                onFieldSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: Space.m),
+              TextFormField(
+                controller: _location,
+                decoration: InputDecoration(
+                  labelText: l.competitionLocation,
+                  prefixIcon: const Icon(Icons.place_outlined),
+                ),
+                onFieldSubmitted: (_) => _submit(),
+              ),
+              const SizedBox(height: Space.m),
+              // The date opens a picker; the field look keeps it consistent
+              // with the text fields above.
+              InputDecorator(
+                decoration: InputDecoration(
+                  labelText: l.competitionDate,
+                  helperText: l.competitionDateHelper,
+                  prefixIcon: const Icon(Icons.event_outlined),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),
+                  suffixIcon: _date == null
+                      ? null
+                      : IconButton(
+                          tooltip: l.competitionDateRemove,
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(() => _date = null),
+                        ),
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: _pickDate,
+                    child: Text(_date == null ? l.competitionDatePick : formatIsoDate(l, toIsoDate(_date!))),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionCancel)),
+        FilledButton(onPressed: _submit, child: Text(editing ? l.actionSave : l.actionCreate)),
+      ],
+    );
+  }
+}

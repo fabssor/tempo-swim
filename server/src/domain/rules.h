@@ -1,0 +1,42 @@
+#pragma once
+
+// Validation rules of the competition setup. Pure functions without storage
+// or HTTP dependencies; they throw swim::ValidationError.
+
+#include "swim/v1/competition.pb.h"
+#include "swim/v1/participant.pb.h"
+
+#include <google/protobuf/repeated_ptr_field.h>
+
+#include <cstddef>
+#include <string>
+
+namespace swim::domain {
+
+inline constexpr int kMaxAge = 150;
+inline constexpr int kMaxDistanceM = 10000;
+inline constexpr int kMaxLanes = 20;
+inline constexpr int kMinBirthYear = 1900;
+inline constexpr int kMaxBirthYear = 2100;
+// In characters (Unicode code points).
+inline constexpr std::size_t kMaxNameLength = 100;
+
+// Groups must be ordered from youngest to oldest and must not overlap. Only
+// the first group may be open at the bottom, only the last one at the top.
+// Gaps are allowed (swimmers in a gap get no category; clients warn).
+void validateAgeGroups(const google::protobuf::RepeatedPtrField<v1::AgeGroup>& groups);
+
+void validateDiscipline(int distanceM, v1::Stroke stroke, int laneCount);
+
+// Names already trimmed. Both names required, birth year in
+// [kMinBirthYear, kMaxBirthYear], gender male or female.
+void validateParticipant(const std::string& firstName, const std::string& lastName, int birthYear,
+                         v1::Gender gender);
+
+// Name already trimmed; must not be empty.
+void validateClubName(const std::string& name);
+
+// ISO date YYYY-MM-DD or empty.
+void validateDate(const std::string& date);
+
+}  // namespace swim::domain

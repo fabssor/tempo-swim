@@ -1,0 +1,1050 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Swim Competition';
+
+  @override
+  String get dateFormat => 'd MMM y';
+
+  @override
+  String get strokeFreestyle => 'Freestyle';
+
+  @override
+  String get strokeBackstroke => 'Backstroke';
+
+  @override
+  String get strokeBreaststroke => 'Breaststroke';
+
+  @override
+  String get strokeButterfly => 'Butterfly';
+
+  @override
+  String get strokeMedley => 'Medley';
+
+  @override
+  String get strokeUnknown => 'Unknown stroke';
+
+  @override
+  String disciplineName(int distance, String stroke) {
+    return '$distance m $stroke';
+  }
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderUnknown => 'Unknown';
+
+  @override
+  String categoryLabel(String gender, String ageGroup) {
+    return '$gender $ageGroup';
+  }
+
+  @override
+  String get ageGroupOpen => 'Open';
+
+  @override
+  String get fieldName => 'Name';
+
+  @override
+  String get fieldFirstName => 'First name';
+
+  @override
+  String get fieldLastName => 'Last name';
+
+  @override
+  String errorFieldEmpty(String field) {
+    return '$field must not be empty';
+  }
+
+  @override
+  String errorFieldTooLong(String field, int max) {
+    return '$field is too long (max. $max characters)';
+  }
+
+  @override
+  String get errorBirthYearMissing => 'Enter a birth year';
+
+  @override
+  String errorBirthYearRange(int min, int max) {
+    return 'Birth year must be between $min and $max';
+  }
+
+  @override
+  String get errorGenderMissing => 'Select a gender';
+
+  @override
+  String get errorAgesRange => 'Ages must be between 0 and 150';
+
+  @override
+  String get errorFromGreaterThanTo =>
+      '\"From\" must not be greater than \"to\"';
+
+  @override
+  String get errorBandWidth => 'Band width must be at least 1';
+
+  @override
+  String get errorOpenBelowZero => 'No open group below age 0 possible';
+
+  @override
+  String errorGroupAgesRange(int number) {
+    return 'Group $number: ages must be between 0 and 150';
+  }
+
+  @override
+  String errorGroupFromGreaterThanTo(int number) {
+    return 'Group $number: \"from\" is greater than \"to\"';
+  }
+
+  @override
+  String errorGroupOpenTop(int number) {
+    return 'Group $number: only the last group may be open at the top';
+  }
+
+  @override
+  String errorGroupOpenBottom(int number) {
+    return 'Group $number: only the first group may be open at the bottom';
+  }
+
+  @override
+  String errorGroupOverlap(int number, int previous) {
+    return 'Group $number overlaps group $previous (order groups from youngest to oldest)';
+  }
+
+  @override
+  String bornRange(int from, int to) {
+    return 'born $from–$to';
+  }
+
+  @override
+  String bornYear(int year) {
+    return 'born $year';
+  }
+
+  @override
+  String bornOrLater(int year) {
+    return 'born $year or later';
+  }
+
+  @override
+  String bornOrEarlier(int year) {
+    return 'born $year or earlier';
+  }
+
+  @override
+  String get bornAll => 'all birth years';
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get actionCreate => 'Create';
+
+  @override
+  String get actionAdd => 'Add';
+
+  @override
+  String get actionTryAgain => 'Try again';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get errorLoadData => 'Could not load the data';
+
+  @override
+  String get connectionLive => 'Live';
+
+  @override
+  String get connectionConnecting => 'Connecting…';
+
+  @override
+  String get connectionReconnecting => 'Reconnecting…';
+
+  @override
+  String get connectionOffline => 'Offline';
+
+  @override
+  String connectionSemantics(String status) {
+    return 'Connection: $status';
+  }
+
+  @override
+  String get competitionNew => 'New competition';
+
+  @override
+  String get competitionEdit => 'Edit competition';
+
+  @override
+  String get competitionNameHint => 'e.g. Club Championship 2026';
+
+  @override
+  String get competitionNameMissing => 'Enter a name';
+
+  @override
+  String get competitionLocation => 'Location (optional)';
+
+  @override
+  String get competitionDate => 'Date (optional)';
+
+  @override
+  String get competitionDateHelper =>
+      'Its year is used to calculate the swimmers\' ages';
+
+  @override
+  String get competitionDateRemove => 'Remove date';
+
+  @override
+  String get competitionDatePick => 'Pick a date';
+
+  @override
+  String get competitionsTitle => 'Competitions';
+
+  @override
+  String get competitionsDisconnect => 'Disconnect from server';
+
+  @override
+  String get competitionsEmptyTitle => 'No competitions yet';
+
+  @override
+  String get competitionsEmptyMessage =>
+      'Create a competition, then add its disciplines and age groups.';
+
+  @override
+  String get competitionsAll => 'All competitions';
+
+  @override
+  String competitionsCount(int count) {
+    return '$count on this server, newest first';
+  }
+
+  @override
+  String get competitionNoDate => 'No date';
+
+  @override
+  String get errorCreateCompetition => 'Could not create the competition';
+
+  @override
+  String get errorSaveCompetition => 'Could not save the competition';
+
+  @override
+  String get errorDeleteCompetition => 'Could not delete the competition';
+
+  @override
+  String get competitionDeleteTitle => 'Delete competition?';
+
+  @override
+  String competitionDeleteMessage(String name) {
+    return '\"$name\" with all its disciplines, participants, clubs and age groups will be deleted on every connected device. This cannot be undone.';
+  }
+
+  @override
+  String get competitionDeleteAction => 'Delete competition';
+
+  @override
+  String get competitionDeleteMenu => 'Delete competition…';
+
+  @override
+  String get competitionFallbackTitle => 'Competition';
+
+  @override
+  String get competitionEditTooltip => 'Edit name, date and location';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get tabDisciplines => 'Disciplines';
+
+  @override
+  String get tabParticipants => 'Participants';
+
+  @override
+  String get tabRegistration => 'Registration';
+
+  @override
+  String get tabAgeGroups => 'Age groups';
+
+  @override
+  String get competitionDeletedTitle => 'Competition deleted';
+
+  @override
+  String get competitionDeletedMessage =>
+      'Another device deleted this competition.';
+
+  @override
+  String get competitionsBack => 'Back to competitions';
+
+  @override
+  String get disciplineAdd => 'Add discipline';
+
+  @override
+  String get disciplineEdit => 'Edit discipline';
+
+  @override
+  String get disciplineDistance => 'Distance';
+
+  @override
+  String get disciplineStroke => 'Stroke';
+
+  @override
+  String disciplineDistanceItem(int distance) {
+    return '$distance m';
+  }
+
+  @override
+  String get disciplineLanes => 'Number of lanes';
+
+  @override
+  String disciplineLanesHelper(int max) {
+    return 'Lanes used for this discipline (1–$max)';
+  }
+
+  @override
+  String disciplineLanesError(int max) {
+    return 'Enter a number from 1 to $max';
+  }
+
+  @override
+  String get disciplineLockedTitle => 'Distance and stroke are fixed';
+
+  @override
+  String disciplineLockedDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count swimmers are',
+      one: '1 swimmer is',
+    );
+    return '$_temp0 registered for this discipline. Unregister them to change it.';
+  }
+
+  @override
+  String disciplineDuplicate(String name) {
+    return '$name already exists in this competition.';
+  }
+
+  @override
+  String get errorAddDiscipline => 'Could not add the discipline';
+
+  @override
+  String get errorSaveDiscipline => 'Could not save the discipline';
+
+  @override
+  String get errorDeleteDiscipline => 'Could not delete the discipline';
+
+  @override
+  String get errorReorder => 'Could not change the order';
+
+  @override
+  String get disciplineDeleteTitle => 'Delete discipline?';
+
+  @override
+  String disciplineDeleteMessage(String name) {
+    return '\"$name\" will be removed from the running order.';
+  }
+
+  @override
+  String get disciplineDeleteAction => 'Delete discipline';
+
+  @override
+  String get disciplinesEmptyTitle => 'No disciplines yet';
+
+  @override
+  String get disciplinesEmptyMessage =>
+      'Add the races of this competition. You can change their running order later.';
+
+  @override
+  String get disciplinesRunningOrder => 'Running order';
+
+  @override
+  String disciplinesSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disciplines',
+      one: '1 discipline',
+    );
+    return '$_temp0 · drag the handle or use the menu to reorder';
+  }
+
+  @override
+  String disciplinePosition(int position) {
+    return 'Position $position';
+  }
+
+  @override
+  String disciplineLaneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lanes',
+      one: '1 lane',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String disciplineRegistered(int count) {
+    return '$count registered';
+  }
+
+  @override
+  String editItem(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String moreActionsFor(String name) {
+    return 'More actions for $name';
+  }
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get disciplineDeleteLocked => 'Delete (swimmers registered)';
+
+  @override
+  String get deleteEllipsis => 'Delete…';
+
+  @override
+  String get dragToReorder => 'Drag to reorder';
+
+  @override
+  String get errorSaveAgeGroups => 'Could not save the age groups';
+
+  @override
+  String get ageGroupsSetUp => 'Set up age groups';
+
+  @override
+  String get ageGroupsEdit => 'Edit age groups';
+
+  @override
+  String get ageGroupsTitle => 'Age groups';
+
+  @override
+  String get ageGroupsSubtitle =>
+      'Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.';
+
+  @override
+  String ageFormula(int year) {
+    return 'Age = $year − birth year';
+  }
+
+  @override
+  String get ageFormulaNoDate =>
+      'The competition has no date yet, so the current year is used.';
+
+  @override
+  String get ageFormulaDate => 'Based on the year of the competition date.';
+
+  @override
+  String get ageGroupsNone => 'No age groups';
+
+  @override
+  String get ageGroupsNoneMessage =>
+      'All swimmers compete in one open group per gender.';
+
+  @override
+  String ageGroupsUnassigned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count swimmers have no group',
+      one: '1 swimmer has no group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ageGroupsUnassignedDetail =>
+      'Their age is not covered by any group, so they would not be ranked.';
+
+  @override
+  String get ageGroupsUnassignedHint => 'Edit the age groups to include them.';
+
+  @override
+  String ageGroupsGaps(String ages) {
+    return 'Ages without a group: $ages';
+  }
+
+  @override
+  String get ageGroupsGapsDetail =>
+      'Swimmers of these ages would not be ranked.';
+
+  @override
+  String get ageGroupsGenerate => 'Generate groups';
+
+  @override
+  String get ageGroupsGenerateSubtitle =>
+      'Creates groups of equal width. This replaces the list below.';
+
+  @override
+  String ageGroupsSwimmerAges(int min, int max) {
+    return 'Swimmers are $min–$max years old.';
+  }
+
+  @override
+  String get ageGroupsFromAge => 'From age';
+
+  @override
+  String get ageGroupsToAge => 'To age';
+
+  @override
+  String get ageGroupsYearsPerGroup => 'Years per group';
+
+  @override
+  String get ageGroupsOpenBelow => 'Open group for younger swimmers';
+
+  @override
+  String get ageGroupsOpenAbove => 'Open group for older swimmers';
+
+  @override
+  String get ageGroupsGenerateAction => 'Generate';
+
+  @override
+  String get ageGroupsDraftSubtitle =>
+      'From youngest to oldest. Leave a field empty for \"open\".';
+
+  @override
+  String get ageGroupsDraftEmpty =>
+      'No groups: all swimmers compete in one open group per gender.';
+
+  @override
+  String get ageGroupsAdd => 'Add group';
+
+  @override
+  String get ageGroupsFixToSave => 'Fix the highlighted group to save.';
+
+  @override
+  String ageGroupsNotSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+    );
+    return '$_temp0 · not saved yet';
+  }
+
+  @override
+  String get saving => 'Saving…';
+
+  @override
+  String get ageGroupsSave => 'Save age groups';
+
+  @override
+  String ageGroupNumber(int number) {
+    return 'Group $number';
+  }
+
+  @override
+  String get ageGroupFrom => 'From';
+
+  @override
+  String get ageGroupTo => 'To';
+
+  @override
+  String get ageGroupOpenHint => 'open';
+
+  @override
+  String ageGroupRemove(int number) {
+    return 'Remove group $number';
+  }
+
+  @override
+  String get ageGroupNoSwimmers => 'no swimmers';
+
+  @override
+  String ageGroupCounts(int female, int male) {
+    return '$female female · $male male';
+  }
+
+  @override
+  String get clubName => 'Club name';
+
+  @override
+  String get errorAddClub => 'Could not add the club';
+
+  @override
+  String get errorRenameClub => 'Could not rename the club';
+
+  @override
+  String get errorDeleteClub => 'Could not delete the club';
+
+  @override
+  String get clubDeleteTitle => 'Delete club?';
+
+  @override
+  String clubDeleteMessage(String name) {
+    return '\"$name\" will be deleted.';
+  }
+
+  @override
+  String get clubDeleteAction => 'Delete club';
+
+  @override
+  String get clubsTitle => 'Clubs';
+
+  @override
+  String get clubsInfo =>
+      'Clubs appear on start lists and results. Renaming changes the club for all its swimmers.';
+
+  @override
+  String get clubsEmpty => 'No clubs yet.';
+
+  @override
+  String get clubNew => 'New club';
+
+  @override
+  String get clubDuplicate => 'This club already exists';
+
+  @override
+  String get actionClose => 'Close';
+
+  @override
+  String swimmerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count swimmers',
+      one: '1 swimmer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String renameItem(String name) {
+    return 'Rename $name';
+  }
+
+  @override
+  String deleteItem(String name) {
+    return 'Delete $name';
+  }
+
+  @override
+  String get clubDeleteLocked => 'Clubs with swimmers cannot be deleted';
+
+  @override
+  String get clubRename => 'Rename club';
+
+  @override
+  String get actionRename => 'Rename';
+
+  @override
+  String get errorImportParticipants => 'Could not import the participants';
+
+  @override
+  String get importTitle => 'Import participants';
+
+  @override
+  String get importInfo =>
+      'Copies swimmers with their clubs. Registrations are not copied, since the disciplines differ.';
+
+  @override
+  String get importFrom => 'From competition';
+
+  @override
+  String importAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count participants',
+      one: 'Import 1 participant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importChooseSource => 'Choose the competition to copy from.';
+
+  @override
+  String get errorLoadParticipants => 'Could not load the participants';
+
+  @override
+  String get importSourceEmpty => 'This competition has no participants.';
+
+  @override
+  String importSelectAll(int count) {
+    return 'Select all ($count)';
+  }
+
+  @override
+  String importAlreadyCount(int count) {
+    return '$count already in this competition';
+  }
+
+  @override
+  String get importAlready => 'already in this competition';
+
+  @override
+  String get participantAdd => 'Add participant';
+
+  @override
+  String get participantEdit => 'Edit participant';
+
+  @override
+  String participantAdded(String name) {
+    return 'Added $name';
+  }
+
+  @override
+  String participantAddedCount(int count) {
+    return '$count participants added so far.';
+  }
+
+  @override
+  String get fieldBirthYear => 'Birth year';
+
+  @override
+  String get birthYearHint => 'e.g. 2015';
+
+  @override
+  String get fieldGender => 'Gender';
+
+  @override
+  String participantDuplicate(String name, int year) {
+    return '$name ($year) is already in this competition.';
+  }
+
+  @override
+  String get participantNoDisciplines =>
+      'The competition has no disciplines yet.';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get participantSaveAndAdd => 'Save and add another';
+
+  @override
+  String get fieldClubOptional => 'Club (optional)';
+
+  @override
+  String clubWillBeCreated(String name) {
+    return 'New club \"$name\" will be created';
+  }
+
+  @override
+  String get noClub => 'No club';
+
+  @override
+  String get categoryHint => 'The category follows from birth year and gender.';
+
+  @override
+  String categoryNoAgeGroup(int age) {
+    return 'No age group for age $age';
+  }
+
+  @override
+  String get categoryNoAgeGroupDetail =>
+      'The swimmer would not be ranked. Adjust the age groups to include this age.';
+
+  @override
+  String categoryInfo(String category) {
+    return 'Category: $category';
+  }
+
+  @override
+  String categoryAge(int age, int year) {
+    return 'Age $age in $year.';
+  }
+
+  @override
+  String get errorSaveParticipant => 'Could not save the participant';
+
+  @override
+  String get errorDeleteParticipant => 'Could not delete the participant';
+
+  @override
+  String get participantDeleteTitle => 'Delete participant?';
+
+  @override
+  String participantDeleteMessage(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' together with $count registrations',
+      one: ' together with one registration',
+      zero: '',
+    );
+    return '$name will be removed from this competition$_temp0.';
+  }
+
+  @override
+  String get participantDeleteAction => 'Delete participant';
+
+  @override
+  String importResult(int count, int skipped) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count participants',
+      one: '1 participant',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: ', $skipped already existed',
+      zero: '',
+    );
+    return 'Imported $_temp0$_temp1.';
+  }
+
+  @override
+  String get participantsEmptyTitle => 'No participants yet';
+
+  @override
+  String get participantsEmptyMessage =>
+      'Add swimmers one by one, or copy them from a previous competition.';
+
+  @override
+  String get importEllipsis => 'Import…';
+
+  @override
+  String participantsSubtitle(int participants, int clubs) {
+    String _temp0 = intl.Intl.pluralLogic(
+      participants,
+      locale: localeName,
+      other: '$participants participants',
+      one: '1 participant',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      clubs,
+      locale: localeName,
+      other: '$clubs clubs',
+      one: '1 club',
+    );
+    return '$_temp0 · $_temp1';
+  }
+
+  @override
+  String get participantsSearchHint => 'Search by name, birth year or club';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String searchNoMatch(String query) {
+    return 'No participant matches \"$query\".';
+  }
+
+  @override
+  String noAgeGroup(String gender) {
+    return '$gender, no age group';
+  }
+
+  @override
+  String get notRegistered => 'not registered';
+
+  @override
+  String disciplineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count disciplines',
+      one: '1 discipline',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String errorChangeRegistration(String name) {
+    return 'Could not change the registration of $name';
+  }
+
+  @override
+  String get registrationEmptyTitle => 'Nothing to register yet';
+
+  @override
+  String get registrationNeedDisciplines =>
+      'Add disciplines first, then register participants for them here.';
+
+  @override
+  String get registrationNeedParticipants =>
+      'Add participants first, then register them for disciplines here.';
+
+  @override
+  String registrationSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count registrations',
+      one: '1 registration',
+    );
+    return '$_temp0 · tick the disciplines each swimmer takes part in';
+  }
+
+  @override
+  String get registrationSearchHint => 'Search by name or club';
+
+  @override
+  String get registrationLockInfo =>
+      'Disciplines with registrations are locked: they cannot be deleted, and their distance and stroke stay fixed.';
+
+  @override
+  String get registrationParticipant => 'Participant';
+
+  @override
+  String get registrationAll => 'All';
+
+  @override
+  String registrationAllFor(String name) {
+    return 'All disciplines for $name';
+  }
+
+  @override
+  String get localFolderMissing => 'The data folder does not exist.';
+
+  @override
+  String localPortInUse(int port) {
+    return 'Port $port is already in use by another program on this computer.';
+  }
+
+  @override
+  String get localPortInUseHint =>
+      'Close that program, or turn off access from other devices.';
+
+  @override
+  String get localStartFailed => 'Could not start.';
+
+  @override
+  String get localOpenFailed => 'The data could not be opened.';
+
+  @override
+  String get connectUseFolder => 'Use this folder';
+
+  @override
+  String get connectOpenFailed => 'Could not open the data';
+
+  @override
+  String get connectFailed => 'Could not connect';
+
+  @override
+  String get connectIntro =>
+      'Keep the competition on this computer, or join one that runs elsewhere on the network.';
+
+  @override
+  String get connectModeLocal => 'On this computer';
+
+  @override
+  String get connectModeRemote => 'Connect to server';
+
+  @override
+  String get connectLocalTitle => 'Data on this computer';
+
+  @override
+  String get connectLocalInfo => 'All competitions are saved in one folder.';
+
+  @override
+  String get connectLocalUnavailable => 'Not available in this installation';
+
+  @override
+  String get connectLocalUnavailableDetail =>
+      'Keeping data on this computer needs the full desktop version. You can still connect to a server.';
+
+  @override
+  String get connectDataFolder => 'Data folder';
+
+  @override
+  String get connectNotChosen => 'Not chosen yet';
+
+  @override
+  String get connectChoose => 'Choose…';
+
+  @override
+  String get connectShare => 'Allow other devices to connect';
+
+  @override
+  String get connectShareDetail =>
+      'Other computers and tablets on the same network can view and enter data. When off, only this computer can open it.';
+
+  @override
+  String get connectDataClosed => 'The data was closed';
+
+  @override
+  String get connectOpening => 'Opening…';
+
+  @override
+  String get connectChooseAndOpen => 'Choose folder and open';
+
+  @override
+  String get connectOpen => 'Open';
+
+  @override
+  String get connectRemoteTitle => 'Server on the network';
+
+  @override
+  String get connectRemoteInfo =>
+      'Use the address shown on the computer that holds the competition.';
+
+  @override
+  String get connectHost => 'Host or IP address';
+
+  @override
+  String get connectHostHelper => 'For example 192.168.1.20';
+
+  @override
+  String get connectHostMissing => 'Enter the server address';
+
+  @override
+  String get connectPort => 'Port';
+
+  @override
+  String get connectPortInvalid => 'Enter a port between 1 and 65535';
+
+  @override
+  String get connectConnect => 'Connect';
+
+  @override
+  String get competitionsCloseLocal => 'Close and go back to the start';
+
+  @override
+  String get localOnlyHere => 'Only on this computer';
+
+  @override
+  String localOthersPort(int port) {
+    return 'Others connect on port $port';
+  }
+
+  @override
+  String localOthersAddress(String address, int port) {
+    return 'Others connect to $address:$port';
+  }
+
+  @override
+  String localDataFolder(String folder) {
+    return 'Data folder: $folder';
+  }
+
+  @override
+  String get localConnectWith => 'Other devices on the network connect with:';
+
+  @override
+  String localAddressPort(String address, int port) {
+    return '$address, port $port';
+  }
+}

@@ -1,0 +1,410 @@
+// This is a generated file - do not edit.
+//
+// Generated from swim/v1/api.proto.
+
+// @dart = 3.3
+
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: curly_braces_in_flow_control_structures
+// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+// ignore_for_file: unused_import
+
+import 'dart:convert' as $convert;
+import 'dart:core' as $core;
+import 'dart:typed_data' as $typed_data;
+
+@$core.Deprecated('Use serverInfoDescriptor instead')
+const ServerInfo$json = {
+  '1': 'ServerInfo',
+  '2': [
+    {'1': 'server_name', '3': 1, '4': 1, '5': 9, '10': 'serverName'},
+    {'1': 'version', '3': 2, '4': 1, '5': 9, '10': 'version'},
+    {'1': 'instance_id', '3': 3, '4': 1, '5': 9, '10': 'instanceId'},
+    {'1': 'revision', '3': 4, '4': 1, '5': 3, '10': 'revision'},
+  ],
+};
+
+/// Descriptor for `ServerInfo`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List serverInfoDescriptor = $convert.base64Decode(
+    'CgpTZXJ2ZXJJbmZvEh8KC3NlcnZlcl9uYW1lGAEgASgJUgpzZXJ2ZXJOYW1lEhgKB3ZlcnNpb2'
+    '4YAiABKAlSB3ZlcnNpb24SHwoLaW5zdGFuY2VfaWQYAyABKAlSCmluc3RhbmNlSWQSGgoIcmV2'
+    'aXNpb24YBCABKANSCHJldmlzaW9u');
+
+@$core.Deprecated('Use competitionListDescriptor instead')
+const CompetitionList$json = {
+  '1': 'CompetitionList',
+  '2': [
+    {
+      '1': 'competitions',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Competition',
+      '10': 'competitions'
+    },
+  ],
+};
+
+/// Descriptor for `CompetitionList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List competitionListDescriptor = $convert.base64Decode(
+    'Cg9Db21wZXRpdGlvbkxpc3QSOAoMY29tcGV0aXRpb25zGAEgAygLMhQuc3dpbS52MS5Db21wZX'
+    'RpdGlvblIMY29tcGV0aXRpb25z');
+
+@$core.Deprecated('Use competitionDetailsDescriptor instead')
+const CompetitionDetails$json = {
+  '1': 'CompetitionDetails',
+  '2': [
+    {
+      '1': 'competition',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.swim.v1.Competition',
+      '10': 'competition'
+    },
+    {
+      '1': 'disciplines',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Discipline',
+      '10': 'disciplines'
+    },
+  ],
+};
+
+/// Descriptor for `CompetitionDetails`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List competitionDetailsDescriptor = $convert.base64Decode(
+    'ChJDb21wZXRpdGlvbkRldGFpbHMSNgoLY29tcGV0aXRpb24YASABKAsyFC5zd2ltLnYxLkNvbX'
+    'BldGl0aW9uUgtjb21wZXRpdGlvbhI1CgtkaXNjaXBsaW5lcxgCIAMoCzITLnN3aW0udjEuRGlz'
+    'Y2lwbGluZVILZGlzY2lwbGluZXM=');
+
+@$core.Deprecated('Use createCompetitionRequestDescriptor instead')
+const CreateCompetitionRequest$json = {
+  '1': 'CreateCompetitionRequest',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'date', '3': 2, '4': 1, '5': 9, '10': 'date'},
+    {'1': 'location', '3': 3, '4': 1, '5': 9, '10': 'location'},
+  ],
+};
+
+/// Descriptor for `CreateCompetitionRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createCompetitionRequestDescriptor =
+    $convert.base64Decode(
+        'ChhDcmVhdGVDb21wZXRpdGlvblJlcXVlc3QSEgoEbmFtZRgBIAEoCVIEbmFtZRISCgRkYXRlGA'
+        'IgASgJUgRkYXRlEhoKCGxvY2F0aW9uGAMgASgJUghsb2NhdGlvbg==');
+
+@$core.Deprecated('Use updateCompetitionRequestDescriptor instead')
+const UpdateCompetitionRequest$json = {
+  '1': 'UpdateCompetitionRequest',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'date', '3': 2, '4': 1, '5': 9, '10': 'date'},
+    {'1': 'location', '3': 3, '4': 1, '5': 9, '10': 'location'},
+  ],
+};
+
+/// Descriptor for `UpdateCompetitionRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateCompetitionRequestDescriptor =
+    $convert.base64Decode(
+        'ChhVcGRhdGVDb21wZXRpdGlvblJlcXVlc3QSEgoEbmFtZRgBIAEoCVIEbmFtZRISCgRkYXRlGA'
+        'IgASgJUgRkYXRlEhoKCGxvY2F0aW9uGAMgASgJUghsb2NhdGlvbg==');
+
+@$core.Deprecated('Use setAgeGroupsRequestDescriptor instead')
+const SetAgeGroupsRequest$json = {
+  '1': 'SetAgeGroupsRequest',
+  '2': [
+    {
+      '1': 'age_groups',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.AgeGroup',
+      '10': 'ageGroups'
+    },
+  ],
+};
+
+/// Descriptor for `SetAgeGroupsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setAgeGroupsRequestDescriptor = $convert.base64Decode(
+    'ChNTZXRBZ2VHcm91cHNSZXF1ZXN0EjAKCmFnZV9ncm91cHMYASADKAsyES5zd2ltLnYxLkFnZU'
+    'dyb3VwUglhZ2VHcm91cHM=');
+
+@$core.Deprecated('Use createDisciplineRequestDescriptor instead')
+const CreateDisciplineRequest$json = {
+  '1': 'CreateDisciplineRequest',
+  '2': [
+    {'1': 'distance_m', '3': 1, '4': 1, '5': 5, '10': 'distanceM'},
+    {
+      '1': 'stroke',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.swim.v1.Stroke',
+      '10': 'stroke'
+    },
+    {'1': 'lane_count', '3': 3, '4': 1, '5': 5, '10': 'laneCount'},
+  ],
+};
+
+/// Descriptor for `CreateDisciplineRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createDisciplineRequestDescriptor = $convert.base64Decode(
+    'ChdDcmVhdGVEaXNjaXBsaW5lUmVxdWVzdBIdCgpkaXN0YW5jZV9tGAEgASgFUglkaXN0YW5jZU'
+    '0SJwoGc3Ryb2tlGAIgASgOMg8uc3dpbS52MS5TdHJva2VSBnN0cm9rZRIdCgpsYW5lX2NvdW50'
+    'GAMgASgFUglsYW5lQ291bnQ=');
+
+@$core.Deprecated('Use updateDisciplineRequestDescriptor instead')
+const UpdateDisciplineRequest$json = {
+  '1': 'UpdateDisciplineRequest',
+  '2': [
+    {'1': 'distance_m', '3': 1, '4': 1, '5': 5, '10': 'distanceM'},
+    {
+      '1': 'stroke',
+      '3': 2,
+      '4': 1,
+      '5': 14,
+      '6': '.swim.v1.Stroke',
+      '10': 'stroke'
+    },
+    {'1': 'lane_count', '3': 3, '4': 1, '5': 5, '10': 'laneCount'},
+  ],
+};
+
+/// Descriptor for `UpdateDisciplineRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateDisciplineRequestDescriptor = $convert.base64Decode(
+    'ChdVcGRhdGVEaXNjaXBsaW5lUmVxdWVzdBIdCgpkaXN0YW5jZV9tGAEgASgFUglkaXN0YW5jZU'
+    '0SJwoGc3Ryb2tlGAIgASgOMg8uc3dpbS52MS5TdHJva2VSBnN0cm9rZRIdCgpsYW5lX2NvdW50'
+    'GAMgASgFUglsYW5lQ291bnQ=');
+
+@$core.Deprecated('Use setDisciplineOrderRequestDescriptor instead')
+const SetDisciplineOrderRequest$json = {
+  '1': 'SetDisciplineOrderRequest',
+  '2': [
+    {'1': 'discipline_ids', '3': 1, '4': 3, '5': 3, '10': 'disciplineIds'},
+  ],
+};
+
+/// Descriptor for `SetDisciplineOrderRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setDisciplineOrderRequestDescriptor =
+    $convert.base64Decode(
+        'ChlTZXREaXNjaXBsaW5lT3JkZXJSZXF1ZXN0EiUKDmRpc2NpcGxpbmVfaWRzGAEgAygDUg1kaX'
+        'NjaXBsaW5lSWRz');
+
+@$core.Deprecated('Use disciplineListDescriptor instead')
+const DisciplineList$json = {
+  '1': 'DisciplineList',
+  '2': [
+    {
+      '1': 'disciplines',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Discipline',
+      '10': 'disciplines'
+    },
+  ],
+};
+
+/// Descriptor for `DisciplineList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List disciplineListDescriptor = $convert.base64Decode(
+    'Cg5EaXNjaXBsaW5lTGlzdBI1CgtkaXNjaXBsaW5lcxgBIAMoCzITLnN3aW0udjEuRGlzY2lwbG'
+    'luZVILZGlzY2lwbGluZXM=');
+
+@$core.Deprecated('Use clubListDescriptor instead')
+const ClubList$json = {
+  '1': 'ClubList',
+  '2': [
+    {
+      '1': 'clubs',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Club',
+      '10': 'clubs'
+    },
+  ],
+};
+
+/// Descriptor for `ClubList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List clubListDescriptor = $convert.base64Decode(
+    'CghDbHViTGlzdBIjCgVjbHVicxgBIAMoCzINLnN3aW0udjEuQ2x1YlIFY2x1YnM=');
+
+@$core.Deprecated('Use createClubRequestDescriptor instead')
+const CreateClubRequest$json = {
+  '1': 'CreateClubRequest',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+  ],
+};
+
+/// Descriptor for `CreateClubRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createClubRequestDescriptor = $convert
+    .base64Decode('ChFDcmVhdGVDbHViUmVxdWVzdBISCgRuYW1lGAEgASgJUgRuYW1l');
+
+@$core.Deprecated('Use updateClubRequestDescriptor instead')
+const UpdateClubRequest$json = {
+  '1': 'UpdateClubRequest',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+  ],
+};
+
+/// Descriptor for `UpdateClubRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateClubRequestDescriptor = $convert
+    .base64Decode('ChFVcGRhdGVDbHViUmVxdWVzdBISCgRuYW1lGAEgASgJUgRuYW1l');
+
+@$core.Deprecated('Use participantListDescriptor instead')
+const ParticipantList$json = {
+  '1': 'ParticipantList',
+  '2': [
+    {
+      '1': 'participants',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Participant',
+      '10': 'participants'
+    },
+  ],
+};
+
+/// Descriptor for `ParticipantList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List participantListDescriptor = $convert.base64Decode(
+    'Cg9QYXJ0aWNpcGFudExpc3QSOAoMcGFydGljaXBhbnRzGAEgAygLMhQuc3dpbS52MS5QYXJ0aW'
+    'NpcGFudFIMcGFydGljaXBhbnRz');
+
+@$core.Deprecated('Use createParticipantRequestDescriptor instead')
+const CreateParticipantRequest$json = {
+  '1': 'CreateParticipantRequest',
+  '2': [
+    {'1': 'first_name', '3': 1, '4': 1, '5': 9, '10': 'firstName'},
+    {'1': 'last_name', '3': 2, '4': 1, '5': 9, '10': 'lastName'},
+    {'1': 'birth_year', '3': 3, '4': 1, '5': 5, '10': 'birthYear'},
+    {
+      '1': 'gender',
+      '3': 4,
+      '4': 1,
+      '5': 14,
+      '6': '.swim.v1.Gender',
+      '10': 'gender'
+    },
+    {'1': 'club_id', '3': 5, '4': 1, '5': 3, '10': 'clubId'},
+    {'1': 'discipline_ids', '3': 6, '4': 3, '5': 3, '10': 'disciplineIds'},
+  ],
+};
+
+/// Descriptor for `CreateParticipantRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createParticipantRequestDescriptor = $convert.base64Decode(
+    'ChhDcmVhdGVQYXJ0aWNpcGFudFJlcXVlc3QSHQoKZmlyc3RfbmFtZRgBIAEoCVIJZmlyc3ROYW'
+    '1lEhsKCWxhc3RfbmFtZRgCIAEoCVIIbGFzdE5hbWUSHQoKYmlydGhfeWVhchgDIAEoBVIJYmly'
+    'dGhZZWFyEicKBmdlbmRlchgEIAEoDjIPLnN3aW0udjEuR2VuZGVyUgZnZW5kZXISFwoHY2x1Yl'
+    '9pZBgFIAEoA1IGY2x1YklkEiUKDmRpc2NpcGxpbmVfaWRzGAYgAygDUg1kaXNjaXBsaW5lSWRz');
+
+@$core.Deprecated('Use updateParticipantRequestDescriptor instead')
+const UpdateParticipantRequest$json = {
+  '1': 'UpdateParticipantRequest',
+  '2': [
+    {'1': 'first_name', '3': 1, '4': 1, '5': 9, '10': 'firstName'},
+    {'1': 'last_name', '3': 2, '4': 1, '5': 9, '10': 'lastName'},
+    {'1': 'birth_year', '3': 3, '4': 1, '5': 5, '10': 'birthYear'},
+    {
+      '1': 'gender',
+      '3': 4,
+      '4': 1,
+      '5': 14,
+      '6': '.swim.v1.Gender',
+      '10': 'gender'
+    },
+    {'1': 'club_id', '3': 5, '4': 1, '5': 3, '10': 'clubId'},
+  ],
+};
+
+/// Descriptor for `UpdateParticipantRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateParticipantRequestDescriptor = $convert.base64Decode(
+    'ChhVcGRhdGVQYXJ0aWNpcGFudFJlcXVlc3QSHQoKZmlyc3RfbmFtZRgBIAEoCVIJZmlyc3ROYW'
+    '1lEhsKCWxhc3RfbmFtZRgCIAEoCVIIbGFzdE5hbWUSHQoKYmlydGhfeWVhchgDIAEoBVIJYmly'
+    'dGhZZWFyEicKBmdlbmRlchgEIAEoDjIPLnN3aW0udjEuR2VuZGVyUgZnZW5kZXISFwoHY2x1Yl'
+    '9pZBgFIAEoA1IGY2x1Yklk');
+
+@$core.Deprecated('Use setRegistrationsRequestDescriptor instead')
+const SetRegistrationsRequest$json = {
+  '1': 'SetRegistrationsRequest',
+  '2': [
+    {'1': 'discipline_ids', '3': 1, '4': 3, '5': 3, '10': 'disciplineIds'},
+  ],
+};
+
+/// Descriptor for `SetRegistrationsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setRegistrationsRequestDescriptor =
+    $convert.base64Decode(
+        'ChdTZXRSZWdpc3RyYXRpb25zUmVxdWVzdBIlCg5kaXNjaXBsaW5lX2lkcxgBIAMoA1INZGlzY2'
+        'lwbGluZUlkcw==');
+
+@$core.Deprecated('Use importParticipantsRequestDescriptor instead')
+const ImportParticipantsRequest$json = {
+  '1': 'ImportParticipantsRequest',
+  '2': [
+    {
+      '1': 'source_competition_id',
+      '3': 1,
+      '4': 1,
+      '5': 3,
+      '10': 'sourceCompetitionId'
+    },
+    {'1': 'participant_ids', '3': 2, '4': 3, '5': 3, '10': 'participantIds'},
+  ],
+};
+
+/// Descriptor for `ImportParticipantsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List importParticipantsRequestDescriptor = $convert.base64Decode(
+    'ChlJbXBvcnRQYXJ0aWNpcGFudHNSZXF1ZXN0EjIKFXNvdXJjZV9jb21wZXRpdGlvbl9pZBgBIA'
+    'EoA1ITc291cmNlQ29tcGV0aXRpb25JZBInCg9wYXJ0aWNpcGFudF9pZHMYAiADKANSDnBhcnRp'
+    'Y2lwYW50SWRz');
+
+@$core.Deprecated('Use importParticipantsResponseDescriptor instead')
+const ImportParticipantsResponse$json = {
+  '1': 'ImportParticipantsResponse',
+  '2': [
+    {
+      '1': 'clubs',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Club',
+      '10': 'clubs'
+    },
+    {
+      '1': 'participants',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.swim.v1.Participant',
+      '10': 'participants'
+    },
+    {'1': 'skipped', '3': 3, '4': 1, '5': 5, '10': 'skipped'},
+  ],
+};
+
+/// Descriptor for `ImportParticipantsResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List importParticipantsResponseDescriptor =
+    $convert.base64Decode(
+        'ChpJbXBvcnRQYXJ0aWNpcGFudHNSZXNwb25zZRIjCgVjbHVicxgBIAMoCzINLnN3aW0udjEuQ2'
+        'x1YlIFY2x1YnMSOAoMcGFydGljaXBhbnRzGAIgAygLMhQuc3dpbS52MS5QYXJ0aWNpcGFudFIM'
+        'cGFydGljaXBhbnRzEhgKB3NraXBwZWQYAyABKAVSB3NraXBwZWQ=');
+
+@$core.Deprecated('Use errorResponseDescriptor instead')
+const ErrorResponse$json = {
+  '1': 'ErrorResponse',
+  '2': [
+    {'1': 'code', '3': 1, '4': 1, '5': 9, '10': 'code'},
+    {'1': 'message', '3': 2, '4': 1, '5': 9, '10': 'message'},
+  ],
+};
+
+/// Descriptor for `ErrorResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List errorResponseDescriptor = $convert.base64Decode(
+    'Cg1FcnJvclJlc3BvbnNlEhIKBGNvZGUYASABKAlSBGNvZGUSGAoHbWVzc2FnZRgCIAEoCVIHbW'
+    'Vzc2FnZQ==');

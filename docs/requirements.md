@@ -1,0 +1,158 @@
+# Requirements: Swimming Competition Software
+
+Status: agreed scope for version 1. Last updated: 2026-12-12 (setup lock and age groups
+reordered after registration).
+
+## 1. Goal
+
+Software to organize and run swimming competitions: create a competition, register
+participants, assign them to heats and lanes, enter times by hand and show live
+leaderboards. Several devices on the local network share one server.
+
+## 2. Platforms and deployment
+
+- **Server:** a standalone application that owns the database and the API. It runs on a
+  PC or server in the local network.
+- **Clients:** a Flutter app. **Desktop first (Windows and Linux)**, then a web app.
+  Android and iOS come later. Linux is also the main development platform.
+- **Embedded mode:** the PC client can start the server locally ("Host competition") so
+  that small events need only one machine. Before starting, a file chooser dialog asks
+  where the data (database etc.) is stored; the last choice is remembered.
+- **Network:** local WiFi or LAN only. Public internet access is not required.
+- **Offline sync:** not required. Clients need a connection to the server.
+
+## 3. Users and permissions
+
+- No logins in version 1. Everyone who can reach the server can read and write.
+- Anyone can overwrite any entry (last write wins).
+- **Every change is logged** in an audit log: what changed, old and new value, when, and
+  which client made the change.
+
+## 4. Domain model
+
+### 4.1 Competition
+- Created by the host, with a name, date and optional location.
+- Contains **disciplines**, defined freely by the host (for example "50 m freestyle").
+- The **overall result** is computed from all disciplines of the competition (see 4.7).
+
+### 4.2 Discipline
+- Defined by **distance (m) and stroke** (freestyle, backstroke, breaststroke, butterfly,
+  medley). The name is generated, e.g. "50 m Freestyle". Each combination may occur only
+  once per competition.
+- **Number of lanes, set per discipline** (1–20).
+- Order within the competition (the running order), changed by drag and drop.
+
+### 4.3 Participants and clubs
+- **Individuals only** (no relays).
+- Fields: first name, last name, **birth year**, **gender (male / female)**, optional **club**.
+- Clubs appear on start lists and results. There is no club ranking.
+- Participants and clubs are stored **per competition**. Participants can be
+  **imported/copied from a previous competition**.
+- A participant registers for one or more disciplines of the competition.
+- **Clubs are a list per competition** (renaming a club changes it everywhere). A club
+  name exists once per competition (ignoring case). A club with participants cannot be
+  deleted.
+- The same person (first name, last name, birth year; names ignoring case) exists only once
+  per competition.
+- **Import from a previous competition:** pick participants (default: all). Registrations
+  are not copied. Clubs are matched by name or created. People who already exist are
+  skipped.
+
+### 4.4 Age groups (categories)
+- Set **after participant registration**, when the real ages of the field are known.
+  Generated automatically from settings; the host can adjust them.
+- Generation uses **fixed-width bands**: the host chooses a band width (for example 2 years)
+  and a range. The top group is open-ended (for example "18+"); a bottom open group is
+  optional.
+- Age = competition year − birth year.
+- Each age group exists **once per gender**: a category is (age group, gender).
+- Each participant belongs to exactly one category, derived from birth year and gender.
+- Rules: groups are ordered from youngest to oldest and must not overlap; only the first
+  group may be open at the bottom and only the last one at the top. Gaps are allowed but
+  the client warns (swimmers in a gap get no category). No groups at all means one open
+  group per gender.
+- If the competition has no date yet, the current year is used to compute ages.
+
+### 4.5 Locking the setup
+- **Disciplines are locked one by one:** a discipline with registrations cannot be deleted,
+  and its distance and stroke cannot change. Lanes and the running order stay editable, and
+  new disciplines can be added at any time. *(enforced by the server)*
+- **Age groups** stay editable until heats are seeded (heats are formed per category).
+  *(to be enforced with heats)*
+
+### 4.6 Heats and lanes
+- Heats are formed **separately per category**; categories are never mixed in a heat.
+- Default seeding is **random**. The host can reseed whenever needed.
+- The host can **adjust the assignment by hand**: move or swap swimmers, and put late
+  registrations into free lanes.
+- The lane count comes from the discipline.
+
+### 4.7 Results
+- **One final time** per participant per discipline, typed in by hand.
+- Precision: **hundredths of a second** (display `m:ss.hh`). Stored as **integer
+  milliseconds**.
+- Instead of a time, a result can have a status: **DNS** (did not start), **DNF** (did not
+  finish) or **DSQ** (disqualified, with an optional free-text reason).
+- Entries can be overwritten; each change goes into the audit log.
+
+### 4.8 Rankings
+- **Per discipline and category:** sorted by time, ascending.
+- **Overall per category:** sum of the participant's times in all disciplines of the
+  competition.
+  - A participant with a missing time, DNS, DNF or DSQ in any discipline gets **no
+    overall rank**. They are listed below the ranked participants as "incomplete".
+- **Ties:** shared rank, and the next rank is skipped (1, 2, 2, 4).
+- Participants with DNS, DNF or DSQ get no rank in that discipline.
+
+## 5. Client features (version 1)
+
+1. Create, edit and delete a competition: disciplines, lanes per discipline, age group
+   generation. *(done)*
+2. Manage participants and clubs, and import them from a previous competition.
+   *(done)*
+3. Registration: assign participants to disciplines. *(done)*
+4. Heat and lane assignment: random seeding, reseeding, manual editing.
+5. Time entry per heat: time or DNS, DNF or DSQ.
+6. Leaderboards per discipline and category, and overall.
+7. **Scoreboard view** in the client (full screen, live updates).
+8. Printing or PDF export of start lists and results, generated **on the client**.
+9. Change log view.
+10. Connect to a server (enter IP/port) or host one locally. Hosting locally first opens
+    a file chooser dialog for the data location (database etc.).
+
+All connected clients see changes **live**.
+
+## 6. Out of scope for version 1
+
+- Federation rule sets (DSV, World Aquatics), points tables, records
+- Lenex import and export
+- Electronic timing hardware, external scoreboards and video output
+- Relays, club rankings
+- Logins and permissions
+- Public internet access, live results for spectators
+- Offline mode and synchronization
+- Mobile apps (planned for later)
+
+## 7. Technical decisions
+
+| Topic | Decision |
+|---|---|
+| Server language | C++20, CMake; builds on Linux and Windows |
+| Server framework | Drogon |
+| Database | SQLite (behind a repository layer so PostgreSQL stays possible) |
+| API | REST for commands and queries, **server-sent events (SSE)** for live updates |
+| Schema | Protobuf `.proto` files as the single source of truth; code is generated for C++ and Dart |
+| Wire format | proto3 **JSON mapping** (SSE carries only text; JSON is easy to debug) |
+| Times | integer milliseconds |
+| Client | Flutter, desktop first (Windows + Linux), web later |
+| Client state management | Riverpod (without code generation) |
+| PDF / printing | client side (Flutter `pdf` package) |
+| Repository | monorepo: `protocol/`, `server/`, `client/`, `docs/`; possibly public on GitHub |
+
+### Live updates (draft)
+- Each write is stored in the database together with its audit log entry and increments a
+  global **revision number**.
+- The server sends an event over `GET /events` (SSE), for example
+  `ResultChanged{discipline_id, participant_id, revision}`.
+- After a reconnect, a client sends `Last-Event-ID` and catches up on missed events. If
+  the gap is too large, it reloads everything.

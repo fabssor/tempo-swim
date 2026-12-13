@@ -1,0 +1,9 @@
+# UI texts. English is the template (all keys and descriptions), German the
+# translation. Generated on `flutter pub get` / `flutter run` / `flutter test`.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-dir: lib/src/l10n
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+required-resource-attributes: false

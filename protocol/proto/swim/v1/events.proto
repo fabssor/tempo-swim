@@ -1,0 +1,99 @@
+syntax = "proto3";
+
+package swim.v1;
+
+import "swim/v1/competition.proto";
+import "swim/v1/participant.proto";
+
+// Live events sent over server-sent events (GET /api/v1/events).
+//
+// Each SSE message carries one Event as proto3 JSON in its `data:` field.
+// Every change (one database transaction) produces exactly one event with a
+// new revision, sent as the SSE `id:`, so a reconnecting client can resume
+// with the `Last-Event-ID` header (or the `?since=<revision>` parameter).
+message Event {
+  // Revision created by this change. 0 for meta events (hello, resync).
+  int64 revision = 1;
+
+  oneof payload {
+    // Meta events
+    Hello hello = 10;
+    ResyncRequired resync_required = 11;
+
+    // Data change events
+    CompetitionChanged competition_changed = 20;
+    CompetitionDeleted competition_deleted = 21;
+    DisciplineChanged discipline_changed = 30;
+    DisciplineDeleted discipline_deleted = 31;
+    DisciplinesReordered disciplines_reordered = 32;
+    ClubChanged club_changed = 40;
+    ClubDeleted club_deleted = 41;
+    ParticipantChanged participant_changed = 50;
+    ParticipantDeleted participant_deleted = 51;
+    ParticipantsImported participants_imported = 52;
+  }
+}
+
+// First event on every new stream.
+message Hello {
+  string instance_id = 1;
+  int64 revision = 2;
+}
+
+// The server cannot replay all events since the client's last revision
+// (too old, or a different server instance). Reload all data.
+message ResyncRequired {}
+
+// A competition (or its age groups) was created or updated. Full new state.
+message CompetitionChanged {
+  Competition competition = 1;
+}
+
+// A competition and everything in it was deleted.
+message CompetitionDeleted {
+  int64 competition_id = 1;
+}
+
+// A discipline was created or updated. Full new state.
+message DisciplineChanged {
+  Discipline discipline = 1;
+}
+
+message DisciplineDeleted {
+  int64 competition_id = 1;
+  int64 discipline_id = 2;
+}
+
+// New running order; positions follow the order of discipline_ids.
+message DisciplinesReordered {
+  int64 competition_id = 1;
+  repeated int64 discipline_ids = 2;
+}
+
+// A club was created or renamed. Full new state.
+message ClubChanged {
+  Club club = 1;
+}
+
+message ClubDeleted {
+  int64 competition_id = 1;
+  int64 club_id = 2;
+}
+
+// A participant was created, updated or (un)registered. Full new state.
+message ParticipantChanged {
+  Participant participant = 1;
+}
+
+message ParticipantDeleted {
+  int64 competition_id = 1;
+  int64 participant_id = 2;
+}
+
+// Participants copied from another competition, with the clubs created for
+// them. One event for the whole import.
+message ParticipantsImported {
+  int64 competition_id = 1;
+  repeated Club clubs = 2;
+  repeated Participant participants = 3;
+}

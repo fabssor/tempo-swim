@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package swim.v1;
+
+enum Gender {
+  GENDER_UNSPECIFIED = 0;
+  GENDER_MALE = 1;
+  GENDER_FEMALE = 2;
+}
+
+// A club of one competition. Names are unique per competition (ignoring case).
+message Club {
+  int64 id = 1;
+  int64 competition_id = 2;
+  string name = 3;
+  int64 revision = 4;
+}
+
+// A swimmer of one competition. The category (age group, gender) is not
+// stored; clients derive it from birth year, gender and the age groups.
+message Participant {
+  int64 id = 1;
+  int64 competition_id = 2;
+  string first_name = 3;
+  string last_name = 4;
+  int32 birth_year = 5;
+  Gender gender = 6;
+  // 0: no club.
+  int64 club_id = 7;
+  // Disciplines the participant is registered for, in running order.
+  repeated int64 discipline_ids = 8;
+  int64 revision = 9;
+}

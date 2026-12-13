@@ -1,0 +1,22 @@
+# Server build output
+server/build/
+server/build-*/
+server/compile_commands.json
+server/.cache/
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Drogon upload folder (created in the server working directory)
+uploads/
+
+# Release packages (scripts/build.sh --release)
+dist/

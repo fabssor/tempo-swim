@@ -1,0 +1,186 @@
+import 'dart:convert';
+
+import 'package:fixnum/fixnum.dart';
+import 'package:http/http.dart' as http;
+import 'package:protobuf/protobuf.dart';
+
+import '../generated/swim/v1/api.pb.dart';
+import '../generated/swim/v1/competition.pb.dart';
+import '../generated/swim/v1/participant.pb.dart';
+
+/// Error returned by the server (or a network failure).
+class ApiException implements Exception {
+  ApiException(this.message, {this.code = 'network', this.statusCode});
+
+  /// The server's code (see ErrorResponse in api.proto), or one set by the
+  /// client: "network" (no answer) or "unknown_endpoint" (outdated server).
+  final String code;
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
+/// REST client for the swim server (`/api/v1/...`).
+///
+/// Bodies use the proto3 JSON mapping of the messages in `protocol/`.
+class ApiClient {
+  ApiClient(this.baseUri, {required this.clientName, http.Client? httpClient})
+      : _http = httpClient ?? http.Client();
+
+  final Uri baseUri;
+
+  /// Sent as `X-Client-Name`; appears in the server's change log.
+  final String clientName;
+
+  final http.Client _http;
+
+  static const _timeout = Duration(seconds: 5);
+
+  /// Message of the server's 404 for routes it does not have (see
+  /// ErrorResponse in api.proto). Means the server is older than this app.
+  static const unknownEndpointMessage = 'unknown endpoint';
+
+  Map<String, String> get headers => {
+        'X-Client-Name': clientName,
+        'Content-Type': 'application/json',
+      };
+
+  Uri uri(String path) => baseUri.resolve('/api/v1/$path');
+
+  void close() => _http.close();
+
+  // --- Server ---
+
+  Future<ServerInfo> getInfo() => _send('GET', 'info', result: ServerInfo());
+
+  // --- Competitions ---
+
+  Future<List<Competition>> listCompetitions() async =>
+      (await _send('GET', 'competitions', result: CompetitionList())).competitions;
+
+  Future<CompetitionDetails> getCompetition(Int64 id) =>
+      _send('GET', 'competitions/$id', result: CompetitionDetails());
+
+  Future<Competition> createCompetition(CreateCompetitionRequest request) =>
+      _send('POST', 'competitions', body: request, result: Competition());
+
+  Future<Competition> updateCompetition(Int64 id, UpdateCompetitionRequest request) =>
+      _send('PUT', 'competitions/$id', body: request, result: Competition());
+
+  Future<void> deleteCompetition(Int64 id) => _send('DELETE', 'competitions/$id');
+
+  Future<Competition> setAgeGroups(Int64 competitionId, List<AgeGroup> groups) => _send(
+        'PUT',
+        'competitions/$competitionId/age-groups',
+        body: SetAgeGroupsRequest(ageGroups: groups),
+        result: Competition(),
+      );
+
+  // --- Disciplines ---
+
+  Future<Discipline> createDiscipline(Int64 competitionId, CreateDisciplineRequest request) =>
+      _send('POST', 'competitions/$competitionId/disciplines', body: request, result: Discipline());
+
+  Future<Discipline> updateDiscipline(Int64 id, UpdateDisciplineRequest request) =>
+      _send('PUT', 'disciplines/$id', body: request, result: Discipline());
+
+  Future<void> deleteDiscipline(Int64 id) => _send('DELETE', 'disciplines/$id');
+
+  Future<List<Discipline>> setDisciplineOrder(Int64 competitionId, List<Int64> disciplineIds) async =>
+      (await _send(
+        'PUT',
+        'competitions/$competitionId/discipline-order',
+        body: SetDisciplineOrderRequest(disciplineIds: disciplineIds),
+        result: DisciplineList(),
+      ))
+          .disciplines;
+
+  // --- Clubs ---
+
+  Future<List<Club>> listClubs(Int64 competitionId) async =>
+      (await _send('GET', 'competitions/$competitionId/clubs', result: ClubList())).clubs;
+
+  Future<Club> createClub(Int64 competitionId, String name) => _send(
+      'POST', 'competitions/$competitionId/clubs', body: CreateClubRequest(name: name), result: Club());
+
+  Future<Club> updateClub(Int64 id, String name) =>
+      _send('PUT', 'clubs/$id', body: UpdateClubRequest(name: name), result: Club());
+
+  Future<void> deleteClub(Int64 id) => _send('DELETE', 'clubs/$id');
+
+  // --- Participants and registration ---
+
+  Future<List<Participant>> listParticipants(Int64 competitionId) async =>
+      (await _send('GET', 'competitions/$competitionId/participants', result: ParticipantList()))
+          .participants;
+
+  Future<Participant> createParticipant(Int64 competitionId, CreateParticipantRequest request) =>
+      _send('POST', 'competitions/$competitionId/participants', body: request, result: Participant());
+
+  Future<Participant> updateParticipant(Int64 id, UpdateParticipantRequest request) =>
+      _send('PUT', 'participants/$id', body: request, result: Participant());
+
+  Future<void> deleteParticipant(Int64 id) => _send('DELETE', 'participants/$id');
+
+  /// Replaces the participant's registrations.
+  Future<Participant> setRegistrations(Int64 participantId, List<Int64> disciplineIds) => _send(
+        'PUT',
+        'participants/$participantId/disciplines',
+        body: SetRegistrationsRequest(disciplineIds: disciplineIds),
+        result: Participant(),
+      );
+
+  /// Copies participants (all if [participantIds] is empty) from another
+  /// competition, without registrations.
+  Future<ImportParticipantsResponse> importParticipants(Int64 competitionId,
+          {required Int64 sourceCompetitionId, List<Int64> participantIds = const []}) =>
+      _send(
+        'POST',
+        'competitions/$competitionId/participant-import',
+        body: ImportParticipantsRequest(
+            sourceCompetitionId: sourceCompetitionId, participantIds: participantIds),
+        result: ImportParticipantsResponse(),
+      );
+
+  // --- Transport ---
+
+  /// Sends a request and decodes the response into [result] (if given).
+  Future<T> _send<T extends GeneratedMessage?>(String method, String path,
+      {GeneratedMessage? body, T? result}) async {
+    final request = http.Request(method, uri(path))..headers.addAll(headers);
+    if (body != null) {
+      request.body = jsonEncode(body.toProto3Json());
+    }
+
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(await _http.send(request).timeout(_timeout));
+    } catch (e) {
+      throw ApiException('Server not reachable ($baseUri): $e');
+    }
+
+    final text = utf8.decode(response.bodyBytes);
+    if (response.statusCode >= 400) {
+      final error = ErrorResponse();
+      try {
+        error.mergeFromProto3Json(jsonDecode(text), ignoreUnknownFields: true);
+      } catch (_) {
+        error.message = 'HTTP ${response.statusCode}';
+      }
+      if (response.statusCode == 404 && error.message == unknownEndpointMessage) {
+        throw ApiException(
+            'The server does not support this request ($method $path). It is probably older than this app: '
+            'restart or update the server.',
+            code: 'unknown_endpoint',
+            statusCode: 404);
+      }
+      throw ApiException(error.message, code: error.code, statusCode: response.statusCode);
+    }
+    if (result != null && text.isNotEmpty) {
+      result.mergeFromProto3Json(jsonDecode(text), ignoreUnknownFields: true);
+    }
+    return result as T;
+  }
+}

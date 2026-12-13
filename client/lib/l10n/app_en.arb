@@ -1,0 +1,777 @@
+{
+  "@@locale": "en",
+  "appTitle": "Swim Competition",
+  "dateFormat": "d MMM y",
+  "@dateFormat": {
+    "description": "intl DateFormat pattern for dates, e.g. 17 May 2026."
+  },
+  "strokeFreestyle": "Freestyle",
+  "strokeBackstroke": "Backstroke",
+  "strokeBreaststroke": "Breaststroke",
+  "strokeButterfly": "Butterfly",
+  "strokeMedley": "Medley",
+  "strokeUnknown": "Unknown stroke",
+  "disciplineName": "{distance} m {stroke}",
+  "@disciplineName": {
+    "description": "Generated discipline name, e.g. 50 m Freestyle.",
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      },
+      "stroke": {
+        "type": "String"
+      }
+    }
+  },
+  "genderFemale": "Female",
+  "genderMale": "Male",
+  "genderUnknown": "Unknown",
+  "categoryLabel": "{gender} {ageGroup}",
+  "@categoryLabel": {
+    "description": "Ranking category, e.g. Female 8–9.",
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      },
+      "ageGroup": {
+        "type": "String"
+      }
+    }
+  },
+  "ageGroupOpen": "Open",
+  "@ageGroupOpen": {
+    "description": "Age group without limits."
+  },
+  "fieldName": "Name",
+  "fieldFirstName": "First name",
+  "fieldLastName": "Last name",
+  "errorFieldEmpty": "{field} must not be empty",
+  "@errorFieldEmpty": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "errorFieldTooLong": "{field} is too long (max. {max} characters)",
+  "@errorFieldTooLong": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorBirthYearMissing": "Enter a birth year",
+  "errorBirthYearRange": "Birth year must be between {min} and {max}",
+  "@errorBirthYearRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorGenderMissing": "Select a gender",
+  "errorAgesRange": "Ages must be between 0 and 150",
+  "errorFromGreaterThanTo": "\"From\" must not be greater than \"to\"",
+  "errorBandWidth": "Band width must be at least 1",
+  "errorOpenBelowZero": "No open group below age 0 possible",
+  "errorGroupAgesRange": "Group {number}: ages must be between 0 and 150",
+  "@errorGroupAgesRange": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "errorGroupFromGreaterThanTo": "Group {number}: \"from\" is greater than \"to\"",
+  "@errorGroupFromGreaterThanTo": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "errorGroupOpenTop": "Group {number}: only the last group may be open at the top",
+  "@errorGroupOpenTop": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "errorGroupOpenBottom": "Group {number}: only the first group may be open at the bottom",
+  "@errorGroupOpenBottom": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "errorGroupOverlap": "Group {number} overlaps group {previous} (order groups from youngest to oldest)",
+  "@errorGroupOverlap": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "previous": {
+        "type": "int"
+      }
+    }
+  },
+  "bornRange": "born {from}–{to}",
+  "@bornRange": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "bornYear": "born {year}",
+  "@bornYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "bornOrLater": "born {year} or later",
+  "@bornOrLater": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "bornOrEarlier": "born {year} or earlier",
+  "@bornOrEarlier": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "bornAll": "all birth years",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionSave": "Save",
+  "actionCreate": "Create",
+  "actionAdd": "Add",
+  "actionTryAgain": "Try again",
+  "loading": "Loading",
+  "errorLoadData": "Could not load the data",
+  "connectionLive": "Live",
+  "connectionConnecting": "Connecting…",
+  "connectionReconnecting": "Reconnecting…",
+  "connectionOffline": "Offline",
+  "connectionSemantics": "Connection: {status}",
+  "@connectionSemantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "competitionNew": "New competition",
+  "competitionEdit": "Edit competition",
+  "competitionNameHint": "e.g. Club Championship 2026",
+  "competitionNameMissing": "Enter a name",
+  "competitionLocation": "Location (optional)",
+  "competitionDate": "Date (optional)",
+  "competitionDateHelper": "Its year is used to calculate the swimmers' ages",
+  "competitionDateRemove": "Remove date",
+  "competitionDatePick": "Pick a date",
+  "competitionsTitle": "Competitions",
+  "competitionsDisconnect": "Disconnect from server",
+  "competitionsEmptyTitle": "No competitions yet",
+  "competitionsEmptyMessage": "Create a competition, then add its disciplines and age groups.",
+  "competitionsAll": "All competitions",
+  "competitionsCount": "{count} on this server, newest first",
+  "@competitionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "competitionNoDate": "No date",
+  "errorCreateCompetition": "Could not create the competition",
+  "errorSaveCompetition": "Could not save the competition",
+  "errorDeleteCompetition": "Could not delete the competition",
+  "competitionDeleteTitle": "Delete competition?",
+  "competitionDeleteMessage": "\"{name}\" with all its disciplines, participants, clubs and age groups will be deleted on every connected device. This cannot be undone.",
+  "@competitionDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "competitionDeleteAction": "Delete competition",
+  "competitionDeleteMenu": "Delete competition…",
+  "competitionFallbackTitle": "Competition",
+  "competitionEditTooltip": "Edit name, date and location",
+  "moreActions": "More actions",
+  "tabDisciplines": "Disciplines",
+  "tabParticipants": "Participants",
+  "tabRegistration": "Registration",
+  "tabAgeGroups": "Age groups",
+  "competitionDeletedTitle": "Competition deleted",
+  "competitionDeletedMessage": "Another device deleted this competition.",
+  "competitionsBack": "Back to competitions",
+  "disciplineAdd": "Add discipline",
+  "disciplineEdit": "Edit discipline",
+  "disciplineDistance": "Distance",
+  "disciplineStroke": "Stroke",
+  "disciplineDistanceItem": "{distance} m",
+  "@disciplineDistanceItem": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineLanes": "Number of lanes",
+  "disciplineLanesHelper": "Lanes used for this discipline (1–{max})",
+  "@disciplineLanesHelper": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineLanesError": "Enter a number from 1 to {max}",
+  "@disciplineLanesError": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineLockedTitle": "Distance and stroke are fixed",
+  "disciplineLockedDetail": "{count, plural, =1{1 swimmer is} other{{count} swimmers are}} registered for this discipline. Unregister them to change it.",
+  "@disciplineLockedDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineDuplicate": "{name} already exists in this competition.",
+  "@disciplineDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorAddDiscipline": "Could not add the discipline",
+  "errorSaveDiscipline": "Could not save the discipline",
+  "errorDeleteDiscipline": "Could not delete the discipline",
+  "errorReorder": "Could not change the order",
+  "disciplineDeleteTitle": "Delete discipline?",
+  "disciplineDeleteMessage": "\"{name}\" will be removed from the running order.",
+  "@disciplineDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disciplineDeleteAction": "Delete discipline",
+  "disciplinesEmptyTitle": "No disciplines yet",
+  "disciplinesEmptyMessage": "Add the races of this competition. You can change their running order later.",
+  "disciplinesRunningOrder": "Running order",
+  "disciplinesSubtitle": "{count, plural, =1{1 discipline} other{{count} disciplines}} · drag the handle or use the menu to reorder",
+  "@disciplinesSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplinePosition": "Position {position}",
+  "@disciplinePosition": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineLaneCount": "{count, plural, =1{1 lane} other{{count} lanes}}",
+  "@disciplineLaneCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineRegistered": "{count} registered",
+  "@disciplineRegistered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "editItem": "Edit {name}",
+  "@editItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActionsFor": "More actions for {name}",
+  "@moreActionsFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "disciplineDeleteLocked": "Delete (swimmers registered)",
+  "deleteEllipsis": "Delete…",
+  "dragToReorder": "Drag to reorder",
+  "errorSaveAgeGroups": "Could not save the age groups",
+  "ageGroupsSetUp": "Set up age groups",
+  "ageGroupsEdit": "Edit age groups",
+  "ageGroupsTitle": "Age groups",
+  "ageGroupsSubtitle": "Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.",
+  "ageFormula": "Age = {year} − birth year",
+  "@ageFormula": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "ageFormulaNoDate": "The competition has no date yet, so the current year is used.",
+  "ageFormulaDate": "Based on the year of the competition date.",
+  "ageGroupsNone": "No age groups",
+  "ageGroupsNoneMessage": "All swimmers compete in one open group per gender.",
+  "ageGroupsUnassigned": "{count, plural, =1{1 swimmer has no group} other{{count} swimmers have no group}}",
+  "@ageGroupsUnassigned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageGroupsUnassignedDetail": "Their age is not covered by any group, so they would not be ranked.",
+  "ageGroupsUnassignedHint": "Edit the age groups to include them.",
+  "ageGroupsGaps": "Ages without a group: {ages}",
+  "@ageGroupsGaps": {
+    "placeholders": {
+      "ages": {
+        "type": "String"
+      }
+    }
+  },
+  "ageGroupsGapsDetail": "Swimmers of these ages would not be ranked.",
+  "ageGroupsGenerate": "Generate groups",
+  "ageGroupsGenerateSubtitle": "Creates groups of equal width. This replaces the list below.",
+  "ageGroupsSwimmerAges": "Swimmers are {min}–{max} years old.",
+  "@ageGroupsSwimmerAges": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "ageGroupsFromAge": "From age",
+  "ageGroupsToAge": "To age",
+  "ageGroupsYearsPerGroup": "Years per group",
+  "ageGroupsOpenBelow": "Open group for younger swimmers",
+  "ageGroupsOpenAbove": "Open group for older swimmers",
+  "ageGroupsGenerateAction": "Generate",
+  "ageGroupsDraftSubtitle": "From youngest to oldest. Leave a field empty for \"open\".",
+  "ageGroupsDraftEmpty": "No groups: all swimmers compete in one open group per gender.",
+  "ageGroupsAdd": "Add group",
+  "ageGroupsFixToSave": "Fix the highlighted group to save.",
+  "ageGroupsNotSaved": "{count, plural, =1{1 group} other{{count} groups}} · not saved yet",
+  "@ageGroupsNotSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saving": "Saving…",
+  "ageGroupsSave": "Save age groups",
+  "ageGroupNumber": "Group {number}",
+  "@ageGroupNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ageGroupFrom": "From",
+  "ageGroupTo": "To",
+  "ageGroupOpenHint": "open",
+  "ageGroupRemove": "Remove group {number}",
+  "@ageGroupRemove": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ageGroupNoSwimmers": "no swimmers",
+  "ageGroupCounts": "{female} female · {male} male",
+  "@ageGroupCounts": {
+    "placeholders": {
+      "female": {
+        "type": "int"
+      },
+      "male": {
+        "type": "int"
+      }
+    }
+  },
+  "clubName": "Club name",
+  "errorAddClub": "Could not add the club",
+  "errorRenameClub": "Could not rename the club",
+  "errorDeleteClub": "Could not delete the club",
+  "clubDeleteTitle": "Delete club?",
+  "clubDeleteMessage": "\"{name}\" will be deleted.",
+  "@clubDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubDeleteAction": "Delete club",
+  "clubsTitle": "Clubs",
+  "clubsInfo": "Clubs appear on start lists and results. Renaming changes the club for all its swimmers.",
+  "clubsEmpty": "No clubs yet.",
+  "clubNew": "New club",
+  "clubDuplicate": "This club already exists",
+  "actionClose": "Close",
+  "swimmerCount": "{count, plural, =1{1 swimmer} other{{count} swimmers}}",
+  "@swimmerCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameItem": "Rename {name}",
+  "@renameItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteItem": "Delete {name}",
+  "@deleteItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "clubDeleteLocked": "Clubs with swimmers cannot be deleted",
+  "clubRename": "Rename club",
+  "actionRename": "Rename",
+  "errorImportParticipants": "Could not import the participants",
+  "importTitle": "Import participants",
+  "importInfo": "Copies swimmers with their clubs. Registrations are not copied, since the disciplines differ.",
+  "importFrom": "From competition",
+  "importAction": "{count, plural, =1{Import 1 participant} other{Import {count} participants}}",
+  "@importAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importChooseSource": "Choose the competition to copy from.",
+  "errorLoadParticipants": "Could not load the participants",
+  "importSourceEmpty": "This competition has no participants.",
+  "importSelectAll": "Select all ({count})",
+  "@importSelectAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAlreadyCount": "{count} already in this competition",
+  "@importAlreadyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importAlready": "already in this competition",
+  "participantAdd": "Add participant",
+  "participantEdit": "Edit participant",
+  "participantAdded": "Added {name}",
+  "@participantAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "participantAddedCount": "{count} participants added so far.",
+  "@participantAddedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fieldBirthYear": "Birth year",
+  "birthYearHint": "e.g. 2015",
+  "fieldGender": "Gender",
+  "participantDuplicate": "{name} ({year}) is already in this competition.",
+  "@participantDuplicate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "participantNoDisciplines": "The competition has no disciplines yet.",
+  "actionDone": "Done",
+  "participantSaveAndAdd": "Save and add another",
+  "fieldClubOptional": "Club (optional)",
+  "clubWillBeCreated": "New club \"{name}\" will be created",
+  "@clubWillBeCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noClub": "No club",
+  "categoryHint": "The category follows from birth year and gender.",
+  "categoryNoAgeGroup": "No age group for age {age}",
+  "@categoryNoAgeGroup": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryNoAgeGroupDetail": "The swimmer would not be ranked. Adjust the age groups to include this age.",
+  "categoryInfo": "Category: {category}",
+  "@categoryInfo": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryAge": "Age {age} in {year}.",
+  "@categoryAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "errorSaveParticipant": "Could not save the participant",
+  "errorDeleteParticipant": "Could not delete the participant",
+  "participantDeleteTitle": "Delete participant?",
+  "participantDeleteMessage": "{name} will be removed from this competition{count, plural, =0{} =1{ together with one registration} other{ together with {count} registrations}}.",
+  "@participantDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "participantDeleteAction": "Delete participant",
+  "importResult": "Imported {count, plural, =1{1 participant} other{{count} participants}}{skipped, plural, =0{} other{, {skipped} already existed}}.",
+  "@importResult": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "participantsEmptyTitle": "No participants yet",
+  "participantsEmptyMessage": "Add swimmers one by one, or copy them from a previous competition.",
+  "importEllipsis": "Import…",
+  "participantsSubtitle": "{participants, plural, =1{1 participant} other{{participants} participants}} · {clubs, plural, =1{1 club} other{{clubs} clubs}}",
+  "@participantsSubtitle": {
+    "placeholders": {
+      "participants": {
+        "type": "int"
+      },
+      "clubs": {
+        "type": "int"
+      }
+    }
+  },
+  "participantsSearchHint": "Search by name, birth year or club",
+  "clearSearch": "Clear search",
+  "searchNoMatch": "No participant matches \"{query}\".",
+  "@searchNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noAgeGroup": "{gender}, no age group",
+  "@noAgeGroup": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "notRegistered": "not registered",
+  "disciplineCount": "{count, plural, =1{1 discipline} other{{count} disciplines}}",
+  "@disciplineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorChangeRegistration": "Could not change the registration of {name}",
+  "@errorChangeRegistration": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "registrationEmptyTitle": "Nothing to register yet",
+  "registrationNeedDisciplines": "Add disciplines first, then register participants for them here.",
+  "registrationNeedParticipants": "Add participants first, then register them for disciplines here.",
+  "registrationSubtitle": "{count, plural, =1{1 registration} other{{count} registrations}} · tick the disciplines each swimmer takes part in",
+  "@registrationSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "registrationSearchHint": "Search by name or club",
+  "registrationLockInfo": "Disciplines with registrations are locked: they cannot be deleted, and their distance and stroke stay fixed.",
+  "registrationParticipant": "Participant",
+  "registrationAll": "All",
+  "registrationAllFor": "All disciplines for {name}",
+  "@registrationAllFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "localFolderMissing": "The data folder does not exist.",
+  "localPortInUse": "Port {port} is already in use by another program on this computer.",
+  "@localPortInUse": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "localPortInUseHint": "Close that program, or turn off access from other devices.",
+  "localStartFailed": "Could not start.",
+  "localOpenFailed": "The data could not be opened.",
+  "connectUseFolder": "Use this folder",
+  "connectOpenFailed": "Could not open the data",
+  "connectFailed": "Could not connect",
+  "connectIntro": "Keep the competition on this computer, or join one that runs elsewhere on the network.",
+  "connectModeLocal": "On this computer",
+  "connectModeRemote": "Connect to server",
+  "connectLocalTitle": "Data on this computer",
+  "connectLocalInfo": "All competitions are saved in one folder.",
+  "connectLocalUnavailable": "Not available in this installation",
+  "connectLocalUnavailableDetail": "Keeping data on this computer needs the full desktop version. You can still connect to a server.",
+  "connectDataFolder": "Data folder",
+  "connectNotChosen": "Not chosen yet",
+  "connectChoose": "Choose…",
+  "connectShare": "Allow other devices to connect",
+  "connectShareDetail": "Other computers and tablets on the same network can view and enter data. When off, only this computer can open it.",
+  "connectDataClosed": "The data was closed",
+  "connectOpening": "Opening…",
+  "connectChooseAndOpen": "Choose folder and open",
+  "connectOpen": "Open",
+  "connectRemoteTitle": "Server on the network",
+  "connectRemoteInfo": "Use the address shown on the computer that holds the competition.",
+  "connectHost": "Host or IP address",
+  "connectHostHelper": "For example 192.168.1.20",
+  "connectHostMissing": "Enter the server address",
+  "connectPort": "Port",
+  "connectPortInvalid": "Enter a port between 1 and 65535",
+  "connectConnect": "Connect",
+  "competitionsCloseLocal": "Close and go back to the start",
+  "localOnlyHere": "Only on this computer",
+  "localOthersPort": "Others connect on port {port}",
+  "@localOthersPort": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "localOthersAddress": "Others connect to {address}:{port}",
+  "@localOthersAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "localDataFolder": "Data folder: {folder}",
+  "@localDataFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
+  "localConnectWith": "Other devices on the network connect with:",
+  "localAddressPort": "{address}, port {port}",
+  "@localAddressPort": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      },
+      "port": {
+        "type": "int"
+      }
+    }
+  }
+}

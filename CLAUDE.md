@@ -1,0 +1,82 @@
+# Swim Competition Software
+
+Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) and
+[README.md](README.md) (build, run, API overview) first.
+
+## Status (2026-12-13)
+
+Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
+age groups) end to end. Clubs, participants, registrations and import from a previous
+competition end to end (incl. the per-discipline lock, requirements §4.5). Competition page
+tabs: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
+group). Start page: "On this computer" (client starts the bundled server for a chosen data
+folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
+
+Next, in this order (see requirements §5):
+1. Heats and lanes (random seeding per category, manual editing). Lock age groups once
+   heats exist.
+2. Time entry (time or DNS/DNF/DSQ), leaderboards, overall ranking, scoreboard view.
+3. Printing/PDF on the client, change log view, Windows build of the server (and ship
+   `swim_server.exe` next to the client).
+
+## Commands
+
+```bash
+scripts/check.sh          # all checks below in one go (--quick: without integration tests)
+scripts/run.sh            # client (starts the server itself); scripts/build.sh [--release] to build only
+
+# Server (from repo root). First configure downloads and builds Drogon (~2 min).
+cmake -S server -B server/build -G Ninja && cmake --build server/build
+./server/build/swim_tests
+./server/build/swim_server --port 8080 --db swim.db
+
+# Client (Flutter is in ~/flutter/bin, add it to PATH)
+cd client && flutter analyze && flutter test
+SWIM_SERVER=localhost:8080 flutter test test/server_integration_test.dart   # needs a running server
+flutter run -d linux
+
+# After changing protocol/proto/**: regenerate Dart (C++ regenerates on build)
+./protocol/generate_dart.sh
+```
+
+Before finishing work: `scripts/check.sh` passes (server builds without warnings, `swim_tests`
+passes, `flutter analyze` is clean, `flutter test` and the integration tests pass).
+
+## Architecture rules
+
+- **Protocol** (`protocol/proto/swim/v1`): single source of truth; proto3 JSON on the wire.
+  Only add fields with new numbers. Generated Dart code is checked in
+  (`client/lib/src/generated`, excluded from analysis).
+- **One write = one transaction = one new revision = exactly one event.** Use
+  `Store::write(...)` (store_internal.h); it bumps the revision, and the lambda writes the
+  audit entry and fills the event. Never publish two events with the same revision — the
+  SSE replay (`Last-Event-ID`) relies on it. Multi-item changes get one combined event
+  (see `DisciplinesReordered`).
+- Every write gets an `audit_log` entry with old/new value as JSON.
+- Server layers: `domain/` pure rules (throw `swim::ValidationError`), `storage/` one
+  `store_<entity>.cpp` per entity, `api/` one `routes_<entity>.cpp` per entity. Path ids are
+  taken as strings and parsed with `parseId` (invalid → 404). Errors map 400/404/500 in
+  `respond()`.
+- Migrations in `storage/migrations.cpp` are append-only.
+- Validation rules exist twice: server `domain/rules.cpp` (authoritative) and client
+  `lib/src/domain/` (for instant feedback). Keep them in sync.
+- Client: Riverpod 3 without codegen. Server data = a `LiveNotifier` subclass
+  (`connection/live_notifier.dart`): `load()` via REST + idempotent `apply(event)` comparing
+  revisions; mutations apply the REST response via `applyLocal`. Feature code in
+  `lib/src/features/<feature>/`.
+- UI texts: English and German, following the system language. Every text goes into both
+  `client/lib/l10n/app_en.arb` (template) and `app_de.arb`; use `context.l10n.<key>`
+  (`lib/src/l10n/l10n.dart`), ICU plurals for counts. Domain functions that produce text
+  take `AppLocalizations` as first argument (e.g. `disciplineName(l, d)`). German terms:
+  Wettkampf, Disziplin, Lage, Bahn, Lauf, Altersklasse, Jahrgang, Verein, Meldung.
+
+## Gotchas
+
+- Flutter 3.50: Material is imported from `package:material_ui/material_ui.dart`, not
+  `package:flutter/material.dart`.
+- Riverpod: never read `state` inside `ref.onDispose` or in listeners that can fire during
+  dispose (asserts). `ReorderableListView` uses `onReorderItem` (`onReorder` is deprecated).
+- The Ubuntu `libdrogon-dev` package is unusable from CMake without extra -dev packages;
+  default is `SWIM_USE_SYSTEM_DROGON=OFF` (FetchContent).
+- Development is on WSL2. The Windows Flutter build must run on Windows itself.
+- Times are integers (milliseconds), never floating point.

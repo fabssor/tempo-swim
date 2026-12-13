@@ -1,0 +1,61 @@
+import 'dart:ui' show AppExitResponse;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'connection/server_connection.dart';
+import 'features/competitions/competitions_page.dart';
+import 'features/connect/connect_page.dart';
+import 'theme/app_theme.dart';
+import 'l10n/l10n.dart';
+
+class SwimApp extends ConsumerStatefulWidget {
+  const SwimApp({super.key});
+
+  @override
+  ConsumerState<SwimApp> createState() => _SwimAppState();
+}
+
+class _SwimAppState extends ConsumerState<SwimApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Closing the window also closes data opened on this computer (stops the
+    // local server cleanly). Should the app crash instead, the server stops on
+    // its own when its stdin closes.
+    _lifecycle = AppLifecycleListener(onExitRequested: () async {
+      await ref.read(connectionProvider.notifier).disconnect();
+      return AppExitResponse.exit;
+    });
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // After a disconnect, close all pages that need the server.
+    ref.listen(connectionProvider.select((c) => c.isConnected), (_, connected) {
+      if (!connected) _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    });
+    final connected = ref.watch(connectionProvider.select((c) => c.isConnected));
+
+    return MaterialApp(
+      onGenerateTitle: (context) => context.l10n.appTitle,
+      // German or English, following the system language (English otherwise).
+      localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+      supportedLocales: AppLocalizations.supportedLocales,
+      navigatorKey: _navigatorKey,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
+      home: connected ? const CompetitionsPage() : const ConnectPage(),
+    );
+  }
+}

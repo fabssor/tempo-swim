@@ -1,0 +1,105 @@
+#include "domain/rules.h"
+
+#include "common/errors.h"
+
+#include <regex>
+
+namespace swim::domain {
+
+namespace {
+
+std::string groupName(int index)
+{
+    return "age group " + std::to_string(index + 1);
+}
+
+}  // namespace
+
+void validateAgeGroups(const google::protobuf::RepeatedPtrField<v1::AgeGroup>& groups)
+{
+    for (int i = 0; i < groups.size(); ++i) {
+        const auto& group = groups[i];
+        if ((group.has_min_age() && (group.min_age() < 0 || group.min_age() > kMaxAge)) ||
+            (group.has_max_age() && (group.max_age() < 0 || group.max_age() > kMaxAge))) {
+            throw ValidationError(groupName(i) + ": ages must be between 0 and " + std::to_string(kMaxAge));
+        }
+        if (group.has_min_age() && group.has_max_age() && group.min_age() > group.max_age()) {
+            throw ValidationError(groupName(i) + ": minimum age is greater than maximum age");
+        }
+        if (i == 0) {
+            continue;
+        }
+        const auto& previous = groups[i - 1];
+        if (!previous.has_max_age()) {
+            throw ValidationError(groupName(i) + ": only the last age group may be open at the top");
+        }
+        if (!group.has_min_age()) {
+            throw ValidationError(groupName(i) + ": only the first age group may be open at the bottom");
+        }
+        if (group.min_age() <= previous.max_age()) {
+            throw ValidationError(groupName(i) + " overlaps " + groupName(i - 1) +
+                                  " (groups must be ordered from youngest to oldest)");
+        }
+    }
+}
+
+void validateDiscipline(int distanceM, v1::Stroke stroke, int laneCount)
+{
+    if (distanceM < 1 || distanceM > kMaxDistanceM) {
+        throw ValidationError("distance must be between 1 and " + std::to_string(kMaxDistanceM) + " m");
+    }
+    if (stroke == v1::STROKE_UNSPECIFIED || !v1::Stroke_IsValid(stroke)) {
+        throw ValidationError("stroke is missing or unknown");
+    }
+    if (laneCount < 1 || laneCount > kMaxLanes) {
+        throw ValidationError("lane count must be between 1 and " + std::to_string(kMaxLanes));
+    }
+}
+
+namespace {
+
+void validateName(const std::string& name, const std::string& what)
+{
+    if (name.empty()) {
+        throw ValidationError(what + " must not be empty");
+    }
+    // Count UTF-8 code points: every byte that is not a continuation byte.
+    std::size_t length = 0;
+    for (const unsigned char c : name) {
+        length += (c & 0xC0) != 0x80 ? 1 : 0;
+    }
+    if (length > kMaxNameLength) {
+        throw ValidationError(what + " must not be longer than " + std::to_string(kMaxNameLength) + " characters");
+    }
+}
+
+}  // namespace
+
+void validateParticipant(const std::string& firstName, const std::string& lastName, int birthYear,
+                         v1::Gender gender)
+{
+    validateName(firstName, "first name");
+    validateName(lastName, "last name");
+    if (birthYear < kMinBirthYear || birthYear > kMaxBirthYear) {
+        throw ValidationError("birth year must be between " + std::to_string(kMinBirthYear) + " and " +
+                              std::to_string(kMaxBirthYear));
+    }
+    if (gender != v1::GENDER_MALE && gender != v1::GENDER_FEMALE) {
+        throw ValidationError("gender must be male or female");
+    }
+}
+
+void validateClubName(const std::string& name)
+{
+    validateName(name, "club name");
+}
+
+void validateDate(const std::string& date)
+{
+    static const std::regex kIsoDate(R"(^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$)");
+    if (!date.empty() && !std::regex_match(date, kIsoDate)) {
+        throw ValidationError("date must have the format YYYY-MM-DD");
+    }
+}
+
+}  // namespace swim::domain

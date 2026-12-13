@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package swim.v1;
+
+// A competition (meet).
+message Competition {
+  int64 id = 1;
+  string name = 2;
+  // ISO date, e.g. "2027-03-14". Empty if not set yet. Its year is the
+  // reference year for ages (age = year - birth year).
+  string date = 3;
+  string location = 4;
+  // Revision of the last change to this competition (incl. age groups).
+  int64 revision = 5;
+  // Age groups, ordered from youngest to oldest. Each group is ranked
+  // separately per gender, i.e. a category is (age group, gender).
+  // Empty: everybody competes in one open group.
+  repeated AgeGroup age_groups = 6;
+}
+
+// Age range in years, both bounds inclusive. A missing bound means open.
+message AgeGroup {
+  optional int32 min_age = 1;
+  optional int32 max_age = 2;
+}
+
+enum Stroke {
+  STROKE_UNSPECIFIED = 0;
+  STROKE_FREESTYLE = 1;
+  STROKE_BACKSTROKE = 2;
+  STROKE_BREASTSTROKE = 3;
+  STROKE_BUTTERFLY = 4;
+  STROKE_MEDLEY = 5;
+}
+
+// One discipline of a competition, e.g. 50 m freestyle.
+message Discipline {
+  int64 id = 1;
+  int64 competition_id = 2;
+  int32 distance_m = 3;
+  Stroke stroke = 4;
+  int32 lane_count = 5;
+  // Running order within the competition, starting at 0.
+  int32 position = 6;
+  int64 revision = 7;
+}
