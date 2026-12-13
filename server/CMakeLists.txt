@@ -109,7 +109,11 @@ if(TEMPO_BUILD_TESTS)
     tests/participants_test.cpp
     tests/event_hub_test.cpp
     tests/heats_test.cpp
-    tests/results_test.cpp)
+    tests/results_test.cpp
+    tests/write_rules_test.cpp
+    tests/store_reads_test.cpp
+    tests/http_util_test.cpp
+    tests/proto_json_test.cpp)
   target_link_libraries(tempo_tests PRIVATE tempo_core)
   add_test(NAME tempo_tests COMMAND tempo_tests)
 endif()

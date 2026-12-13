@@ -1,0 +1,119 @@
+import 'dart:convert';
+
+import 'package:fixnum/fixnum.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tempo_client/src/api/api_client.dart';
+import 'package:tempo_client/src/api/event_stream.dart';
+import 'package:tempo_client/src/connection/server_connection.dart';
+import 'package:tempo_client/src/features/competition/competition_page.dart';
+import 'package:tempo_client/src/features/competitions/competitions_page.dart';
+import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/theme/app_theme.dart';
+
+import 'l10n.dart';
+
+/// Serves the competition list; [failures] requests fail first.
+class ListServer {
+  ListServer(this.competitions, {this.failures = 0});
+
+  final List<Competition> competitions;
+  int failures;
+  final writes = <String>[];
+
+  Future<http.Response> handle(http.Request request) async {
+    final path = request.url.path.replaceFirst('/api/v1/', '');
+    if (request.method == 'GET' && path == 'competitions') {
+      if (failures > 0) {
+        failures--;
+        return http.Response(jsonEncode({'code': 'internal', 'message': 'disk I/O error'}), 500);
+      }
+      return http.Response(jsonEncode(CompetitionList(competitions: competitions).toProto3Json()), 200);
+    }
+    if (request.method == 'POST' && path == 'competitions') {
+      writes.add(request.body);
+      final body = CreateCompetitionRequest()..mergeFromProto3Json(jsonDecode(request.body));
+      final created = Competition(id: Int64(99), name: body.name, date: body.date, revision: Int64(7));
+      return http.Response(jsonEncode(created.toProto3Json()), 201);
+    }
+    return http.Response(jsonEncode({'code': 'not_found', 'message': ApiClient.unknownEndpointMessage}), 404);
+  }
+}
+
+Future<void> pumpPage(WidgetTester tester, ListServer server, {Duration? Function(int, Object)? retry}) async {
+  tester.view.physicalSize = const Size(1400, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(ProviderScope(
+    retry: retry,
+    overrides: [
+      clientNameProvider.overrideWithValue('test'),
+      apiProvider.overrideWithValue(
+          ApiClient(Uri.parse('http://fake'), clientName: 'test', httpClient: MockClient(server.handle))),
+      eventStreamProvider.overrideWithValue(EventStream(Uri.parse('http://fake/events'))),
+    ],
+    child: MaterialApp(
+      localizationsDelegates: localizationsDelegates,
+      theme: AppTheme.light(),
+      home: const CompetitionsPage(),
+    ),
+  ));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('an empty server invites to create the first competition', (tester) async {
+    await pumpPage(tester, ListServer([]));
+    expect(find.text('No competitions yet'), findsOneWidget);
+    expect(find.text('Create a competition, then add its disciplines and age groups.'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'New competition'), findsOneWidget);
+  });
+
+  testWidgets('lists the competitions newest first with date and location', (tester) async {
+    await pumpPage(
+        tester,
+        ListServer([
+          Competition(id: Int64(1), name: 'Undated meet'),
+          Competition(id: Int64(2), name: 'Spring meet', date: '2027-03-14', location: 'City pool'),
+          Competition(id: Int64(3), name: 'Autumn meet', date: '2026-10-03'),
+        ]));
+    expect(find.text('3 on this server, newest first'), findsOneWidget);
+    final names = tester
+        .widgetList<ListTile>(find.byType(ListTile))
+        .map((tile) => (tile.title as Text).data)
+        .toList();
+    expect(names, ['Spring meet', 'Autumn meet', 'Undated meet']);
+    expect(find.text('14 Mar 2027'), findsOneWidget);
+    expect(find.text('City pool'), findsOneWidget);
+    expect(find.text('No date'), findsOneWidget);
+  });
+
+  testWidgets('a failed load can be tried again', (tester) async {
+    // Without Riverpod's automatic retry, which would load again by itself.
+    await pumpPage(tester, ListServer([Competition(id: Int64(1), name: 'Spring meet')], failures: 1),
+        retry: (_, _) => null);
+    expect(find.text('ApiException'), findsNothing);
+    expect(find.text('disk I/O error'), findsOneWidget);
+    expect(find.text('Could not load the data'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Spring meet'), findsOneWidget);
+  });
+
+  testWidgets('a new competition is created and opened', (tester) async {
+    final server = ListServer([]);
+    await pumpPage(tester, server);
+    await tester.tap(find.text('New competition'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), '  Winter meet ');
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    expect(jsonDecode(server.writes.single), containsPair('name', 'Winter meet'));
+    expect(find.byType(CompetitionPage), findsOneWidget);
+  });
+}

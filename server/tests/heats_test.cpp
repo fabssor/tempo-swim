@@ -4,7 +4,11 @@
 #include <drogon/drogon_test.h>
 
 #include <algorithm>
+#include <cstdlib>
+#include <map>
+#include <numeric>
 #include <set>
+#include <string>
 
 using tempo::ValidationError;
 using tempo::storage::Store;
@@ -93,6 +97,79 @@ v1::Heat heat(int ageGroupIndex, v1::Gender gender, std::initializer_list<std::p
         entry->set_participant_id(id);
     }
     return h;
+}
+
+// Describes the first seeding rule that `heats` breaks, or returns "".
+std::string seedingProblem(const std::vector<domain::SeedEntry>& swimmers, int laneCount,
+                           const std::vector<v1::Heat>& heats)
+{
+    std::map<std::int64_t, domain::Category> categoryOf;
+    std::map<domain::Category, int> swimmersPerCategory;
+    for (const auto& s : swimmers) {
+        categoryOf[s.participantId] = s.category;
+        ++swimmersPerCategory[s.category];
+    }
+    const auto order = domain::laneOrder(laneCount);
+
+    std::set<std::int64_t> seeded;
+    std::map<domain::Category, std::vector<int>> sizes;
+    std::optional<std::pair<int, int>> previous;
+    for (std::size_t i = 0; i < heats.size(); ++i) {
+        const auto& h = heats[i];
+        const auto where = "heat " + std::to_string(i + 1) + ": ";
+        if (h.number() != static_cast<int>(i + 1)) {
+            return where + "numbered " + std::to_string(h.number());
+        }
+        // Age group ascending, female before male, each category in one block.
+        const domain::Category category{h.age_group_index(), h.gender()};
+        const std::pair rank(category.ageGroupIndex, category.gender == v1::GENDER_FEMALE ? 0 : 1);
+        if (previous && rank < *previous) {
+            return where + "category out of order";
+        }
+        previous = rank;
+        if (h.lanes_size() < 1 || h.lanes_size() > laneCount) {
+            return where + std::to_string(h.lanes_size()) + " swimmers";
+        }
+        // The first lanes of the lane order, listed by lane.
+        std::vector<int> expected(order.begin(), order.begin() + h.lanes_size());
+        std::sort(expected.begin(), expected.end());
+        if (lanesOf(h) != expected) {
+            return where + "lanes are not filled from the center";
+        }
+        for (const auto& l : h.lanes()) {
+            if (!seeded.insert(l.participant_id()).second) {
+                return where + "participant " + std::to_string(l.participant_id()) + " twice";
+            }
+            const auto found = categoryOf.find(l.participant_id());
+            if (found == categoryOf.end() || found->second != category) {
+                return where + "participant " + std::to_string(l.participant_id()) + " of another category";
+            }
+        }
+        sizes[category].push_back(h.lanes_size());
+    }
+    if (seeded.size() != swimmers.size()) {
+        return std::to_string(swimmers.size() - seeded.size()) + " swimmers without a lane";
+    }
+    for (const auto& [category, count] : swimmersPerCategory) {
+        const auto& s = sizes[category];
+        if (static_cast<int>(s.size()) != (count + laneCount - 1) / laneCount) {
+            return std::to_string(s.size()) + " heats for " + std::to_string(count) + " swimmers";
+        }
+        if (!std::is_sorted(s.begin(), s.end()) || s.back() - s.front() > 1) {
+            return "heat sizes are not balanced (larger heats last)";
+        }
+    }
+    return "";
+}
+
+// Comparable form of a seeding.
+std::string serialized(const std::vector<v1::Heat>& heats)
+{
+    std::string out;
+    for (const auto& h : heats) {
+        out += h.SerializeAsString();
+    }
+    return out;
 }
 
 }  // namespace
@@ -327,4 +404,86 @@ DROGON_TEST(StoreHeatsCascade)
     // Deleting the competition removes heats and lanes with it (foreign keys).
     f.store.deleteCompetition(f.competition, kCtx);
     CHECK_THROWS_AS(f.store.listHeats(f.competition), tempo::NotFoundError);
+}
+
+DROGON_TEST(HeatsLaneOrderCoversEveryLane)
+{
+    CHECK(domain::laneOrder(0).empty());
+    CHECK(domain::laneOrder(-3).empty());
+    CHECK((domain::laneOrder(2) == std::vector<int>{1, 2}));
+    // From the center outwards: every lane once, never closer to the center than the one before.
+    bool ok = true;
+    for (int lanes = 1; lanes <= 20; ++lanes) {
+        const auto order = domain::laneOrder(lanes);
+        auto sorted = order;
+        std::sort(sorted.begin(), sorted.end());
+        std::vector<int> all(static_cast<std::size_t>(lanes));
+        std::iota(all.begin(), all.end(), 1);
+        ok = ok && sorted == all;
+        for (std::size_t i = 1; i < order.size(); ++i) {
+            ok = ok && std::abs(2 * order[i] - lanes - 1) >= std::abs(2 * order[i - 1] - lanes - 1);
+        }
+    }
+    CHECK(ok);
+}
+
+DROGON_TEST(HeatsSeedingProperties)
+{
+    // Every lane count and field size: once in one category, once spread over four.
+    const std::vector<domain::Category> categories = {{1, v1::GENDER_MALE},
+                                                      {0, v1::GENDER_FEMALE},
+                                                      {1, v1::GENDER_FEMALE},
+                                                      {0, v1::GENDER_MALE}};
+    std::string problem;
+    for (int lanes = 1; lanes <= 20 && problem.empty(); ++lanes) {
+        for (int count = 0; count <= 50 && problem.empty(); ++count) {
+            std::vector<domain::SeedEntry> mixed;
+            for (int i = 0; i < count; ++i) {
+                mixed.push_back({1000 - i, categories[static_cast<std::size_t>(i) % categories.size()]});
+            }
+            for (const auto& swimmers : {entries(count, categories[0]), mixed}) {
+                std::mt19937 rng(static_cast<unsigned>(lanes * 100 + count));
+                problem = seedingProblem(swimmers, lanes, domain::seedHeats(swimmers, lanes, rng));
+                if (!problem.empty()) {
+                    problem = std::to_string(lanes) + " lanes, " + std::to_string(count) + " swimmers, " + problem;
+                    break;
+                }
+            }
+        }
+    }
+    CHECK(problem == "");
+}
+
+DROGON_TEST(HeatsSeedingDependsOnlyOnTheRandomNumbers)
+{
+    auto swimmers = entries(30, {0, v1::GENDER_FEMALE});
+    auto reversed = swimmers;
+    std::reverse(reversed.begin(), reversed.end());
+
+    std::mt19937 first(7);
+    std::mt19937 again(7);
+    std::mt19937 other(8);
+    const auto heats = serialized(domain::seedHeats(swimmers, 6, first));
+    CHECK(heats == serialized(domain::seedHeats(reversed, 6, again)));
+    CHECK(heats != serialized(domain::seedHeats(swimmers, 6, other)));
+
+    std::mt19937 rng(1);
+    CHECK_THROWS_AS(domain::seedHeats(swimmers, 0, rng), ValidationError);
+}
+
+DROGON_TEST(HeatsValidationWithoutAgeGroups)
+{
+    // Without age groups everybody is in group 0.
+    const std::map<std::int64_t, std::optional<domain::Category>> registered = {
+        {1, domain::Category{0, v1::GENDER_MALE}}};
+    google::protobuf::RepeatedPtrField<v1::Heat> heats;
+    domain::validateHeats(heats, 1, 0, registered);  // no heats at all
+    *heats.Add() = heat(0, v1::GENDER_MALE, {{1, 1}});
+    domain::validateHeats(heats, 1, 0, registered);
+
+    *heats.Add() = heat(1, v1::GENDER_MALE, {});
+    CHECK_THROWS_AS(domain::validateHeats(heats, 1, 0, registered), ValidationError);
+    heats.RemoveLast();
+    *heats.Add() = heat(-1, v1::GENDER_MALE, {});
+    CHECK_THROWS_AS(domain::validateHeats(heats, 1, 0, registered), ValidationError);
 }

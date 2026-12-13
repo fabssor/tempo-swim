@@ -91,4 +91,87 @@ void main() {
       expect(ranking.rows.every((r) => r.rank == null), isTrue);
     });
   });
+
+  test('typed times at the limits', () {
+    int? time(String text) => parseResult(text)?.timeMs;
+    expect(time('0.01'), 10);
+    expect(time('0.00'), isNull);
+    expect(time('99:59.99'), maxTimeMs);
+    expect(time('995999'), maxTimeMs);
+    expect(time('5999.99'), maxTimeMs); // seconds only
+    expect(time('6000.00'), isNull);
+    expect(time('1000000'), isNull);
+    expect(time('59.9'), 59900);
+  });
+
+  test('result texts', () {
+    expect(resultText(Result(status: ResultStatus.RESULT_STATUS_OK, timeMs: 62050)), '1:02.05');
+    expect(resultText(Result(status: ResultStatus.RESULT_STATUS_DSQ)), 'DSQ');
+    expect(resultText(Result(status: ResultStatus.RESULT_STATUS_DNF)), 'DNF');
+    expect(resultText(Result(status: ResultStatus.RESULT_STATUS_DNS)), 'DNS');
+    expect(resultText(Result()), '');
+  });
+
+  group('rankings by category', () {
+    // Age groups ≤ 9 and 10–11 in 2026: born 2017 or later, and 2015–2016.
+    final competition = Competition(date: '2026-06-01', ageGroups: [AgeGroup(maxAge: 9), AgeGroup(minAge: 10, maxAge: 11)]);
+    final free = Int64(1);
+    Participant swimmer(int id, String name, int birthYear, Gender gender) => Participant(
+        id: Int64(id), firstName: name, lastName: 'X', birthYear: birthYear, gender: gender, disciplineIds: [free]);
+    final swimmers = [
+      swimmer(1, 'Older girl', 2015, Gender.GENDER_FEMALE),
+      swimmer(2, 'Young boy', 2018, Gender.GENDER_MALE),
+      swimmer(3, 'Teen', 2010, Gender.GENDER_FEMALE), // 16: no age group
+      swimmer(4, 'Young girl', 2018, Gender.GENDER_FEMALE),
+      swimmer(5, 'Older boy', 2016, Gender.GENDER_MALE),
+    ];
+
+    test('categories in running order, swimmers without one last', () {
+      final rankings = rankDiscipline(competition, free, swimmers, {});
+      expect([for (final r in rankings) (r.category?.ageGroupIndex, r.category?.gender, r.rows.single.participant.firstName)], [
+        (0, Gender.GENDER_FEMALE, 'Young girl'),
+        (0, Gender.GENDER_MALE, 'Young boy'),
+        (1, Gender.GENDER_FEMALE, 'Older girl'),
+        (1, Gender.GENDER_MALE, 'Older boy'),
+        (null, null, 'Teen'),
+      ]);
+    });
+
+    test('times first, then DSQ, DNF, DNS and missing entries, each by name', () {
+      final girls = [
+        for (final (i, name) in ['Ute', 'Tina', 'Sara', 'Rita', 'Paula', 'Olga', 'Nina'].indexed)
+          swimmer(10 + i, name, 2018, Gender.GENDER_FEMALE),
+      ];
+      Result entry(ResultStatus status, [int ms = 0]) => Result(status: status, timeMs: ms);
+      final results = <(Int64, Int64), Result>{
+        (free, Int64(10)): entry(ResultStatus.RESULT_STATUS_DNS),
+        (free, Int64(11)): entry(ResultStatus.RESULT_STATUS_DSQ),
+        (free, Int64(12)): entry(ResultStatus.RESULT_STATUS_OK, 40000),
+        (free, Int64(13)): entry(ResultStatus.RESULT_STATUS_DNF),
+        (free, Int64(14)): entry(ResultStatus.RESULT_STATUS_DSQ),
+        (free, Int64(15)): entry(ResultStatus.RESULT_STATUS_OK, 39000),
+      };
+      final rows = rankDiscipline(competition, free, girls, results).single.rows;
+      expect([for (final r in rows) (r.participant.firstName, r.rank)], [
+        ('Olga', 1),
+        ('Sara', 2),
+        ('Paula', null), // DSQ
+        ('Tina', null), // DSQ
+        ('Rita', null), // DNF
+        ('Ute', null), // DNS
+        ('Nina', null), // nothing entered
+      ]);
+    });
+
+    test('only registered swimmers are ranked', () {
+      final rankings = rankDiscipline(competition, Int64(2), swimmers, {});
+      expect(rankings, isEmpty);
+    });
+
+    test('an overall ranking without disciplines ranks nobody', () {
+      final rankings = rankOverall(competition, const [], swimmers, {});
+      expect(rankings, hasLength(5));
+      expect(rankings.expand((r) => r.rows).every((row) => row.rank == null && row.totalMs == null), isTrue);
+    });
+  });
 }
