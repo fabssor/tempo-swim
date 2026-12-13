@@ -1224,7 +1224,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timesSubtitle =>
-      'Type a time and press Enter: 10245 means 1:02.45. DNS, DNF and DSQ work too.';
+      'Enter saves: 10245 means 1:02.45. DNS, DNF and DSQ work too.';
+
+  @override
+  String get timesPrevious => 'Previous heat';
+
+  @override
+  String get timesNext => 'Next heat';
+
+  @override
+  String get timesPreviousKey => 'Page Up';
+
+  @override
+  String get timesNextKey => 'Page Down';
+
+  @override
+  String timesHeatOf(int number, int count) {
+    return 'Heat $number of $count';
+  }
+
+  @override
+  String timesUnlikelyTitle(String time) {
+    return 'Is $time right?';
+  }
+
+  @override
+  String timesUnlikelyMessage(String name, String median) {
+    return 'The time of $name is far off the others in this discipline and category, which are around $median. Check for a typo.';
+  }
+
+  @override
+  String get timesUnlikelyCorrect => 'Correct it';
+
+  @override
+  String get timesUnlikelySave => 'Save anyway';
 
   @override
   String get timesRegistered => 'Registered swimmers';
@@ -1271,7 +1304,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dsqAction => 'Disqualify';
 
   @override
-  String get errorSaveResult => 'Could not save the result';
+  String errorSaveResult(String name) {
+    return 'Could not save the result of $name';
+  }
 
   @override
   String get resultsSubtitle => 'Rankings per category, updated live.';

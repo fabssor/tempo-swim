@@ -1952,8 +1952,62 @@ abstract class AppLocalizations {
   /// No description provided for @timesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Type a time and press Enter: 10245 means 1:02.45. DNS, DNF and DSQ work too.'**
+  /// **'Enter saves: 10245 means 1:02.45. DNS, DNF and DSQ work too.'**
   String get timesSubtitle;
+
+  /// No description provided for @timesPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous heat'**
+  String get timesPrevious;
+
+  /// No description provided for @timesNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next heat'**
+  String get timesNext;
+
+  /// No description provided for @timesPreviousKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Page Up'**
+  String get timesPreviousKey;
+
+  /// No description provided for @timesNextKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Page Down'**
+  String get timesNextKey;
+
+  /// No description provided for @timesHeatOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {number} of {count}'**
+  String timesHeatOf(int number, int count);
+
+  /// No description provided for @timesUnlikelyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Is {time} right?'**
+  String timesUnlikelyTitle(String time);
+
+  /// No description provided for @timesUnlikelyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The time of {name} is far off the others in this discipline and category, which are around {median}. Check for a typo.'**
+  String timesUnlikelyMessage(String name, String median);
+
+  /// No description provided for @timesUnlikelyCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct it'**
+  String get timesUnlikelyCorrect;
+
+  /// No description provided for @timesUnlikelySave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get timesUnlikelySave;
 
   /// No description provided for @timesRegistered.
   ///
@@ -2030,8 +2084,8 @@ abstract class AppLocalizations {
   /// No description provided for @errorSaveResult.
   ///
   /// In en, this message translates to:
-  /// **'Could not save the result'**
-  String get errorSaveResult;
+  /// **'Could not save the result of {name}'**
+  String errorSaveResult(String name);
 
   /// No description provided for @resultsSubtitle.
   ///

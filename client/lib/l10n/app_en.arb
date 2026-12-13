@@ -932,7 +932,43 @@
   "settingsDark": "Dark",
   "tabTimes": "Times",
   "tabResults": "Results",
-  "timesSubtitle": "Type a time and press Enter: 10245 means 1:02.45. DNS, DNF and DSQ work too.",
+  "timesSubtitle": "Enter saves: 10245 means 1:02.45. DNS, DNF and DSQ work too.",
+  "timesPrevious": "Previous heat",
+  "timesNext": "Next heat",
+  "timesPreviousKey": "Page Up",
+  "timesNextKey": "Page Down",
+  "timesHeatOf": "Heat {number} of {count}",
+  "@timesHeatOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timesUnlikelyTitle": "Is {time} right?",
+  "@timesUnlikelyTitle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timesUnlikelyMessage": "The time of {name} is far off the others in this discipline and category, which are around {median}. Check for a typo.",
+  "@timesUnlikelyMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "median": {
+        "type": "String"
+      }
+    }
+  },
+  "timesUnlikelyCorrect": "Correct it",
+  "timesUnlikelySave": "Save anyway",
   "timesRegistered": "Registered swimmers",
   "timesEntered": "{done} of {total} entered",
   "@timesEntered": {
@@ -976,7 +1012,14 @@
   },
   "dsqReason": "Reason (optional)",
   "dsqAction": "Disqualify",
-  "errorSaveResult": "Could not save the result",
+  "errorSaveResult": "Could not save the result of {name}",
+  "@errorSaveResult": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "resultsSubtitle": "Rankings per category, updated live.",
   "resultsOverall": "Overall",
   "resultsIncomplete": "incomplete",

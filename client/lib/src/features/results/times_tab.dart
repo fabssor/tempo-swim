@@ -1,10 +1,14 @@
 import 'package:fixnum/fixnum.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/disciplines.dart';
 import '../../domain/heats.dart';
 import '../../domain/participants.dart';
 import '../../domain/results.dart';
+import '../../domain/time_entry.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
 import '../../generated/tempo/v1/participant.pb.dart';
 import '../../generated/tempo/v1/result.pb.dart';
@@ -14,14 +18,13 @@ import '../../widgets/async_value_view.dart';
 import '../../widgets/discipline_chips.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
-import '../../widgets/swimmer_label.dart';
 import '../competition/competition_provider.dart';
 import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
 import 'result_field.dart';
 import 'results_provider.dart';
 
-/// Time entry per heat: a time or DNS, DNF, DSQ for every swimmer.
+/// Time entry, one heat per page: a time or DNS, DNF, DSQ for every swimmer.
 class TimesTab extends ConsumerStatefulWidget {
   const TimesTab({super.key, required this.competitionId, required this.setup});
 
@@ -36,47 +39,78 @@ class TimesTab extends ConsumerStatefulWidget {
 typedef _Row = ({int? lane, Participant? swimmer});
 
 class _TimesTabState extends ConsumerState<TimesTab> {
-  Int64? _disciplineId;
+  /// The page shown; null until the first one is built.
+  TimeEntryKey? _current;
 
-  final _focusNodes = <(Int64, Int64), FocusNode>{};
+  /// The fields of the page shown, by discipline and swimmer.
+  final _fields = <(Int64, Int64), GlobalKey<ResultFieldState>>{};
 
-  /// Swimmers in the order of the fields on screen; Enter walks along it.
-  final _order = <Int64>[];
+  /// The page's entry in the strip of heats.
+  final _selectedChip = GlobalKey();
+  final _selectedDiscipline = GlobalKey();
+
+  /// All pages and the one shown, as of the last build.
+  List<TimeEntryPage> _pages = const [];
+  TimeEntryPage? _page;
 
   ResultsNotifier get _notifier => ref.read(resultsProvider(widget.competitionId).notifier);
 
-  Discipline? get _discipline {
-    final disciplines = widget.setup.disciplines;
-    return disciplines.where((d) => d.id == _disciplineId).firstOrNull ?? disciplines.firstOrNull;
-  }
+  GlobalKey<ResultFieldState> _field(Int64 disciplineId, Int64 participantId) =>
+      _fields.putIfAbsent((disciplineId, participantId), GlobalKey<ResultFieldState>.new);
 
-  @override
-  void dispose() {
-    for (final node in _focusNodes.values) {
-      node.dispose();
+  /// Saves what was typed, then shows the page [key] with the cursor in its
+  /// first field. Stays if something typed cannot be saved.
+  Future<void> _open(TimeEntryKey key) async {
+    for (final field in _fields.values.toList()) {
+      final state = field.currentState;
+      if (state != null && !await state.commit()) {
+        if (field.currentState != null) state.focus();
+        return;
+      }
     }
-    super.dispose();
+    if (!mounted) return;
+    setState(() => _current = key);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final page = _page;
+      if (page != null && page.swimmers.isNotEmpty) {
+        _field(page.discipline.id, page.swimmers.first.id).currentState?.focus();
+      }
+      for (final chip in [_selectedDiscipline.currentContext, _selectedChip.currentContext]) {
+        if (chip != null) Scrollable.ensureVisible(chip, alignment: 0.5);
+      }
+    });
   }
 
-  FocusNode _focusNode(Int64 disciplineId, Int64 participantId) =>
-      _focusNodes.putIfAbsent((disciplineId, participantId), FocusNode.new);
+  void _step(int step) {
+    final page = _page;
+    final target = page == null ? null : adjacentTimeEntryPage(_pages, page, step);
+    if (target != null) _open(target.key);
+  }
 
-  void _focusNext(Int64 disciplineId, Int64 participantId) {
-    final next = _order.indexOf(participantId) + 1;
-    if (next < _order.length) {
-      _focusNode(disciplineId, _order[next]).requestFocus();
+  /// Enter on [participantId]: the next swimmer, after the last one the next
+  /// page.
+  void _focusNext(Int64 participantId) {
+    final page = _page;
+    if (page == null) return;
+    final next = page.swimmers.indexWhere((p) => p.id == participantId) + 1;
+    if (next < page.swimmers.length) {
+      _field(page.discipline.id, page.swimmers[next].id).currentState?.focus();
+    } else if (adjacentTimeEntryPage(_pages, page, 1) case final following?) {
+      _open(following.key);
     } else {
-      _focusNode(disciplineId, participantId).unfocus();
+      _field(page.discipline.id, participantId).currentState?.unfocus();
     }
   }
 
-  Future<bool> _save(Int64 disciplineId, Int64 participantId, ResultEntry? entry, {String reason = ''}) async {
-    final errorAction = context.l10n.errorSaveResult;
+  Future<bool> _save(Int64 disciplineId, Participant p, ResultEntry? entry, {String reason = ''}) async {
+    // By name: the page may have moved on by the time saving fails.
+    final errorAction = context.l10n.errorSaveResult(fullName(p));
     try {
       if (entry == null) {
-        await _notifier.clear(disciplineId, participantId);
+        await _notifier.clear(disciplineId, p.id);
       } else {
-        await _notifier.enter(disciplineId, participantId, entry, dsqReason: reason);
+        await _notifier.enter(disciplineId, p.id, entry, dsqReason: reason);
       }
       return true;
     } catch (e) {
@@ -85,13 +119,44 @@ class _TimesTabState extends ConsumerState<TimesTab> {
     }
   }
 
+  /// Asks before a time far off the others is saved (null: no need to ask).
+  Future<bool>? _confirm(Discipline d, Participant p, Roster roster, ResultEntry entry) {
+    if (entry.status != ResultStatus.RESULT_STATUS_OK) return null;
+    final results = ref.read(resultsProvider(widget.competitionId)).value;
+    if (results == null) return null;
+    final median = unlikelyAgainst(
+      entry.timeMs,
+      comparableTimes(widget.setup.competition, d.id, p, roster.registeredFor(d.id), results.all),
+    );
+    if (median == null) return null;
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final l = context.l10n;
+        return AlertDialog(
+          title: Text(l.timesUnlikelyTitle(formatTime(entry.timeMs))),
+          content: SizedBox(width: 420, child: Text(l.timesUnlikelyMessage(fullName(p), formatTime(median)))),
+          actions: [
+            // Focused: a second Enter must not save the typo.
+            TextButton(
+              autofocus: true,
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(l.timesUnlikelyCorrect),
+            ),
+            FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l.timesUnlikelySave)),
+          ],
+        );
+      },
+    ).then((save) => save ?? false);
+  }
+
   Future<void> _disqualify(Discipline d, Participant p, Result? current) async {
     final reason = await showDialog<String>(
       context: context,
       builder: (_) => _DsqDialog(name: fullName(p), reason: current?.dsqReason ?? ''),
     );
     if (reason == null || !mounted) return;
-    await _save(d.id, p.id, (status: ResultStatus.RESULT_STATUS_DSQ, timeMs: 0), reason: reason);
+    await _save(d.id, p, (status: ResultStatus.RESULT_STATUS_DSQ, timeMs: 0), reason: reason);
   }
 
   @override
@@ -102,97 +167,202 @@ class _TimesTabState extends ConsumerState<TimesTab> {
     // them themselves, so a new time does not rebuild the whole page.
     final resultsLoaded = ref.watch(resultsProvider(widget.competitionId)
         .select((r) => r.hasValue ? const AsyncData(true) : r.whenData((_) => true)));
+    final loaded = (heats.value, roster.value, resultsLoaded.value);
+    if (loaded case (final heats?, final roster?, true)) return _content(heats, roster);
+    // Still loading, or failed.
     return SectionPage(
       title: context.l10n.tabTimes,
-      subtitle: context.l10n.timesSubtitle,
       child: AsyncValueView(
         value: heats,
         onRetry: () => ref.invalidate(heatsProvider(widget.competitionId)),
-        builder: (heats) => AsyncValueView(
+        builder: (_) => AsyncValueView(
           value: roster,
           onRetry: () => ref.invalidate(rosterProvider(widget.competitionId)),
-          builder: (roster) => AsyncValueView(
+          builder: (_) => AsyncValueView(
             value: resultsLoaded,
             onRetry: () => ref.invalidate(resultsProvider(widget.competitionId)),
-            builder: (_) => _content(heats, roster),
+            builder: (_) => const SizedBox.shrink(),
           ),
         ),
       ),
     );
   }
 
+  /// The page: its heat in the header, then the disciplines, its discipline's
+  /// heats and the rows. Compact, so that 10 lanes fit on a laptop screen.
   Widget _content(CompetitionHeats heats, Roster roster) {
     final l = context.l10n;
-    final discipline = _discipline;
-    if (discipline == null || !roster.hasRegistrations) {
-      return EmptyState(icon: Icons.timer_outlined, title: l.resultsNone, message: l.heatsNeedDisciplines);
-    }
-
-    final registered = roster.registeredFor(discipline.id);
-    final disciplineHeats = heats.of(discipline.id);
-    final unassigned = unassignedSwimmers(disciplineHeats, registered);
-    final competition = widget.setup.competition;
-
-    _order.clear();
-    Widget card(String title, String? category, List<_Row> rows) {
-      final swimmers = [for (final r in rows) ?r.swimmer];
-      _order.addAll(swimmers.map((p) => p.id));
-      return _EntryCard(
-        title: title,
-        category: category,
-        progress: _progress(discipline.id, swimmers),
-        rows: [for (final row in rows) _row(discipline, row, roster)],
+    _pages = timeEntryPages(widget.setup.disciplines, heats.of, roster.registeredFor);
+    final page = _page = findTimeEntryPage(_pages, _current);
+    if (page == null || !roster.hasRegistrations) {
+      return SectionPage(
+        title: l.tabTimes,
+        child: EmptyState(icon: Icons.timer_outlined, title: l.resultsNone, message: l.heatsNeedDisciplines),
       );
     }
+    // Stays on this page, whatever changes around it.
+    _current = page.key;
+    final discipline = page.discipline;
+    _fields.removeWhere((key, _) => key.$1 != discipline.id || !page.swimmers.any((p) => p.id == key.$2));
 
-    final cards = [
-      for (final heat in disciplineHeats)
-        card(
-          l.heatLabel(heat.number),
-          heatCategory(competition, heat).label(l),
-          [
-            for (var lane = 1; lane <= discipline.laneCount; lane++)
-              (
-                lane: lane,
-                swimmer: switch (swimmerInLane(heat, lane)) {
-                  null => null,
-                  final id => roster.participant(id),
-                },
-              ),
-          ],
-        ),
-      // Without heats, or left out of them: times can be entered all the same.
-      if (unassigned.isNotEmpty)
-        card(
-          disciplineHeats.isEmpty ? l.timesRegistered : l.heatsUnassignedTitle,
-          null,
-          [for (final p in unassigned) (lane: null, swimmer: p)],
-        ),
-    ];
+    final heat = page.heat;
+    final heatCount = _pages.where((p) => p.discipline.id == discipline.id && p.heat != null).length;
+    Widget button(int step, String key, Widget Function(VoidCallback? onPressed) build) => Tooltip(
+          message: key,
+          child: build(adjacentTimeEntryPage(_pages, page, step) == null ? null : () => _step(step)),
+        );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: pagePadding(context, top: Space.s, bottom: Space.m),
-          child: _chips(discipline.id, roster),
-        ),
-        Expanded(
-          // Not a lazy list: Enter moves to fields further down.
-          child: SingleChildScrollView(
-            padding: pagePadding(context, top: 0),
-            child: ContentWidth(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (registered.isEmpty) Text(l.heatsNotSeeded(0)),
-                  for (final c in cards) Padding(padding: const EdgeInsets.only(bottom: Space.m), child: c),
-                ],
-              ),
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.pageUp): () => _step(-1),
+        const SingleActivator(LogicalKeyboardKey.pageDown): () => _step(1),
+      },
+      child: SectionPage(
+        title: [
+          disciplineName(l, discipline),
+          heat != null
+              ? l.timesHeatOf(heat.number, heatCount)
+              : (heatCount == 0 ? l.timesRegistered : l.heatsUnassignedTitle),
+        ].join(' · '),
+        subtitle: [
+          if (heat != null) heatCategory(widget.setup.competition, heat).label(l),
+          l.timesSubtitle,
+        ].join(' · '),
+        actions: [
+          button(
+            -1,
+            l.timesPreviousKey,
+            (onPressed) => OutlinedButton.icon(
+              onPressed: onPressed,
+              icon: const Icon(Icons.chevron_left),
+              label: Text(l.timesPrevious),
             ),
           ),
+          button(
+            1,
+            l.timesNextKey,
+            (onPressed) => FilledButton.icon(
+              onPressed: onPressed,
+              icon: const Icon(Icons.chevron_right),
+              iconAlignment: IconAlignment.end,
+              label: Text(l.timesNext),
+            ),
+          ),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: pagePadding(context, top: Space.xs, bottom: Space.s),
+              child: ContentWidth(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _oneLine(_chips(discipline.id, roster)),
+                    const SizedBox(height: Space.s),
+                    Row(
+                      children: [
+                        Expanded(child: _oneLine(_heatStrip(page))),
+                        const SizedBox(width: Space.m),
+                        _progress(discipline.id, page.swimmers),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              // Not a lazy list: Enter moves to fields further down.
+              child: SingleChildScrollView(
+                // A new page starts at the top.
+                key: ValueKey(page.key),
+                padding: pagePadding(context, top: 0, bottom: Space.s),
+                child: ContentWidth(child: _card(page, roster)),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  /// Scrolls sideways instead of taking a second line.
+  Widget _oneLine(Widget child) => ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+        child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: child),
+      );
+
+  Widget _card(TimeEntryPage page, Roster roster) {
+    final discipline = page.discipline;
+    final heat = page.heat;
+    if (heat == null && page.swimmers.isEmpty) return Text(context.l10n.heatsNotSeeded(0));
+    final rows = <_Row>[
+      if (heat == null)
+        for (final p in page.swimmers) (lane: null, swimmer: p)
+      else
+        for (var lane = 1; lane <= discipline.laneCount; lane++)
+          (
+            lane: lane,
+            swimmer: switch (swimmerInLane(heat, lane)) {
+              null => null,
+              final id => roster.participant(id),
+            },
+          ),
+    ];
+    return Card(
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, row) in rows.indexed) ...[
+            if (i > 0) const Divider(height: 1),
+            _row(discipline, row, roster),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Every page of the discipline; checked: all its swimmers have a result.
+  Widget _heatStrip(TimeEntryPage page) {
+    final l = context.l10n;
+    final pages = _pages.where((p) => p.discipline.id == page.discipline.id).toList();
+    final hasHeats = pages.any((p) => p.heat != null);
+    return Consumer(
+      builder: (context, ref, _) {
+        // A character per page, '1' if complete.
+        final complete = ref.watch(resultsProvider(widget.competitionId).select((r) => [
+              for (final p in pages)
+                p.swimmers.isNotEmpty && p.swimmers.every((s) => r.value?.has(s.id, p.discipline.id) ?? false)
+                    ? '1'
+                    : '0',
+            ].join()));
+        final scheme = Theme.of(context).colorScheme;
+        return Row(
+          children: [
+            for (final (i, p) in pages.indexed)
+              Padding(
+                key: p.key == page.key ? _selectedChip : null,
+                padding: const EdgeInsets.only(right: Space.xs),
+                child: ChoiceChip(
+                  label: Text(p.heat != null
+                      ? '${p.heatNumber}'
+                      : (hasHeats ? l.heatsUnassignedTitle : l.timesRegistered)),
+                  tooltip: p.heat == null ? null : l.heatLabel(p.heatNumber),
+                  selected: p.key == page.key,
+                  selectedColor: scheme.primary,
+                  labelStyle: p.key == page.key ? TextStyle(color: scheme.onPrimary) : null,
+                  showCheckmark: false,
+                  avatar: complete[i] == '1'
+                      ? Icon(Icons.check, size: 18, color: p.key == page.key ? scheme.onPrimary : scheme.primary)
+                      : null,
+                  onSelected: (_) => _open(p.key),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -211,8 +381,12 @@ class _TimesTabState extends ConsumerState<TimesTab> {
         return DisciplineChips(
           disciplines: disciplines,
           selected: selected,
+          selectedKey: _selectedDiscipline,
           checked: (d) => complete[disciplines.indexOf(d)] == '1',
-          onSelected: (id) => setState(() => _disciplineId = id),
+          onSelected: (id) {
+            final first = _pages.where((p) => p.discipline.id == id).firstOrNull;
+            if (first != null) _open(first.key);
+          },
         );
       },
     );
@@ -232,59 +406,69 @@ class _TimesTabState extends ConsumerState<TimesTab> {
         },
       );
 
-  /// Rebuilt only when its own swimmer's result changes.
+  /// Rebuilt only when its own swimmer's result changes. One line high.
   Widget _row(Discipline d, _Row row, Roster roster) {
     return Consumer(
       builder: (context, ref, _) {
         final theme = Theme.of(context);
         final l = context.l10n;
-        final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+        final muted = theme.textTheme.bodySmall
+            ?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabularFigures);
         final swimmer = row.swimmer;
         final result = swimmer == null
             ? null
             : ref.watch(resultsProvider(widget.competitionId).select((r) => r.value?.of(d.id, swimmer.id)));
+        final reason = result?.dsqReason ?? '';
 
         return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Space.xs),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 56,
-                  child: Text(row.lane?.toString() ?? '',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
-                ),
-                Expanded(
-                  child: swimmer == null
-                      ? Text(l.laneFree, style: muted)
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+          constraints: const BoxConstraints(minHeight: 40),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 56,
+                child: Text(row.lane?.toString() ?? '',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
+              ),
+              Expanded(
+                child: swimmer == null
+                    ? Text(l.laneFree, style: muted)
+                    : Text.rich(
+                        TextSpan(
+                          text: participantName(swimmer),
+                          style: theme.textTheme.bodyLarge,
                           children: [
-                            SwimmerLabel(swimmer, roster),
-                            if (result != null && result.dsqReason.isNotEmpty)
-                              Text(result.dsqReason, style: muted?.copyWith(color: theme.colorScheme.error)),
+                            TextSpan(
+                              text: '   ${[
+                                '${swimmer.birthYear}',
+                                ?roster.club(swimmer.clubId)?.name,
+                              ].join(' · ')}',
+                              style: muted,
+                            ),
+                            if (reason.isNotEmpty)
+                              TextSpan(text: '   $reason', style: muted?.copyWith(color: theme.colorScheme.error)),
                           ],
                         ),
-                ),
-                if (swimmer != null) ...[
-                  SizedBox(
-                    width: 130,
-                    child: ResultField(
-                      key: ValueKey((d.id, swimmer.id)),
-                      result: result,
-                      focusNode: _focusNode(d.id, swimmer.id),
-                      label: l.resultFieldLabel(fullName(swimmer)),
-                      onSave: (entry) => _save(d.id, swimmer.id, entry),
-                      onSubmitted: () => _focusNext(d.id, swimmer.id),
-                    ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+              ),
+              if (swimmer != null) ...[
+                SizedBox(
+                  width: 130,
+                  child: ResultField(
+                    key: _field(d.id, swimmer.id),
+                    result: result,
+                    label: l.resultFieldLabel(fullName(swimmer)),
+                    confirm: (entry) => _confirm(d, swimmer, roster, entry),
+                    onSave: (entry) => _save(d.id, swimmer, entry),
+                    onSubmitted: () => _focusNext(swimmer.id),
                   ),
-                  _statusMenu(d, swimmer, result),
-                ],
-                const SizedBox(width: Space.s),
+                ),
+                _statusMenu(d, swimmer, result),
               ],
-            ),
+              const SizedBox(width: Space.s),
+            ],
           ),
         );
       },
@@ -294,12 +478,13 @@ class _TimesTabState extends ConsumerState<TimesTab> {
   Widget _statusMenu(Discipline d, Participant p, Result? result) {
     final l = context.l10n;
     MenuItemButton status(String label, ResultStatus status) => MenuItemButton(
-          onPressed: () => _save(d.id, p.id, (status: status, timeMs: 0)),
+          onPressed: () => _save(d.id, p, (status: status, timeMs: 0)),
           child: Text(label),
         );
     return MenuAnchor(
       builder: (context, controller, _) => IconButton(
         tooltip: l.resultMenu(fullName(p)),
+        visualDensity: VisualDensity.compact,
         icon: const Icon(Icons.more_vert),
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
       ),
@@ -308,47 +493,10 @@ class _TimesTabState extends ConsumerState<TimesTab> {
         status(l.statusDnf, ResultStatus.RESULT_STATUS_DNF),
         MenuItemButton(onPressed: () => _disqualify(d, p, result), child: Text(l.statusDsq)),
         MenuItemButton(
-          onPressed: result == null ? null : () => _save(d.id, p.id, null),
+          onPressed: result == null ? null : () => _save(d.id, p, null),
           child: Text(l.resultClear),
         ),
       ],
-    );
-  }
-}
-
-class _EntryCard extends StatelessWidget {
-  const _EntryCard({required this.title, required this.category, required this.progress, required this.rows});
-
-  final String title;
-  final String? category;
-  final Widget progress;
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            color: scheme.surfaceContainerHigh,
-            padding: const EdgeInsets.all(Space.m),
-            child: Row(
-              children: [
-                Text(title, style: theme.textTheme.titleMedium),
-                const SizedBox(width: Space.m),
-                Expanded(child: Text(category ?? '', overflow: TextOverflow.ellipsis, style: muted)),
-                progress,
-              ],
-            ),
-          ),
-          for (final (i, row) in rows.indexed) ...[if (i > 0) const Divider(height: 1), row],
-        ],
-      ),
     );
   }
 }

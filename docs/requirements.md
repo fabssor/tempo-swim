@@ -126,7 +126,7 @@ leaderboards. Several devices on the local network share one server.
    *(done)*
 3. Registration: assign participants to disciplines. *(done)*
 4. Heat and lane assignment: random seeding, reseeding, manual editing. *(done)*
-5. Time entry per heat: time or DNS, DNF or DSQ. *(done, except the points below)*
+5. Time entry per heat: time or DNS, DNF or DSQ. *(done)*
    - **One heat per page,** so that times are entered heat by heat without scrolling. The
      page shows the discipline, the heat ("Heat 3 of 7"), its category and one row per
      lane. A heat of up to 10 lanes must fit on a laptop screen (e.g. 1366 × 768).
@@ -139,6 +139,7 @@ leaderboards. Several devices on the local network share one server.
    - **Unlikely times:** a time far off the other times of its discipline and category
      (for example less than half or more than twice their median) is saved only after a
      confirmation. One extra digit is enough: 31225 gives 3:12.25 instead of 0:31.25.
+     With fewer than two other times there is nothing to compare with, so nothing is asked.
 6. Leaderboards per discipline and category, and overall. *(done, except time gaps
    and running totals, see 4.8)*
    - **Time gaps:** in each ranking (per discipline and overall), every ranked swimmer

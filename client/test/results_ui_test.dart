@@ -55,18 +55,21 @@ class FakeServer {
   final writes = <String>[];
   var revision = 100;
   var fail = false;
+  var swimmers = participants;
+  var seeded = heats;
+  var disciplines = [discipline];
 
   Future<http.Response> handle(http.Request request) async {
     final path = request.url.path;
     String json(Object message) => jsonEncode((message as dynamic).toProto3Json());
     if (request.method == 'GET') {
-      if (path.endsWith('/heats')) return http.Response(json(HeatsList(disciplines: [heats])), 200);
+      if (path.endsWith('/heats')) return http.Response(json(HeatsList(disciplines: [seeded])), 200);
       if (path.endsWith('/clubs')) return http.Response(json(ClubList()), 200);
       if (path.endsWith('/participants')) {
-        return http.Response(json(ParticipantList(participants: participants)), 200);
+        return http.Response(json(ParticipantList(participants: swimmers)), 200);
       }
       if (path.endsWith('/results')) return http.Response(json(ResultList(results: results.values)), 200);
-      return http.Response(json(CompetitionDetails(competition: competition, disciplines: [discipline])), 200);
+      return http.Response(json(CompetitionDetails(competition: competition, disciplines: disciplines)), 200);
     }
     final id = Int64.parseInt(request.url.pathSegments.last);
     if (fail) return http.Response('{"code":"invalid_argument","message":"rejected"}', 400);
@@ -79,7 +82,7 @@ class FakeServer {
     writes.add('set $id ${body.status.name.split('_').last} ${body.timeMs} ${body.dsqReason}'.trim());
     final result = results[id] = Result(
         competitionId: competitionId,
-        disciplineId: disciplineId,
+        disciplineId: Int64.parseInt(request.url.pathSegments[request.url.pathSegments.length - 3]),
         participantId: id,
         status: body.status,
         timeMs: body.timeMs,
@@ -99,8 +102,8 @@ class FakeFullScreen implements FullScreen {
 
 final window = FakeFullScreen();
 
-Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake]) async {
-  tester.view.physicalSize = const Size(1400, 1000);
+Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake, Size size = const Size(1400, 1000), Locale? locale]) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final server = fake ?? FakeServer();
@@ -113,6 +116,8 @@ Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake]) as
     ],
     child: MaterialApp(
       localizationsDelegates: localizationsDelegates,
+      supportedLocales: const [Locale('en'), Locale('de')],
+      locale: locale,
       theme: AppTheme.light(),
       home: Scaffold(body: page),
     ),
@@ -125,13 +130,16 @@ Finder get fields => find.byType(TextField);
 String text(WidgetTester tester, int field) => tester.widget<TextField>(fields.at(field)).controller!.text;
 bool focused(WidgetTester tester, int field) => tester.widget<TextField>(fields.at(field)).focusNode!.hasFocus;
 
+/// The keys behave differently on a phone, the default of tests.
+final desktop = TargetPlatformVariant({TargetPlatform.linux, TargetPlatform.windows});
+
 void main() {
-  testWidgets('typing times: Enter saves and moves on', (tester) async {
+  testWidgets('typing times: Enter saves and moves on', variant: desktop, (tester) async {
     final server = await pump(tester, TimesTab(competitionId: competitionId, setup: setup));
-    expect(find.text('Heat 1'), findsOneWidget);
+    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
     expect(find.text('Not in a heat'), findsOneWidget);
     expect(find.text('0 of 2 entered'), findsOneWidget);
-    expect(fields, findsNWidgets(3));
+    expect(fields, findsNWidgets(2));
 
     await tester.tap(fields.at(0));
     await tester.enterText(fields.at(0), '10245');
@@ -152,14 +160,14 @@ void main() {
 
     // Leaving the field saves too.
     await tester.enterText(fields.at(1), 'dns');
-    await tester.tap(fields.at(2));
+    await tester.tap(fields.at(0));
     await tester.pumpAndSettle();
     expect(server.writes.last, 'set 2 DNS 0');
     expect(text(tester, 1), 'DNS');
 
     // An emptied field clears the result.
     await tester.enterText(fields.at(0), '');
-    await tester.tap(fields.at(2));
+    await tester.tap(fields.at(1));
     await tester.pumpAndSettle();
     expect(server.writes.last, 'clear 1');
   });
@@ -175,7 +183,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.writes, ['set 1 DSQ 0 False start']);
     expect(text(tester, 0), 'DSQ');
-    expect(find.text('False start'), findsOneWidget);
+    expect(find.textContaining('False start'), findsOneWidget);
 
     await tester.enterText(fields.at(0), 'dsq');
     await tester.tap(fields.at(1));
@@ -192,6 +200,107 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Could not save the result'), findsOneWidget);
     expect(text(tester, 0), '');
+  });
+
+  testWidgets('one heat per page: Enter, buttons and keys move through them', variant: desktop, (tester) async {
+    final butterfly = Discipline(
+        id: Int64(11), competitionId: competitionId, distanceM: 50, stroke: Stroke.STROKE_BUTTERFLY, laneCount: 3);
+    final server = FakeServer()
+      ..disciplines = [discipline, butterfly]
+      ..swimmers = [for (final p in participants) p.deepCopy()..disciplineIds.add(butterfly.id)];
+    final both = CompetitionSetup(competition: competition, disciplines: server.disciplines);
+    await pump(tester, TimesTab(competitionId: competitionId, setup: both), server);
+
+    Future<void> enter(int field, String value) async {
+      await tester.enterText(fields.at(field), value);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(fields.at(0));
+    await enter(0, '30.00');
+    // After the last swimmer of the heat: the next page, first field.
+    await enter(1, '31.00');
+    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+    expect(focused(tester, 0), isTrue);
+    await enter(0, '32.00');
+    // After the discipline's last page: the next discipline.
+    expect(find.text('50 m Butterfly · Registered swimmers'), findsOneWidget);
+    expect(fields, findsNWidgets(3));
+    expect(focused(tester, 0), isTrue);
+
+    // What was typed is saved when a button or key leaves the page.
+    await tester.enterText(fields.at(0), '40.00');
+    await tester.tap(find.text('Previous heat'));
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'set 1 OK 40000');
+    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+
+    await tester.enterText(fields.at(0), '33.00');
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'set 3 OK 33000');
+    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    await tester.pumpAndSettle();
+    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+
+    // Any heat opens directly; invalid input keeps the page.
+    await tester.enterText(fields.at(0), '99');
+    await tester.tap(find.widgetWithText(ChoiceChip, '1'));
+    await tester.pumpAndSettle();
+    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+    expect(find.text('Not a time'), findsOneWidget);
+    await tester.enterText(fields.at(0), '33.00');
+    await tester.tap(find.widgetWithText(ChoiceChip, '1'));
+    await tester.pumpAndSettle();
+    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
+  });
+
+  testWidgets('an unlikely time is saved only after a confirmation', variant: desktop, (tester) async {
+    final server = FakeServer();
+    for (final id in [2, 3]) {
+      server.results[Int64(id)] = Result(
+          competitionId: competitionId,
+          disciplineId: disciplineId,
+          participantId: Int64(id),
+          status: ResultStatus.RESULT_STATUS_OK,
+          timeMs: 31000,
+          revision: Int64(id));
+    }
+    await pump(tester, TimesTab(competitionId: competitionId, setup: setup), server);
+
+    await tester.tap(fields.at(0));
+    await tester.enterText(fields.at(0), '31225');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('Is 3:12.25 right?'), findsOneWidget);
+    expect(server.writes, isEmpty);
+
+    // Enter again takes "Correct it": back to the field, nothing saved.
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(server.writes, isEmpty);
+    expect(focused(tester, 0), isTrue);
+    expect(text(tester, 0), '31225');
+
+    // Leaving the field asks too, once; so does leaving the page.
+    await tester.tap(find.text('Next heat'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Correct it'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save anyway'));
+    await tester.pumpAndSettle();
+    expect(server.writes, ['set 1 OK 192250']);
+    expect(text(tester, 0), '3:12.25');
+    expect(focused(tester, 1), isTrue);
   });
 
   testWidgets('leaderboard, overall ranking and scoreboard', (tester) async {

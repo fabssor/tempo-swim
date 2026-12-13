@@ -6,19 +6,19 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 
 /// Input for one result. Saves on Enter and when the field loses focus; an
-/// emptied field clears the result.
+/// emptied field clears the result. Call [ResultFieldState.commit] before the
+/// field is removed, or what was typed is lost.
 class ResultField extends StatefulWidget {
   const ResultField({
     super.key,
     required this.result,
-    required this.focusNode,
     required this.label,
     required this.onSave,
     required this.onSubmitted,
+    this.confirm,
   });
 
   final Result? result;
-  final FocusNode focusNode;
 
   /// What screen readers announce.
   final String label;
@@ -29,11 +29,16 @@ class ResultField extends StatefulWidget {
   /// Enter was pressed on valid input.
   final VoidCallback onSubmitted;
 
+  /// Null if [entry] can be saved right away; otherwise asks the user, and
+  /// false keeps the input for correction.
+  final Future<bool>? Function(ResultEntry entry)? confirm;
+
   @override
-  State<ResultField> createState() => _ResultFieldState();
+  State<ResultField> createState() => ResultFieldState();
 }
 
-class _ResultFieldState extends State<ResultField> {
+class ResultFieldState extends State<ResultField> {
+  final _focusNode = FocusNode();
   late final _controller = TextEditingController(text: _stored);
 
   /// The text the field had when it last matched the stored result; anything
@@ -42,26 +47,30 @@ class _ResultFieldState extends State<ResultField> {
 
   bool _invalid = false;
 
+  /// The commit under way; the question it asks takes the focus, which would
+  /// otherwise start another one.
+  Future<bool>? _pending;
+
   String get _stored => widget.result == null ? '' : resultText(widget.result!);
 
   @override
   void initState() {
     super.initState();
     _synced = _controller.text;
-    widget.focusNode.addListener(_focusChanged);
+    _focusNode.addListener(_focusChanged);
   }
 
   @override
-  void didUpdateWidget(ResultField old) {
-    super.didUpdateWidget(old);
-    final before = old.result == null ? '' : resultText(old.result!);
+  void didUpdateWidget(ResultField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final before = oldWidget.result == null ? '' : resultText(oldWidget.result!);
     // A change from elsewhere, unless the user is typing something else.
     if (_stored != before && _controller.text == _synced) _show(_stored);
   }
 
   @override
   void dispose() {
-    widget.focusNode.removeListener(_focusChanged);
+    _focusNode.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -72,17 +81,30 @@ class _ResultFieldState extends State<ResultField> {
     _invalid = false;
   }
 
+  /// Moves the cursor here, with the text selected.
+  void focus() {
+    _focusNode.requestFocus();
+    _selectAll();
+  }
+
+  void unfocus() => _focusNode.unfocus();
+
+  // Typing replaces the old value.
+  void _selectAll() => _controller.selection = TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
+
   void _focusChanged() {
-    if (widget.focusNode.hasFocus) {
-      // Typing replaces the old value.
-      _controller.selection = TextSelection(baseOffset: 0, extentOffset: _controller.text.length);
+    if (_focusNode.hasFocus) {
+      _selectAll();
     } else {
-      _commit();
+      commit();
     }
   }
 
-  /// Saves what was typed. False if it is not a valid result.
-  bool _commit() {
+  /// Saves what was typed. False if it is not a valid result or the user
+  /// wants to correct it.
+  Future<bool> commit() => _pending ??= _commit().whenComplete(() => _pending = null);
+
+  Future<bool> _commit() async {
     final text = _controller.text.trim();
     if (text == _synced) return true;
     final current = widget.result;
@@ -95,11 +117,26 @@ class _ResultFieldState extends State<ResultField> {
         ? current == null
         // Also keeps the reason of a disqualification when "DSQ" is retyped.
         : current != null && current.status == entry.status && current.timeMs == entry.timeMs;
+    // Kept here: the field may be gone once the question is answered.
+    final save = widget.onSave;
+    if (!unchanged && entry != null) {
+      final confirmed = widget.confirm?.call(entry);
+      if (confirmed != null) {
+        if (!await confirmed) {
+          if (mounted) focus();
+          return false;
+        }
+        if (!mounted) {
+          save(entry);
+          return true;
+        }
+      }
+    }
     setState(() => _show(entry == null
         ? ''
         : resultText(Result(status: entry.status, timeMs: entry.timeMs))));
     if (!unchanged) {
-      widget.onSave(entry).then((saved) {
+      save(entry).then((saved) {
         if (!saved && mounted) setState(() => _show(_stored));
       });
     }
@@ -112,11 +149,13 @@ class _ResultFieldState extends State<ResultField> {
       label: widget.label,
       child: TextField(
         controller: _controller,
-        focusNode: widget.focusNode,
+        focusNode: _focusNode,
         textAlign: TextAlign.end,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures),
         decoration: InputDecoration(
           isDense: true,
+          // A heat of 10 lanes has to fit on a laptop screen.
+          contentPadding: const EdgeInsets.symmetric(horizontal: Space.s + Space.xs, vertical: Space.s),
           hintText: 'm:ss.hh',
           // Muted, so that it does not look like a time.
           hintStyle: TextStyle(color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w400),
@@ -127,8 +166,8 @@ class _ResultFieldState extends State<ResultField> {
         },
         // Replaces the default, which would drop the focus.
         onEditingComplete: () {},
-        onSubmitted: (_) {
-          if (_commit()) widget.onSubmitted();
+        onSubmitted: (_) async {
+          if (await commit() && mounted) widget.onSubmitted();
         },
       ),
     );

@@ -15,6 +15,7 @@ class DisciplineChips extends StatelessWidget {
     required this.onSelected,
     this.checked,
     this.extraLabel,
+    this.selectedKey,
   });
 
   final List<Discipline> disciplines;
@@ -29,6 +30,9 @@ class DisciplineChips extends StatelessWidget {
   /// An additional chip after the disciplines, e.g. the overall ranking.
   final String? extraLabel;
 
+  /// Given to the selected chip, to scroll it into view.
+  final Key? selectedKey;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -37,6 +41,7 @@ class DisciplineChips extends StatelessWidget {
     ChoiceChip chip(String label, Int64? id, {bool check = false}) {
       final isSelected = id == selected;
       return ChoiceChip(
+        key: isSelected ? selectedKey : null,
         label: Text(label),
         // A solid fill, so that the selection stands out among the checks.
         selectedColor: scheme.primary,

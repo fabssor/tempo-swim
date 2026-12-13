@@ -11,15 +11,15 @@ competition end to end (incl. the per-discipline lock, requirements §4.5). Navi
 indigo sidebar (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
 new sections are sidebar entries). Competition sections: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
 group) → Heats (random seeding per category, manual editing by drag and drop or tap; the
-setup is locked while heats exist, requirements §4.5). Then Times (time entry
-per heat, also for swimmers without a lane) → Results (leaderboards per discipline and overall,
+setup is locked while heats exist, requirements §4.5). Then Times (one heat per
+page, `domain/time_entry.dart`, also for swimmers without a lane; unlikely times need a
+confirmation) → Results (leaderboards per discipline and overall,
 ranked on the client in `domain/results.dart`; scoreboard view). A swimmer with a result
 cannot be deleted or unregistered from that discipline. Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
 
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements 4.8 and §5:
-   - time entry one heat per page, with a warning for unlikely times
    - time gaps and running totals in the rankings (Results page and scoreboard), next
      heats on the scoreboard
    - navigation in two parts (planning, running); form buttons disabled until the form
