@@ -345,16 +345,6 @@
   "ageGroupsEdit": "Edit age groups",
   "ageGroupsTitle": "Age groups",
   "ageGroupsSubtitle": "Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.",
-  "ageFormula": "Age = {year} − birth year",
-  "@ageFormula": {
-    "placeholders": {
-      "year": {
-        "type": "int"
-      }
-    }
-  },
-  "ageFormulaNoDate": "The competition has no date yet, so the current year is used.",
-  "ageFormulaDate": "Based on the year of the competition date.",
   "ageGroupsNone": "No age groups",
   "ageGroupsNoneMessage": "All swimmers compete in one open group per gender.",
   "ageGroupsUnassigned": "{count, plural, =1{1 swimmer has no group} other{{count} swimmers have no group}}",

@@ -440,18 +440,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.';
 
   @override
-  String ageFormula(int year) {
-    return 'Age = $year − birth year';
-  }
-
-  @override
-  String get ageFormulaNoDate =>
-      'The competition has no date yet, so the current year is used.';
-
-  @override
-  String get ageFormulaDate => 'Based on the year of the competition date.';
-
-  @override
   String get ageGroupsNone => 'No age groups';
 
   @override

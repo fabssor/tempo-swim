@@ -59,7 +59,6 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
     final l = context.l10n;
     final gaps = ageGroupGaps(l, groups);
     final counts = participants.isEmpty ? null : countByAgeGroup(groups, participants, year);
-    final noDate = widget.competition.date.isEmpty;
     final editButton = FilledButton.icon(
       onPressed: locked ? null : () => setState(() => _editing = true),
       icon: Icon(groups.isEmpty ? Icons.auto_awesome : Icons.edit_outlined),
@@ -79,18 +78,10 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
                 trailing: groups.isEmpty ? null : editButton,
               ),
               const SizedBox(height: Space.s),
-              InlineMessage(
-                l.ageFormula(year),
-                kind: noDate ? MessageKind.warning : MessageKind.info,
-                detail: noDate
-                    ? l.ageFormulaNoDate
-                    : l.ageFormulaDate,
-              ),
               if (locked) ...[
-                const SizedBox(height: Space.s),
                 InlineMessage(l.ageGroupsLocked, kind: MessageKind.info, detail: l.ageGroupsLockedDetail),
+                const SizedBox(height: Space.m),
               ],
-              const SizedBox(height: Space.m),
               if (groups.isEmpty)
                 Card(
                   child: Padding(

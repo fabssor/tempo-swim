@@ -446,18 +446,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Jede Altersklasse wird getrennt nach weiblich und männlich gewertet. Am besten erst einrichten, wenn die Teilnehmer erfasst sind, damit sie zu den tatsächlichen Altern passen.';
 
   @override
-  String ageFormula(int year) {
-    return 'Alter = $year − Jahrgang';
-  }
-
-  @override
-  String get ageFormulaNoDate =>
-      'Der Wettkampf hat noch kein Datum, daher wird das aktuelle Jahr verwendet.';
-
-  @override
-  String get ageFormulaDate => 'Bezogen auf das Jahr des Wettkampfdatums.';
-
-  @override
   String get ageGroupsNone => 'Keine Altersklassen';
 
   @override

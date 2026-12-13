@@ -791,24 +791,6 @@ abstract class AppLocalizations {
   /// **'Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.'**
   String get ageGroupsSubtitle;
 
-  /// No description provided for @ageFormula.
-  ///
-  /// In en, this message translates to:
-  /// **'Age = {year} − birth year'**
-  String ageFormula(int year);
-
-  /// No description provided for @ageFormulaNoDate.
-  ///
-  /// In en, this message translates to:
-  /// **'The competition has no date yet, so the current year is used.'**
-  String get ageFormulaNoDate;
-
-  /// No description provided for @ageFormulaDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Based on the year of the competition date.'**
-  String get ageFormulaDate;
-
   /// No description provided for @ageGroupsNone.
   ///
   /// In en, this message translates to:
