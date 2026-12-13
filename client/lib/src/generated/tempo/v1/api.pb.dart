@@ -16,6 +16,7 @@ import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
 import 'competition.pb.dart' as $0;
+import 'heat.pb.dart' as $2;
 import 'participant.pb.dart' as $1;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
@@ -1402,6 +1403,162 @@ class ImportParticipantsResponse extends $pb.GeneratedMessage {
   $core.bool hasSkipped() => $_has(2);
   @$pb.TagNumber(3)
   void clearSkipped() => $_clearField(3);
+}
+
+/// GET /api/v1/competitions/{id}/heats
+/// Every discipline of the competition, in running order (heats empty if not
+/// seeded).
+class HeatsList extends $pb.GeneratedMessage {
+  factory HeatsList({
+    $core.Iterable<$2.DisciplineHeats>? disciplines,
+  }) {
+    final result = HeatsList._();
+    if (disciplines != null) result.disciplines.addAll(disciplines);
+    return result;
+  }
+
+  HeatsList._();
+
+  factory HeatsList.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      HeatsList()..mergeFromBuffer(data, registry);
+  factory HeatsList.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      HeatsList()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'HeatsList',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: HeatsList.$_createMessage)
+    ..pPM<$2.DisciplineHeats>(1, _omitFieldNames ? '' : 'disciplines',
+        subBuilder: $2.DisciplineHeats.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  HeatsList clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  HeatsList copyWith(void Function(HeatsList) updates) =>
+      super.copyWith((message) => updates(message as HeatsList)) as HeatsList;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use HeatsList() / HeatsList.new instead')
+  static HeatsList create() => HeatsList._();
+  static $pb.GeneratedMessage $_createMessage() => HeatsList._();
+  @$core.override
+  HeatsList createEmptyInstance() => HeatsList._();
+  @$core.pragma('dart2js:noInline')
+  static HeatsList getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<HeatsList>(HeatsList.$_createMessage);
+  static HeatsList? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$2.DisciplineHeats> get disciplines => $_getList(0);
+}
+
+/// POST /api/v1/disciplines/{id}/heats/seed  (returns DisciplineHeats)
+/// Replaces all heats of the discipline with a random seeding: per category
+/// (age groups youngest first, female before male), the registered swimmers
+/// are shuffled and spread evenly over as few heats as possible, center
+/// lanes first. Swimmers without a category (age in a gap) are left out.
+class SeedHeatsRequest extends $pb.GeneratedMessage {
+  factory SeedHeatsRequest() => SeedHeatsRequest._();
+
+  SeedHeatsRequest._();
+
+  factory SeedHeatsRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SeedHeatsRequest()..mergeFromBuffer(data, registry);
+  factory SeedHeatsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SeedHeatsRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SeedHeatsRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: SeedHeatsRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SeedHeatsRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SeedHeatsRequest copyWith(void Function(SeedHeatsRequest) updates) =>
+      super.copyWith((message) => updates(message as SeedHeatsRequest))
+          as SeedHeatsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SeedHeatsRequest() / SeedHeatsRequest.new instead')
+  static SeedHeatsRequest create() => SeedHeatsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SeedHeatsRequest._();
+  @$core.override
+  SeedHeatsRequest createEmptyInstance() => SeedHeatsRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SeedHeatsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SeedHeatsRequest>(
+          SeedHeatsRequest.$_createMessage);
+  static SeedHeatsRequest? _defaultInstance;
+}
+
+/// PUT /api/v1/disciplines/{id}/heats  (returns DisciplineHeats)
+/// Replaces all heats of the discipline (manual editing). Every swimmer must
+/// be registered for the discipline, appear at most once and belong to the
+/// heat's category; lanes must be within the discipline's lane count and
+/// unique per heat. Empty heats are allowed. An empty list clears the heats.
+class SetHeatsRequest extends $pb.GeneratedMessage {
+  factory SetHeatsRequest({
+    $core.Iterable<$2.Heat>? heats,
+  }) {
+    final result = SetHeatsRequest._();
+    if (heats != null) result.heats.addAll(heats);
+    return result;
+  }
+
+  SetHeatsRequest._();
+
+  factory SetHeatsRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetHeatsRequest()..mergeFromBuffer(data, registry);
+  factory SetHeatsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetHeatsRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SetHeatsRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: SetHeatsRequest.$_createMessage)
+    ..pPM<$2.Heat>(1, _omitFieldNames ? '' : 'heats',
+        subBuilder: $2.Heat.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetHeatsRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetHeatsRequest copyWith(void Function(SetHeatsRequest) updates) =>
+      super.copyWith((message) => updates(message as SetHeatsRequest))
+          as SetHeatsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetHeatsRequest() / SetHeatsRequest.new instead')
+  static SetHeatsRequest create() => SetHeatsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetHeatsRequest._();
+  @$core.override
+  SetHeatsRequest createEmptyInstance() => SetHeatsRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SetHeatsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SetHeatsRequest>(
+          SetHeatsRequest.$_createMessage);
+  static SetHeatsRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$2.Heat> get heats => $_getList(0);
 }
 
 /// Body of every 4xx/5xx response.

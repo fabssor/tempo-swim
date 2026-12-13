@@ -3,6 +3,7 @@ syntax = "proto3";
 package tempo.v1;
 
 import "tempo/v1/competition.proto";
+import "tempo/v1/heat.proto";
 import "tempo/v1/participant.proto";
 
 // Live events sent over server-sent events (GET /api/v1/events).
@@ -31,6 +32,7 @@ message Event {
     ParticipantChanged participant_changed = 50;
     ParticipantDeleted participant_deleted = 51;
     ParticipantsImported participants_imported = 52;
+    HeatsChanged heats_changed = 60;
   }
 }
 
@@ -96,4 +98,9 @@ message ParticipantsImported {
   int64 competition_id = 1;
   repeated Club clubs = 2;
   repeated Participant participants = 3;
+}
+
+// The heats of a discipline were seeded, edited or cleared. Full new state.
+message HeatsChanged {
+  DisciplineHeats heats = 1;
 }

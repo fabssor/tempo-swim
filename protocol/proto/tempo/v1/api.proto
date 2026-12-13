@@ -3,6 +3,7 @@ syntax = "proto3";
 package tempo.v1;
 
 import "tempo/v1/competition.proto";
+import "tempo/v1/heat.proto";
 import "tempo/v1/participant.proto";
 
 // Request and response bodies of the REST API (/api/v1/...).
@@ -148,6 +149,37 @@ message ImportParticipantsResponse {
   repeated Participant participants = 2;
   // Number of participants skipped because they already existed.
   int32 skipped = 3;
+}
+
+// --- Heats and lanes ---
+//
+// While a competition has heats, its age groups and the year of its date are
+// fixed (the categories must not change). A participant assigned to a lane
+// cannot be deleted, unregistered from that discipline or moved to another
+// category; remove them from the heat first. A discipline's lane count
+// cannot drop below a lane in use.
+
+// GET /api/v1/competitions/{id}/heats
+// Every discipline of the competition, in running order (heats empty if not
+// seeded).
+message HeatsList {
+  repeated DisciplineHeats disciplines = 1;
+}
+
+// POST /api/v1/disciplines/{id}/heats/seed  (returns DisciplineHeats)
+// Replaces all heats of the discipline with a random seeding: per category
+// (age groups youngest first, female before male), the registered swimmers
+// are shuffled and spread evenly over as few heats as possible, center
+// lanes first. Swimmers without a category (age in a gap) are left out.
+message SeedHeatsRequest {}
+
+// PUT /api/v1/disciplines/{id}/heats  (returns DisciplineHeats)
+// Replaces all heats of the discipline (manual editing). Every swimmer must
+// be registered for the discipline, appear at most once and belong to the
+// heat's category; lanes must be within the discipline's lane count and
+// unique per heat. Empty heats are allowed. An empty list clears the heats.
+message SetHeatsRequest {
+  repeated Heat heats = 1;
 }
 
 // Body of every 4xx/5xx response.

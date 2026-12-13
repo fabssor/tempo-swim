@@ -5,6 +5,7 @@
 #include "tempo/v1/api.pb.h"
 #include "tempo/v1/competition.pb.h"
 #include "tempo/v1/events.pb.h"
+#include "tempo/v1/heat.pb.h"
 #include "tempo/v1/participant.pb.h"
 
 #include <cstdint>
@@ -83,6 +84,12 @@ public:
                                                       const v1::ImportParticipantsRequest& request,
                                                       const ChangeContext& context);
 
+    // --- Heats and lanes (store_heats.cpp) ---
+    v1::HeatsList listHeats(std::int64_t competitionId);
+    v1::DisciplineHeats seedHeats(std::int64_t disciplineId, const ChangeContext& context);
+    v1::DisciplineHeats setHeats(std::int64_t disciplineId, const v1::SetHeatsRequest& request,
+                                 const ChangeContext& context);
+
 private:
     // Runs `change(revision, event)` in a transaction with a fresh revision.
     // `change` modifies the data, writes the audit entry and fills the event.
@@ -114,6 +121,14 @@ private:
     void checkDuplicateParticipant(std::int64_t competitionId, const v1::Participant& participant);
     void writeRegistrations(v1::Participant& participant,
                             const google::protobuf::RepeatedField<std::int64_t>& disciplineIds);
+
+    v1::DisciplineHeats readHeats(const v1::Discipline& discipline);
+    v1::DisciplineHeats writeHeats(const v1::Discipline& discipline, const std::vector<v1::Heat>& heats,
+                                   std::int64_t revision);
+    bool competitionHasHeats(std::int64_t competitionId);
+    // Disciplines in which the participant has a lane.
+    std::vector<std::int64_t> heatDisciplinesOf(std::int64_t participantId);
+    std::int32_t highestLaneInUse(std::int64_t disciplineId);
 
     std::mutex mutex_;
     Database db_;

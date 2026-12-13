@@ -1064,4 +1064,165 @@ class AppLocalizationsDe extends AppLocalizations {
   String localAddressPort(String address, int port) {
     return '$address, Port $port';
   }
+
+  @override
+  String get tabHeats => 'Läufe';
+
+  @override
+  String get heatsSubtitle =>
+      'Die Schwimmer werden je Kategorie zufällig eingeteilt. Zum Verschieben oder Tauschen ziehe einen Schwimmer auf eine Bahn, oder tippe erst den Schwimmer und dann die Bahn an.';
+
+  @override
+  String get heatsNeedDisciplines =>
+      'Lege zuerst Disziplinen an und melde Schwimmer.';
+
+  @override
+  String get heatsEmptyTitle => 'Noch keine Läufe';
+
+  @override
+  String heatsNotSeeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Schwimmer sind gemeldet. Teile die Läufe ein, um Bahnen zu vergeben.',
+      one: '1 Schwimmer ist gemeldet. Teile die Läufe ein, um eine Bahn zu vergeben.',
+      zero: 'Für diese Disziplin ist noch niemand gemeldet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String heatsSummary(int count, int lanes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Läufe',
+      one: '1 Lauf',
+    );
+    return '$_temp0 · $lanes Bahnen';
+  }
+
+  @override
+  String get heatsSeed => 'Läufe einteilen';
+
+  @override
+  String get heatsReseed => 'Neu einteilen';
+
+  @override
+  String heatsReseedTitle(String discipline) {
+    return '$discipline neu einteilen?';
+  }
+
+  @override
+  String get heatsReseedMessage =>
+      'Alle Läufe und Bahnen dieser Disziplin werden auf allen verbundenen Geräten durch eine neue zufällige Einteilung ersetzt. Manuelle Änderungen gehen verloren.';
+
+  @override
+  String get heatsClear => 'Läufe löschen';
+
+  @override
+  String heatsClearTitle(String discipline) {
+    return 'Die Läufe von $discipline löschen?';
+  }
+
+  @override
+  String get heatsClearMessage =>
+      'Alle Läufe und Bahnen dieser Disziplin werden auf allen verbundenen Geräten entfernt.';
+
+  @override
+  String get heatsClearAll => 'Läufe aller Disziplinen löschen';
+
+  @override
+  String get heatsClearAllTitle => 'Alle Läufe löschen?';
+
+  @override
+  String get heatsClearAllMessage =>
+      'Die Läufe und Bahnen aller Disziplinen werden auf allen verbundenen Geräten entfernt. Danach können die Altersklassen wieder geändert werden.';
+
+  @override
+  String get heatsAddHeat => 'Lauf hinzufügen';
+
+  @override
+  String heatLabel(int number) {
+    return 'Lauf $number';
+  }
+
+  @override
+  String heatOccupancy(int used, int lanes) {
+    return '$used von $lanes Bahnen';
+  }
+
+  @override
+  String get heatDelete => 'Leeren Lauf entfernen';
+
+  @override
+  String get laneFree => 'frei';
+
+  @override
+  String laneSemantic(int lane, String swimmer) {
+    return 'Bahn $lane: $swimmer';
+  }
+
+  @override
+  String get heatsRemoveSwimmer => 'Aus dem Lauf nehmen';
+
+  @override
+  String get heatsUnassignedTitle => 'Ohne Lauf';
+
+  @override
+  String get heatsUnassignedNone =>
+      'Alle gemeldeten Schwimmer haben eine Bahn.';
+
+  @override
+  String get heatsNoCategory => 'Keine Altersklasse: kann in keinen Lauf';
+
+  @override
+  String heatsSelected(String name) {
+    return '$name ausgewählt: Tippe eine Bahn in einem Lauf derselben Kategorie an.';
+  }
+
+  @override
+  String get errorSeedHeats => 'Die Läufe konnten nicht eingeteilt werden';
+
+  @override
+  String get errorSaveHeats => 'Die Läufe konnten nicht gespeichert werden';
+
+  @override
+  String errorHeatLaneRange(int heat, int lane, int laneCount) {
+    return 'Lauf $heat: Bahn $lane gibt es nicht (die Disziplin hat $laneCount Bahnen)';
+  }
+
+  @override
+  String errorHeatLaneTwice(int heat, int lane) {
+    return 'Lauf $heat: Bahn $lane ist doppelt belegt';
+  }
+
+  @override
+  String errorHeatNotRegistered(int heat) {
+    return 'Lauf $heat: Ein Schwimmer ist für die Disziplin nicht gemeldet';
+  }
+
+  @override
+  String errorHeatSwimmerTwice(int heat) {
+    return 'Lauf $heat: Ein Schwimmer hat mehr als eine Bahn';
+  }
+
+  @override
+  String errorHeatCategory(int heat) {
+    return 'Lauf $heat: Ein Schwimmer gehört zu einer anderen Kategorie';
+  }
+
+  @override
+  String get ageGroupsLocked =>
+      'Die Altersklassen stehen fest, solange es Läufe gibt';
+
+  @override
+  String get ageGroupsLockedDetail =>
+      'Läufe werden je Kategorie gebildet. Um die Altersklassen zu ändern, lösche zuerst die Läufe im Reiter Läufe.';
+
+  @override
+  String registrationInHeat(String name, String discipline) {
+    return '$name ist in einem Lauf von $discipline eingeteilt. Nimm den Schwimmer zuerst aus dem Lauf.';
+  }
 }

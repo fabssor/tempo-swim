@@ -9,14 +9,13 @@ Done: server/client skeleton with live sync; competition setup (competitions, di
 age groups) end to end. Clubs, participants, registrations and import from a previous
 competition end to end (incl. the per-discipline lock, requirements §4.5). Competition page
 tabs: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
-group). Start page: "On this computer" (client starts the bundled server for a chosen data
+group) → Heats (random seeding per category, manual editing by drag and drop or tap; the
+setup is locked while heats exist, requirements §4.5). Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
 
 Next, in this order (see requirements §5):
-1. Heats and lanes (random seeding per category, manual editing). Lock age groups once
-   heats exist.
-2. Time entry (time or DNS/DNF/DSQ), leaderboards, overall ranking, scoreboard view.
-3. Printing/PDF on the client, change log view, Windows build of the server (and ship
+1. Time entry (time or DNS/DNF/DSQ), leaderboards, overall ranking, scoreboard view.
+2. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
 
 ## Commands

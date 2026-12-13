@@ -128,6 +128,15 @@ const Event$json = {
       '9': 0,
       '10': 'participantsImported'
     },
+    {
+      '1': 'heats_changed',
+      '3': 60,
+      '4': 1,
+      '5': 11,
+      '6': '.tempo.v1.HeatsChanged',
+      '9': 0,
+      '10': 'heatsChanged'
+    },
   ],
   '8': [
     {'1': 'payload'},
@@ -152,7 +161,8 @@ final $typed_data.Uint8List eventDescriptor = $convert.base64Decode(
     'RDaGFuZ2VkSABSEnBhcnRpY2lwYW50Q2hhbmdlZBJPChNwYXJ0aWNpcGFudF9kZWxldGVkGDMg'
     'ASgLMhwudGVtcG8udjEuUGFydGljaXBhbnREZWxldGVkSABSEnBhcnRpY2lwYW50RGVsZXRlZB'
     'JVChVwYXJ0aWNpcGFudHNfaW1wb3J0ZWQYNCABKAsyHi50ZW1wby52MS5QYXJ0aWNpcGFudHNJ'
-    'bXBvcnRlZEgAUhRwYXJ0aWNpcGFudHNJbXBvcnRlZEIJCgdwYXlsb2Fk');
+    'bXBvcnRlZEgAUhRwYXJ0aWNpcGFudHNJbXBvcnRlZBI9Cg1oZWF0c19jaGFuZ2VkGDwgASgLMh'
+    'YudGVtcG8udjEuSGVhdHNDaGFuZ2VkSABSDGhlYXRzQ2hhbmdlZEIJCgdwYXlsb2Fk');
 
 @$core.Deprecated('Use helloDescriptor instead')
 const Hello$json = {
@@ -347,3 +357,23 @@ final $typed_data.Uint8List participantsImportedDescriptor = $convert.base64Deco
     'ChRQYXJ0aWNpcGFudHNJbXBvcnRlZBIlCg5jb21wZXRpdGlvbl9pZBgBIAEoA1INY29tcGV0aX'
     'Rpb25JZBIkCgVjbHVicxgCIAMoCzIOLnRlbXBvLnYxLkNsdWJSBWNsdWJzEjkKDHBhcnRpY2lw'
     'YW50cxgDIAMoCzIVLnRlbXBvLnYxLlBhcnRpY2lwYW50UgxwYXJ0aWNpcGFudHM=');
+
+@$core.Deprecated('Use heatsChangedDescriptor instead')
+const HeatsChanged$json = {
+  '1': 'HeatsChanged',
+  '2': [
+    {
+      '1': 'heats',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.tempo.v1.DisciplineHeats',
+      '10': 'heats'
+    },
+  ],
+};
+
+/// Descriptor for `HeatsChanged`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List heatsChangedDescriptor = $convert.base64Decode(
+    'CgxIZWF0c0NoYW5nZWQSLwoFaGVhdHMYASABKAsyGS50ZW1wby52MS5EaXNjaXBsaW5lSGVhdH'
+    'NSBWhlYXRz');

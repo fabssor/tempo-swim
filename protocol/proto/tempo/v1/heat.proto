@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package tempo.v1;
+
+import "tempo/v1/participant.proto";
+
+// Heats and lanes of one discipline. Heats are formed per category (age
+// group and gender); categories are never mixed in a heat.
+//
+// The heats of a discipline are a value list that is replaced as a whole
+// (like the age groups). Results refer to (participant, discipline), not to
+// heats, so heats can be reseeded or edited without losing anything.
+message DisciplineHeats {
+  int64 discipline_id = 1;
+  int64 competition_id = 2;
+  // In running order. Empty: not seeded yet (or cleared).
+  repeated Heat heats = 3;
+  // Revision of the last change to these heats; 0 if never seeded.
+  int64 revision = 4;
+}
+
+message Heat {
+  // 1-based position within the discipline. Set by the server from the order
+  // of the list; ignored in requests.
+  int32 number = 1;
+  // The heat's category. Index into Competition.age_groups; 0 if the
+  // competition has no age groups (one open group).
+  int32 age_group_index = 2;
+  Gender gender = 3;
+  // Occupied lanes, sorted by lane. Free lanes are not listed.
+  repeated LaneAssignment lanes = 4;
+}
+
+message LaneAssignment {
+  // 1 .. Discipline.lane_count.
+  int32 lane = 1;
+  int64 participant_id = 2;
+}

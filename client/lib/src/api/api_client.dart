@@ -6,6 +6,7 @@ import 'package:protobuf/protobuf.dart';
 
 import '../generated/tempo/v1/api.pb.dart';
 import '../generated/tempo/v1/competition.pb.dart';
+import '../generated/tempo/v1/heat.pb.dart';
 import '../generated/tempo/v1/participant.pb.dart';
 
 /// Error returned by the server (or a network failure).
@@ -142,6 +143,24 @@ class ApiClient {
         body: ImportParticipantsRequest(
             sourceCompetitionId: sourceCompetitionId, participantIds: participantIds),
         result: ImportParticipantsResponse(),
+      );
+
+  // --- Heats and lanes ---
+
+  /// Heats of every discipline of the competition, in running order.
+  Future<List<DisciplineHeats>> listHeats(Int64 competitionId) async =>
+      (await _send('GET', 'competitions/$competitionId/heats', result: HeatsList())).disciplines;
+
+  /// Replaces the discipline's heats with a random seeding.
+  Future<DisciplineHeats> seedHeats(Int64 disciplineId) =>
+      _send('POST', 'disciplines/$disciplineId/heats/seed', body: SeedHeatsRequest(), result: DisciplineHeats());
+
+  /// Replaces the discipline's heats; an empty list clears them.
+  Future<DisciplineHeats> setHeats(Int64 disciplineId, List<Heat> heats) => _send(
+        'PUT',
+        'disciplines/$disciplineId/heats',
+        body: SetHeatsRequest(heats: heats),
+        result: DisciplineHeats(),
       );
 
   // --- Transport ---

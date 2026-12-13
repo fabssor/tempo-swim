@@ -11,6 +11,7 @@ import '../../widgets/async_value_view.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../competition/competition_provider.dart';
+import '../heats/heats_provider.dart';
 import 'participants_provider.dart';
 import '../../l10n/l10n.dart';
 
@@ -35,6 +36,9 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
   /// Participants with a request in flight; their checkboxes are disabled.
   final _pending = <Int64>{};
 
+  /// Swimmers with a lane cannot be unregistered from that discipline.
+  CompetitionHeats? _heats;
+
   RosterNotifier get _notifier => ref.read(rosterProvider(widget.competitionId).notifier);
 
   @override
@@ -54,9 +58,12 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
     }
   }
 
+  bool _isAssigned(Participant p, Discipline d) => _heats?.isAssigned(p.id, d.id) ?? false;
+
   @override
   Widget build(BuildContext context) {
     final roster = ref.watch(rosterProvider(widget.competitionId));
+    _heats = ref.watch(heatsProvider(widget.competitionId)).value;
     return AsyncValueView(
       value: roster,
       onRetry: () => ref.invalidate(rosterProvider(widget.competitionId)),
@@ -238,22 +245,31 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
               semanticLabel: l.registrationAllFor(name),
               onChanged: busy
                   ? null
-                  : (_) => _set(p, count == disciplines.length ? [] : [for (final d in disciplines) d.id]),
+                  : (_) => _set(p, [
+                        for (final d in disciplines)
+                          if (count != disciplines.length || _isAssigned(p, d)) d.id,
+                      ]),
             ),
           ),
           for (final d in disciplines)
             SizedBox(
               width: _cellWidth,
-              child: Checkbox(
-                value: registered.contains(d.id),
-                semanticLabel: '$name: ${disciplineName(l, d)}',
-                onChanged: busy
-                    ? null
-                    : (v) => _set(p, [
-                        for (final x in disciplines)
-                          if (x.id == d.id ? v! : registered.contains(x.id)) x.id,
-                      ]),
-              ),
+              child: _isAssigned(p, d)
+                  // In a heat: unregistering would leave an orphaned lane.
+                  ? Tooltip(
+                      message: l.registrationInHeat(name, disciplineName(l, d)),
+                      child: Checkbox(value: true, semanticLabel: '$name: ${disciplineName(l, d)}', onChanged: null),
+                    )
+                  : Checkbox(
+                      value: registered.contains(d.id),
+                      semanticLabel: '$name: ${disciplineName(l, d)}',
+                      onChanged: busy
+                          ? null
+                          : (v) => _set(p, [
+                              for (final x in disciplines)
+                                if (x.id == d.id ? v! : registered.contains(x.id)) x.id,
+                            ]),
+                    ),
             ),
         ],
       ),

@@ -396,6 +396,55 @@ final $typed_data.Uint8List importParticipantsResponseDescriptor =
         'NsdWJSBWNsdWJzEjkKDHBhcnRpY2lwYW50cxgCIAMoCzIVLnRlbXBvLnYxLlBhcnRpY2lwYW50'
         'UgxwYXJ0aWNpcGFudHMSGAoHc2tpcHBlZBgDIAEoBVIHc2tpcHBlZA==');
 
+@$core.Deprecated('Use heatsListDescriptor instead')
+const HeatsList$json = {
+  '1': 'HeatsList',
+  '2': [
+    {
+      '1': 'disciplines',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.tempo.v1.DisciplineHeats',
+      '10': 'disciplines'
+    },
+  ],
+};
+
+/// Descriptor for `HeatsList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List heatsListDescriptor = $convert.base64Decode(
+    'CglIZWF0c0xpc3QSOwoLZGlzY2lwbGluZXMYASADKAsyGS50ZW1wby52MS5EaXNjaXBsaW5lSG'
+    'VhdHNSC2Rpc2NpcGxpbmVz');
+
+@$core.Deprecated('Use seedHeatsRequestDescriptor instead')
+const SeedHeatsRequest$json = {
+  '1': 'SeedHeatsRequest',
+};
+
+/// Descriptor for `SeedHeatsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List seedHeatsRequestDescriptor =
+    $convert.base64Decode('ChBTZWVkSGVhdHNSZXF1ZXN0');
+
+@$core.Deprecated('Use setHeatsRequestDescriptor instead')
+const SetHeatsRequest$json = {
+  '1': 'SetHeatsRequest',
+  '2': [
+    {
+      '1': 'heats',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.tempo.v1.Heat',
+      '10': 'heats'
+    },
+  ],
+};
+
+/// Descriptor for `SetHeatsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setHeatsRequestDescriptor = $convert.base64Decode(
+    'Cg9TZXRIZWF0c1JlcXVlc3QSJAoFaGVhdHMYASADKAsyDi50ZW1wby52MS5IZWF0UgVoZWF0cw'
+    '==');
+
 @$core.Deprecated('Use errorResponseDescriptor instead')
 const ErrorResponse$json = {
   '1': 'ErrorResponse',

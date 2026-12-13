@@ -773,5 +773,161 @@
         "type": "int"
       }
     }
+  },
+  "tabHeats": "Heats",
+  "heatsSubtitle": "Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.",
+  "heatsNeedDisciplines": "Add disciplines and register swimmers first.",
+  "heatsEmptyTitle": "No heats yet",
+  "heatsNotSeeded": "{count, plural, =0{Nobody is registered for this discipline yet.} =1{1 swimmer is registered. Seed the heats to assign a lane.} other{{count} swimmers are registered. Seed the heats to assign lanes.}}",
+  "@heatsNotSeeded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "heatsSummary": "{count, plural, =1{1 heat} other{{count} heats}} · {lanes} lanes",
+  "@heatsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "lanes": {
+        "type": "int"
+      }
+    }
+  },
+  "heatsSeed": "Seed heats",
+  "heatsReseed": "Reseed",
+  "heatsReseedTitle": "Reseed {discipline}?",
+  "@heatsReseedTitle": {
+    "placeholders": {
+      "discipline": {
+        "type": "String"
+      }
+    }
+  },
+  "heatsReseedMessage": "All heats and lanes of this discipline are replaced by a new random seeding on all connected devices. Manual changes are lost.",
+  "heatsClear": "Clear heats",
+  "heatsClearTitle": "Clear the heats of {discipline}?",
+  "@heatsClearTitle": {
+    "placeholders": {
+      "discipline": {
+        "type": "String"
+      }
+    }
+  },
+  "heatsClearMessage": "All heats and lanes of this discipline are removed on all connected devices.",
+  "heatsClearAll": "Clear the heats of all disciplines",
+  "heatsClearAllTitle": "Clear all heats?",
+  "heatsClearAllMessage": "The heats and lanes of every discipline are removed on all connected devices. Afterwards the age groups can be changed again.",
+  "heatsAddHeat": "Add heat",
+  "heatLabel": "Heat {number}",
+  "@heatLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "heatOccupancy": "{used} of {lanes} lanes",
+  "@heatOccupancy": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "lanes": {
+        "type": "int"
+      }
+    }
+  },
+  "heatDelete": "Remove empty heat",
+  "laneFree": "free",
+  "laneSemantic": "Lane {lane}: {swimmer}",
+  "@laneSemantic": {
+    "placeholders": {
+      "lane": {
+        "type": "int"
+      },
+      "swimmer": {
+        "type": "String"
+      }
+    }
+  },
+  "heatsRemoveSwimmer": "Remove from heat",
+  "heatsUnassignedTitle": "Not in a heat",
+  "heatsUnassignedNone": "Every registered swimmer has a lane.",
+  "heatsNoCategory": "No age group: cannot be put into a heat",
+  "heatsSelected": "{name} selected: tap a lane in a heat of the same category.",
+  "@heatsSelected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorSeedHeats": "Could not seed the heats",
+  "errorSaveHeats": "Could not save the heats",
+  "errorHeatLaneRange": "Heat {heat}: lane {lane} does not exist (the discipline has {laneCount} lanes)",
+  "@errorHeatLaneRange": {
+    "placeholders": {
+      "heat": {
+        "type": "int"
+      },
+      "lane": {
+        "type": "int"
+      },
+      "laneCount": {
+        "type": "int"
+      }
+    }
+  },
+  "errorHeatLaneTwice": "Heat {heat}: lane {lane} is used twice",
+  "@errorHeatLaneTwice": {
+    "placeholders": {
+      "heat": {
+        "type": "int"
+      },
+      "lane": {
+        "type": "int"
+      }
+    }
+  },
+  "errorHeatNotRegistered": "Heat {heat}: a swimmer is not registered for the discipline",
+  "@errorHeatNotRegistered": {
+    "placeholders": {
+      "heat": {
+        "type": "int"
+      }
+    }
+  },
+  "errorHeatSwimmerTwice": "Heat {heat}: a swimmer has more than one lane",
+  "@errorHeatSwimmerTwice": {
+    "placeholders": {
+      "heat": {
+        "type": "int"
+      }
+    }
+  },
+  "errorHeatCategory": "Heat {heat}: a swimmer belongs to another category",
+  "@errorHeatCategory": {
+    "placeholders": {
+      "heat": {
+        "type": "int"
+      }
+    }
+  },
+  "ageGroupsLocked": "Age groups are fixed while heats exist",
+  "ageGroupsLockedDetail": "Heats are formed per category. To change the age groups, clear the heats in the Heats tab first.",
+  "registrationInHeat": "{name} swims in a heat of {discipline}. Remove them from the heat first.",
+  "@registrationInHeat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "discipline": {
+        "type": "String"
+      }
+    }
   }
 }

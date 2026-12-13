@@ -11,7 +11,7 @@ namespace tempo::storage {
 namespace {
 
 // Append new migrations at the end. Never change one that has been released.
-constexpr std::array<std::string_view, 3> kMigrations = {
+constexpr std::array<std::string_view, 4> kMigrations = {
     // 1: initial schema
     R"sql(
         CREATE TABLE meta (
@@ -100,6 +100,34 @@ constexpr std::array<std::string_view, 3> kMigrations = {
             PRIMARY KEY (participant_id, discipline_id)
         );
         CREATE INDEX registration_discipline ON registration (discipline_id);
+    )sql",
+
+    // 4: heats and lanes
+    R"sql(
+        -- Revision of the last change to the discipline's heats (0: never seeded).
+        ALTER TABLE discipline ADD COLUMN heats_revision INTEGER NOT NULL DEFAULT 0;
+
+        -- The heats of a discipline are a value list, replaced as a whole.
+        CREATE TABLE heat (
+            discipline_id   INTEGER NOT NULL REFERENCES discipline (id) ON DELETE CASCADE,
+            number          INTEGER NOT NULL,
+            age_group_index INTEGER NOT NULL,
+            gender          INTEGER NOT NULL,
+            PRIMARY KEY (discipline_id, number)
+        );
+
+        -- An occupied lane. The store refuses to delete a participant who has a
+        -- lane; CASCADE covers deleting a competition.
+        CREATE TABLE heat_lane (
+            discipline_id  INTEGER NOT NULL,
+            heat_number    INTEGER NOT NULL,
+            lane           INTEGER NOT NULL,
+            participant_id INTEGER NOT NULL REFERENCES participant (id) ON DELETE CASCADE,
+            PRIMARY KEY (discipline_id, heat_number, lane),
+            UNIQUE (discipline_id, participant_id),
+            FOREIGN KEY (discipline_id, heat_number) REFERENCES heat (discipline_id, number) ON DELETE CASCADE
+        );
+        CREATE INDEX heat_lane_participant ON heat_lane (participant_id);
     )sql",
 };
 

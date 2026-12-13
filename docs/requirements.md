@@ -1,7 +1,6 @@
 # Requirements: Tempo (swimming competition software)
 
-Status: agreed scope for version 1. Last updated: 2026-12-12 (setup lock and age groups
-reordered after registration).
+Status: agreed scope for version 1. Last updated: 2026-12-13 (heats and lanes).
 
 ## 1. Goal
 
@@ -78,7 +77,10 @@ leaderboards. Several devices on the local network share one server.
   and its distance and stroke cannot change. Lanes and the running order stay editable, and
   new disciplines can be added at any time. *(enforced by the server)*
 - **Age groups** stay editable until heats are seeded (heats are formed per category).
-  *(to be enforced with heats)*
+  While any discipline has heats, the age groups and the year of the competition date are
+  fixed. A swimmer with a lane cannot be deleted, unregistered from that discipline or moved
+  to another category, and a discipline's lane count cannot drop below a lane in use.
+  Clearing the heats unlocks everything. *(enforced by the server)*
 
 ### 4.6 Heats and lanes
 - Heats are formed **separately per category**; categories are never mixed in a heat.
@@ -86,6 +88,9 @@ leaderboards. Several devices on the local network share one server.
 - The host can **adjust the assignment by hand**: move or swap swimmers, and put late
   registrations into free lanes.
 - The lane count comes from the discipline.
+- Random seeding per category (age groups youngest first, female before male): the swimmers
+  are shuffled and spread evenly over as few heats as possible (larger heats last), filling
+  lanes from the center outwards. Swimmers whose age falls into a gap are not seeded.
 
 ### 4.7 Results
 - **One final time** per participant per discipline, typed in by hand.
@@ -111,7 +116,7 @@ leaderboards. Several devices on the local network share one server.
 2. Manage participants and clubs, and import them from a previous competition.
    *(done)*
 3. Registration: assign participants to disciplines. *(done)*
-4. Heat and lane assignment: random seeding, reseeding, manual editing.
+4. Heat and lane assignment: random seeding, reseeding, manual editing. *(done)*
 5. Time entry per heat: time or DNS, DNF or DSQ.
 6. Leaderboards per discipline and category, and overall.
 7. **Scoreboard view** in the client (full screen, live updates).

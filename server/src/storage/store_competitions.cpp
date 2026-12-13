@@ -1,3 +1,4 @@
+#include "domain/heats.h"
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
@@ -118,6 +119,13 @@ v1::Competition Store::updateCompetition(std::int64_t competitionId, const v1::U
         auto competition = old;
         applyFields(request, competition);
         competition.set_revision(revision);
+        // Ages, and so the categories of the heats, depend on the year.
+        const auto year = domain::currentYear();
+        if (domain::referenceYear(competition.date(), year) != domain::referenceYear(old.date(), year) &&
+            competitionHasHeats(competitionId)) {
+            throw ValidationError("the year of the date cannot change while heats exist (ages would change); "
+                                  "clear the heats first");
+        }
         db_.prepare("UPDATE competition SET name = ?, date = ?, location = ?, revision = ? WHERE id = ?")
             .bind(1, competition.name())
             .bind(2, competition.date())
@@ -154,6 +162,14 @@ v1::Competition Store::setAgeGroups(std::int64_t competitionId, const v1::SetAge
 
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireCompetition(competitionId);
+        if (competitionHasHeats(competitionId) &&
+            v1::SetAgeGroupsRequest(request).SerializeAsString() != [&] {
+                v1::SetAgeGroupsRequest current;
+                *current.mutable_age_groups() = old.age_groups();
+                return current.SerializeAsString();
+            }()) {
+            throw ValidationError("age groups cannot be changed while heats exist; clear the heats first");
+        }
         db_.prepare("DELETE FROM age_group WHERE competition_id = ?").bind(1, competitionId).run();
         for (int i = 0; i < request.age_groups_size(); ++i) {
             const auto& group = request.age_groups(i);

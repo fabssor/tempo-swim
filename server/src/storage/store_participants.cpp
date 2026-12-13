@@ -1,3 +1,4 @@
+#include "domain/heats.h"
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
@@ -59,6 +60,11 @@ void bindClub(Statement& stmt, int index, std::int64_t clubId)
 std::string displayName(const v1::Participant& p)
 {
     return p.first_name() + " " + p.last_name() + " (" + std::to_string(p.birth_year()) + ")";
+}
+
+std::string heatCountText(std::size_t count)
+{
+    return count == 1 ? "a heat" : std::to_string(count) + " heats";
 }
 
 }  // namespace
@@ -250,6 +256,15 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
         participant.set_revision(revision);
         checkClub(participant);
         checkDuplicateParticipant(participant.competition_id(), participant);
+        if (const auto heats = heatDisciplinesOf(participantId); !heats.empty()) {
+            const auto competition = requireCompetition(participant.competition_id());
+            const auto year = domain::referenceYear(competition.date(), domain::currentYear());
+            if (domain::categoryOf(competition.age_groups(), year, *old) !=
+                domain::categoryOf(competition.age_groups(), year, participant)) {
+                throw ValidationError(displayName(*old) + " is assigned to " + heatCountText(heats.size()) +
+                                      "; remove them from the heats before changing the category");
+            }
+        }
 
         auto update = db_.prepare(
             "UPDATE participant SET first_name = ?, last_name = ?, birth_year = ?, gender = ?, club_id = ?, "
@@ -274,6 +289,10 @@ void Store::deleteParticipant(std::int64_t participantId, const ChangeContext& c
         if (!old) {
             throw NotFoundError("participant " + std::to_string(participantId) + " not found");
         }
+        if (const auto heats = heatDisciplinesOf(participantId); !heats.empty()) {
+            throw ValidationError(displayName(*old) + " is assigned to " + heatCountText(heats.size()) +
+                                  "; remove them from the heats first");
+        }
         // Registrations are removed by ON DELETE CASCADE; the audit entry keeps them.
         db_.prepare("DELETE FROM participant WHERE id = ?").bind(1, participantId).run();
         writeAudit(revision, context, kEntity, participantId, "delete", &*old, nullptr);
@@ -291,6 +310,13 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
         const auto old = findParticipant(participantId);
         if (!old) {
             throw NotFoundError("participant " + std::to_string(participantId) + " not found");
+        }
+        const std::set<std::int64_t> kept(request.discipline_ids().begin(), request.discipline_ids().end());
+        for (const auto disciplineId : heatDisciplinesOf(participantId)) {
+            if (!kept.contains(disciplineId)) {
+                throw ValidationError(displayName(*old) +
+                                      " is assigned to a heat of the discipline; remove them from the heat first");
+            }
         }
         auto participant = *old;
         writeRegistrations(participant, request.discipline_ids());
