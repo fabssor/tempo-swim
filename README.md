@@ -65,7 +65,7 @@ The client never presents itself as "starting a server". The start page offers:
   inside it). The client starts the bundled `tempo_server` for it and stops it on close.
   *Allow other devices to connect* off: the server listens on `127.0.0.1` on a random
   free port, so only this PC can open the data. On: it listens on all interfaces on
-  port 8080, and the app bar shows the address other devices enter.
+  port 8080, and the sidebar shows the address other devices enter.
 - **Connect to server**: host and port of a server elsewhere on the network.
 
 The client looks for `tempo_server` (`.exe` on Windows) next to its executable or one

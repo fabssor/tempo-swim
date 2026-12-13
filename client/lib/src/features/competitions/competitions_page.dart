@@ -1,14 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../connection/local_server.dart';
-import '../../connection/server_connection.dart';
 import '../../domain/dates.dart';
 import '../../l10n/l10n.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/app_shell.dart';
 import '../../widgets/async_value_view.dart';
-import '../../widgets/connection_status_chip.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../competition/competition_page.dart';
@@ -39,48 +37,17 @@ class CompetitionsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final info = ref.watch(connectionProvider.select((c) => c.info));
-    final local = ref.watch(connectionProvider.select((c) => c.local));
     final competitions = ref.watch(competitionsProvider);
     final hasCompetitions = competitions.value?.isNotEmpty ?? false;
-    final theme = Theme.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 600;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final l = context.l10n;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.competitionsTitle),
-        actions: [
-          if (local != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              child: Center(child: _LocalAccessLabel(local: local, wide: wide)),
-            )
-          else if (info != null && wide)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.m),
-              child: Center(child: Text('${info.serverName} · v${info.version}', style: muted)),
-            ),
-          // Only this computer uses local data that is not shared: nothing to sync.
-          if (local == null || local.shareOnNetwork) ...[
-            const ConnectionStatusChip(),
-            const SizedBox(width: Space.s),
-          ],
-          IconButton(
-            tooltip: local != null ? l.competitionsCloseLocal : l.competitionsDisconnect,
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(connectionProvider.notifier).disconnect(),
-          ),
-          const SizedBox(width: Space.s),
-        ],
-      ),
-      floatingActionButton: hasCompetitions
-          ? FloatingActionButton.extended(
-              onPressed: () => _create(context, ref),
-              icon: const Icon(Icons.add),
-              label: Text(l.competitionNew),
-            )
+    return AppShell(
+      title: l.competitionsTitle,
+      entries: [
+        SidebarEntry(icon: Icons.emoji_events_outlined, label: l.competitionsTitle, selected: true, onTap: () {}),
+      ],
+      primaryAction: hasCompetitions
+          ? SidebarEntry(icon: Icons.add, label: l.competitionNew, onTap: () => _create(context, ref))
           : null,
       body: AsyncValueView(
         value: competitions,
@@ -99,8 +66,7 @@ class CompetitionsPage extends ConsumerWidget {
             );
           }
           return ListView(
-            // Bottom padding keeps the last entry clear of the button.
-            padding: pagePadding(context, bottom: 96),
+            padding: pagePadding(context),
             children: [
               ContentWidth(
                 child: Column(
@@ -185,57 +151,6 @@ class _Meta extends StatelessWidget {
         const SizedBox(width: Space.xs),
         Flexible(child: Text(text, style: style)),
       ],
-    );
-  }
-}
-
-final _networkAddressesProvider = FutureProvider.autoDispose<List<String>>((ref) => networkAddresses());
-
-/// Where the data of this computer can be reached: only here, or the address
-/// other devices on the network enter to connect.
-class _LocalAccessLabel extends ConsumerWidget {
-  const _LocalAccessLabel({required this.local, required this.wide});
-
-  final LocalHosting local;
-  final bool wide;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final l = context.l10n;
-    final String text;
-    final IconData icon;
-    if (!local.shareOnNetwork) {
-      icon = Icons.computer;
-      text = l.localOnlyHere;
-    } else {
-      icon = Icons.lan_outlined;
-      final addresses = ref.watch(_networkAddressesProvider).value ?? const [];
-      text = addresses.isEmpty
-          ? l.localOthersPort(local.port)
-          : l.localOthersAddress(addresses.first, local.port);
-    }
-    final tooltip = [
-      l.localDataFolder(local.dataFolder),
-      if (local.shareOnNetwork) ...[
-        l.localConnectWith,
-        for (final a in ref.watch(_networkAddressesProvider).value ?? const <String>[])
-          '  ${l.localAddressPort(a, local.port)}',
-      ],
-    ].join('\n');
-    return Tooltip(
-      message: tooltip,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: style?.color),
-          if (wide) ...[
-            const SizedBox(width: Space.xs + 2),
-            SelectableText(text, style: style),
-          ],
-        ],
-      ),
     );
   }
 }

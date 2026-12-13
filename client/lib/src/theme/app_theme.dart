@@ -15,7 +15,7 @@ abstract final class AppTheme {
   static const _headingFont = 'Barlow Condensed';
 
   /// Widest content column; wider windows get margins instead of long lines.
-  static const contentMaxWidth = 960.0;
+  static const contentMaxWidth = 1120.0;
 
   static ThemeData light() => _build(Brightness.light);
   static ThemeData dark() => _build(Brightness.dark);
@@ -26,27 +26,39 @@ abstract final class AppTheme {
     final text = _textTheme(base.textTheme);
     final border = BorderSide(color: scheme.outlineVariant);
 
+    final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+
     return base.copyWith(
       textTheme: text,
       // Tinted background, white cards (design system: background / card).
       scaffoldBackgroundColor: scheme.surfaceContainerLow,
-      extensions: [StatusColors.of(brightness)],
+      extensions: [StatusColors.of(brightness), SidebarColors.of(brightness)],
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surfaceContainerLowest,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         shape: Border(bottom: border),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
         color: scheme.surfaceContainerLowest,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: border),
       ),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: buttonShape)),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: buttonShape)),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(shape: buttonShape)),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        elevation: 2,
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        shape: buttonShape,
+      ),
+      dialogTheme: DialogThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, space: 1, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         filled: true,
         fillColor: scheme.surfaceContainerLowest,
       ),
@@ -157,4 +169,58 @@ class StatusColors extends ThemeExtension<StatusColors> {
 
 extension StatusColorsContext on BuildContext {
   StatusColors get statusColors => Theme.of(this).extension<StatusColors>()!;
+}
+
+/// Colors of the navigation sidebar: deep indigo in both themes, so that it
+/// stands apart from the content. Text tones keep at least 4.5:1 contrast.
+@immutable
+class SidebarColors extends ThemeExtension<SidebarColors> {
+  const SidebarColors({
+    required this.background,
+    required this.text,
+    required this.muted,
+    required this.strong,
+    required this.accent,
+    required this.selected,
+    required this.onSelected,
+    required this.hover,
+    required this.focus,
+    required this.divider,
+  });
+
+  final Color background;
+  final Color text;
+  final Color muted;
+  final Color strong;
+  final Color accent;
+  final Color selected;
+  final Color onSelected;
+  final Color hover;
+  final Color focus;
+  final Color divider;
+
+  static SidebarColors of(Brightness brightness) => SidebarColors(
+        background: brightness == Brightness.light
+            ? const Color(0xFF1E1B4B) // indigo 950
+            : const Color(0xFF16143A),
+        text: const Color(0xFFC7D2FE), // indigo 200
+        muted: const Color(0xFFA5B4FC), // indigo 300
+        strong: Colors.white,
+        accent: const Color(0xFF38BDF8), // sky 400
+        selected: const Color(0xFF4F46E5), // indigo 600
+        onSelected: Colors.white,
+        hover: const Color(0x1FFFFFFF),
+        focus: const Color(0x40FFFFFF),
+        divider: const Color(0x26FFFFFF),
+      );
+
+  @override
+  SidebarColors copyWith() => this;
+
+  @override
+  SidebarColors lerp(SidebarColors? other, double t) => t < 0.5 || other == null ? this : other;
+}
+
+extension SidebarColorsContext on BuildContext {
+  SidebarColors get sidebarColors => Theme.of(this).extension<SidebarColors>()!;
 }
