@@ -207,3 +207,18 @@ All connected clients see changes **live**.
   `ResultChanged{discipline_id, participant_id, revision}`.
 - After a reconnect, a client sends `Last-Event-ID` and catches up on missed events. If
   the gap is too large, it reloads everything.
+
+### Testing
+- **Multi-device integration test** *(open)*: several clients (at least three, each with
+  its own connection and client state) work at the same time on one server and database
+  and run a whole competition: setup, participants and registrations, heats, times
+  entered in parallel (also for the same swimmer), results. It runs in `scripts/check.sh`
+  with the other integration tests and checks that:
+  - after every step all clients show the same data, equal to a fresh load;
+  - every client receives every event exactly once, in revision order;
+  - when two clients write the same result, the last write wins everywhere and the
+    change log has both writes with their client names;
+  - a client that drops out catches up via `Last-Event-ID`, or reloads everything if the
+    gap is too large;
+  - a burst of random concurrent changes from all clients ends in the same state on every
+    client.

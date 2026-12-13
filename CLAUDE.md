@@ -26,7 +26,8 @@ Next, in this order (see requirements §5):
    - navigation in two parts (planning, running); form buttons disabled until the form
      is valid; plain error messages
    - closing the hosting app asks first while other devices are connected
-2. Printing/PDF on the client, change log view, Windows build of the server (and ship
+2. Multi-device integration test (requirements §7, Testing).
+3. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
 
 ## Commands
