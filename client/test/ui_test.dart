@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:swim_client/src/domain/dates.dart';
-import 'package:swim_client/src/features/competition/age_group_editor.dart';
-import 'package:swim_client/src/generated/swim/v1/competition.pb.dart';
-import 'package:swim_client/src/theme/app_theme.dart';
+import 'package:tempo_client/src/domain/dates.dart';
+import 'package:tempo_client/src/features/competition/age_group_editor.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/theme/app_theme.dart';
 
 import 'l10n.dart';
 

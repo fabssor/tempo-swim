@@ -4,7 +4,7 @@
 
 #include <algorithm>
 
-namespace swim::events {
+namespace tempo::events {
 
 EventHub::EventHub(std::string instanceId, std::int64_t currentRevision, std::size_t bufferCapacity)
     : instanceId_(std::move(instanceId)),
@@ -100,4 +100,4 @@ void EventHub::sendToAll(const std::string& data)
     });
 }
 
-}  // namespace swim::events
+}  // namespace tempo::events

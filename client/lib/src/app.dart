@@ -9,14 +9,14 @@ import 'features/connect/connect_page.dart';
 import 'theme/app_theme.dart';
 import 'l10n/l10n.dart';
 
-class SwimApp extends ConsumerStatefulWidget {
-  const SwimApp({super.key});
+class TempoApp extends ConsumerStatefulWidget {
+  const TempoApp({super.key});
 
   @override
-  ConsumerState<SwimApp> createState() => _SwimAppState();
+  ConsumerState<TempoApp> createState() => _TempoAppState();
 }
 
-class _SwimAppState extends ConsumerState<SwimApp> {
+class _TempoAppState extends ConsumerState<TempoApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   late final AppLifecycleListener _lifecycle;
 

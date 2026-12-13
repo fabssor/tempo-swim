@@ -5,7 +5,7 @@
 #   scripts/clean.sh            server builds, client build, dist/, uploads/
 #   scripts/clean.sh server     only server/build and server/build-release
 #   scripts/clean.sh client     only the Flutter build (flutter clean)
-#   scripts/clean.sh --data     also delete the local database ./swim.db (asks first)
+#   scripts/clean.sh --data     also delete the local database ./tempo.db (asks first)
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -47,7 +47,7 @@ fi
 
 if [[ $data -eq 1 ]]; then
   step "Local database"
-  db_files=("$ROOT"/swim.db "$ROOT"/swim.db-wal "$ROOT"/swim.db-shm)
+  db_files=("$ROOT"/tempo.db "$ROOT"/tempo.db-wal "$ROOT"/tempo.db-shm)
   existing=()
   for f in "${db_files[@]}"; do [[ -e "$f" ]] && existing+=("$f"); done
   if [[ ${#existing[@]} -eq 0 ]]; then

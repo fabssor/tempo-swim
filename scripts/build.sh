@@ -6,8 +6,8 @@
 #   scripts/build.sh client          only the client
 #   scripts/build.sh --release       release builds, packaged into dist/linux/
 #
-# Release output: dist/linux/client/ (the Flutter bundle, run ./swim_client)
-# and dist/linux/swim_server.
+# Release output: dist/linux/client/ (the Flutter bundle, run ./tempo_client)
+# and dist/linux/tempo_server.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -45,10 +45,10 @@ if [[ $release -eq 1 && $what == all ]]; then
   rm -rf "$dist"
   mkdir -p "$dist"
   cp -r "$bundle" "$dist/client"
-  cp "$server_build/swim_server" "$dist/"
-  strip "$dist/swim_server"
+  cp "$server_build/tempo_server" "$dist/"
+  strip "$dist/tempo_server"
   echo "Done: $dist"
 else
-  [[ $what != client ]] && echo "Server: $server_build/swim_server"
+  [[ $what != client ]] && echo "Server: $server_build/tempo_server"
   [[ $what != server ]] && echo "Client: $bundle/"
 fi

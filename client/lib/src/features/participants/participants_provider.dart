@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/api_client.dart';
 import '../../connection/live_notifier.dart';
 import '../../domain/participants.dart';
-import '../../generated/swim/v1/api.pb.dart';
-import '../../generated/swim/v1/events.pb.dart';
-import '../../generated/swim/v1/participant.pb.dart';
+import '../../generated/tempo/v1/api.pb.dart';
+import '../../generated/tempo/v1/events.pb.dart';
+import '../../generated/tempo/v1/participant.pb.dart';
 
 /// Clubs and participants (with their registrations) of one competition.
 @immutable

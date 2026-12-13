@@ -6,7 +6,7 @@
 #include <string>
 #include <string_view>
 
-namespace swim::storage {
+namespace tempo::storage {
 
 namespace {
 
@@ -129,4 +129,4 @@ void migrate(Database& db)
     }
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

@@ -1,7 +1,7 @@
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
-namespace swim::storage {
+namespace tempo::storage {
 
 namespace {
 
@@ -175,4 +175,4 @@ v1::Competition Store::setAgeGroups(std::int64_t competitionId, const v1::SetAge
     });
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

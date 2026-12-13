@@ -2,10 +2,10 @@
 
 #include "common/errors.h"
 #include "storage/database.h"
-#include "swim/v1/api.pb.h"
-#include "swim/v1/competition.pb.h"
-#include "swim/v1/events.pb.h"
-#include "swim/v1/participant.pb.h"
+#include "tempo/v1/api.pb.h"
+#include "tempo/v1/competition.pb.h"
+#include "tempo/v1/events.pb.h"
+#include "tempo/v1/participant.pb.h"
 
 #include <cstdint>
 #include <functional>
@@ -15,7 +15,7 @@
 #include <string_view>
 #include <vector>
 
-namespace swim::storage {
+namespace tempo::storage {
 
 // Who made a change; written to the audit log.
 struct ChangeContext {
@@ -120,4 +120,4 @@ private:
     CommitListener listener_;
 };
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

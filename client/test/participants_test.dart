@@ -1,8 +1,8 @@
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swim_client/src/domain/participants.dart';
-import 'package:swim_client/src/generated/swim/v1/competition.pb.dart';
-import 'package:swim_client/src/generated/swim/v1/participant.pb.dart';
+import 'package:tempo_client/src/domain/participants.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
 
 import 'l10n.dart';
 

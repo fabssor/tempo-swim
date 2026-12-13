@@ -6,8 +6,8 @@
 #include <string>
 #include <vector>
 
-using swim::events::EventHub;
-using swim::events::EventSink;
+using tempo::events::EventHub;
+using tempo::events::EventSink;
 
 namespace {
 
@@ -34,9 +34,9 @@ private:
     std::shared_ptr<Recorded> r_;
 };
 
-swim::v1::Event change(std::int64_t revision)
+tempo::v1::Event change(std::int64_t revision)
 {
-    swim::v1::Event e;
+    tempo::v1::Event e;
     e.set_revision(revision);
     e.mutable_competition_changed()->mutable_competition()->set_id(revision);
     return e;

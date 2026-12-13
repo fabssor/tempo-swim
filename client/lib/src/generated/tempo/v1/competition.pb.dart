@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/competition.proto.
+// Generated from tempo/v1/competition.proto.
 
 // @dart = 3.3
 
@@ -52,7 +52,7 @@ class Competition extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Competition',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Competition.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'id')
     ..aOS(2, _omitFieldNames ? '' : 'name')
@@ -163,7 +163,7 @@ class AgeGroup extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'AgeGroup',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: AgeGroup.$_createMessage)
     ..aI(1, _omitFieldNames ? '' : 'minAge')
     ..aI(2, _omitFieldNames ? '' : 'maxAge')
@@ -241,7 +241,7 @@ class Discipline extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Discipline',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Discipline.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'id')
     ..aInt64(2, _omitFieldNames ? '' : 'competitionId')

@@ -1,6 +1,6 @@
 #pragma once
 
-namespace swim::storage {
+namespace tempo::storage {
 
 class Database;
 
@@ -8,4 +8,4 @@ class Database;
 // pragma to remember which migrations already ran.
 void migrate(Database& db);
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Swim Competition'**
+  /// **'Tempo'**
   String get appTitle;
 
   /// intl DateFormat pattern for dates, e.g. 17 May 2026.

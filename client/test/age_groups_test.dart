@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swim_client/src/domain/age_groups.dart';
-import 'package:swim_client/src/domain/disciplines.dart';
-import 'package:swim_client/src/generated/swim/v1/competition.pb.dart';
+import 'package:tempo_client/src/domain/age_groups.dart';
+import 'package:tempo_client/src/domain/disciplines.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
 
 import 'l10n.dart';
 

@@ -2,7 +2,7 @@
 
 #include <stdexcept>
 
-namespace swim {
+namespace tempo {
 
 // Invalid input from a client (mapped to HTTP 400).
 class ValidationError : public std::invalid_argument {
@@ -16,4 +16,4 @@ public:
     using std::runtime_error::runtime_error;
 };
 
-}  // namespace swim
+}  // namespace tempo

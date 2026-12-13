@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(swim_server VERSION 0.1.0 LANGUAGES CXX)
+project(tempo_server VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,12 +10,12 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 
-option(SWIM_BUILD_TESTS "Build unit tests" ON)
+option(TEMPO_BUILD_TESTS "Build unit tests" ON)
 # OFF (default): download and build Drogon from source. Works the same on every
 # platform. ON: use an installed Drogon package (apt, vcpkg, ...). Note: the
 # Ubuntu libdrogon-dev package additionally needs libpq-dev libmariadb-dev
 # libbrotli-dev libhiredis-dev libyaml-cpp-dev to be usable from CMake.
-option(SWIM_USE_SYSTEM_DROGON "Use an installed Drogon package" OFF)
+option(TEMPO_USE_SYSTEM_DROGON "Use an installed Drogon package" OFF)
 
 # --- Dependencies -----------------------------------------------------------
 
@@ -24,7 +24,7 @@ option(SWIM_USE_SYSTEM_DROGON "Use an installed Drogon package" OFF)
 find_package(SQLite3 REQUIRED)
 find_package(Protobuf REQUIRED)
 
-if(SWIM_USE_SYSTEM_DROGON)
+if(TEMPO_USE_SYSTEM_DROGON)
   find_package(Drogon CONFIG REQUIRED)
   message(STATUS "Using installed Drogon ${Drogon_VERSION}")
 else()
@@ -46,24 +46,24 @@ endif()
 
 # --- Protocol (generated from ../protocol/proto) ----------------------------
 
-set(SWIM_PROTO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../protocol/proto)
-file(GLOB_RECURSE SWIM_PROTO_FILES CONFIGURE_DEPENDS ${SWIM_PROTO_DIR}/*.proto)
-set(SWIM_PROTO_OUT ${CMAKE_CURRENT_BINARY_DIR}/generated)
-file(MAKE_DIRECTORY ${SWIM_PROTO_OUT})
+set(TEMPO_PROTO_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../protocol/proto)
+file(GLOB_RECURSE TEMPO_PROTO_FILES CONFIGURE_DEPENDS ${TEMPO_PROTO_DIR}/*.proto)
+set(TEMPO_PROTO_OUT ${CMAKE_CURRENT_BINARY_DIR}/generated)
+file(MAKE_DIRECTORY ${TEMPO_PROTO_OUT})
 
-add_library(swim_proto STATIC)
+add_library(tempo_proto STATIC)
 protobuf_generate(
-  TARGET swim_proto
+  TARGET tempo_proto
   LANGUAGE cpp
-  PROTOS ${SWIM_PROTO_FILES}
-  IMPORT_DIRS ${SWIM_PROTO_DIR}
-  PROTOC_OUT_DIR ${SWIM_PROTO_OUT})
-target_include_directories(swim_proto PUBLIC ${SWIM_PROTO_OUT})
-target_link_libraries(swim_proto PUBLIC protobuf::libprotobuf)
+  PROTOS ${TEMPO_PROTO_FILES}
+  IMPORT_DIRS ${TEMPO_PROTO_DIR}
+  PROTOC_OUT_DIR ${TEMPO_PROTO_OUT})
+target_include_directories(tempo_proto PUBLIC ${TEMPO_PROTO_OUT})
+target_link_libraries(tempo_proto PUBLIC protobuf::libprotobuf)
 
 # --- Core library (everything except main, so tests can link it) -----------
 
-add_library(swim_core STATIC
+add_library(tempo_core STATIC
   src/common/proto_json.cpp
   src/domain/rules.cpp
   src/storage/database.cpp
@@ -81,28 +81,28 @@ add_library(swim_core STATIC
   src/api/routes_disciplines.cpp
   src/api/routes_clubs.cpp
   src/api/routes_participants.cpp)
-target_include_directories(swim_core PUBLIC src)
-target_link_libraries(swim_core PUBLIC swim_proto Drogon::Drogon SQLite::SQLite3)
-target_compile_definitions(swim_core PUBLIC SWIM_SERVER_VERSION="${PROJECT_VERSION}")
+target_include_directories(tempo_core PUBLIC src)
+target_link_libraries(tempo_core PUBLIC tempo_proto Drogon::Drogon SQLite::SQLite3)
+target_compile_definitions(tempo_core PUBLIC TEMPO_SERVER_VERSION="${PROJECT_VERSION}")
 if(MSVC)
-  target_compile_options(swim_core PRIVATE /W4)
+  target_compile_options(tempo_core PRIVATE /W4)
 else()
-  target_compile_options(swim_core PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(tempo_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-add_executable(swim_server src/main.cpp)
-target_link_libraries(swim_server PRIVATE swim_core)
+add_executable(tempo_server src/main.cpp)
+target_link_libraries(tempo_server PRIVATE tempo_core)
 
 # --- Tests -------------------------------------------------------------------
 
-if(SWIM_BUILD_TESTS)
+if(TEMPO_BUILD_TESTS)
   enable_testing()
-  add_executable(swim_tests
+  add_executable(tempo_tests
     tests/test_main.cpp
     tests/rules_test.cpp
     tests/store_test.cpp
     tests/participants_test.cpp
     tests/event_hub_test.cpp)
-  target_link_libraries(swim_tests PRIVATE swim_core)
-  add_test(NAME swim_tests COMMAND swim_tests)
+  target_link_libraries(tempo_tests PRIVATE tempo_core)
+  add_test(NAME tempo_tests COMMAND tempo_tests)
 endif()

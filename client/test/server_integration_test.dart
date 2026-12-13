@@ -1,6 +1,6 @@
-// Runs against a real server. Start one and set SWIM_SERVER, e.g.:
-//   server/build/swim_server --port 18080 --db /tmp/test.db &
-//   SWIM_SERVER=localhost:18080 flutter test test/server_integration_test.dart
+// Runs against a real server. Start one and set TEMPO_SERVER, e.g.:
+//   server/build/tempo_server --port 18080 --db /tmp/test.db &
+//   TEMPO_SERVER=localhost:18080 flutter test test/server_integration_test.dart
 @Tags(['integration'])
 library;
 
@@ -9,14 +9,14 @@ import 'dart:io';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swim_client/src/api/api_client.dart';
-import 'package:swim_client/src/api/event_stream.dart';
-import 'package:swim_client/src/connection/server_connection.dart';
-import 'package:swim_client/src/features/competition/competition_provider.dart';
-import 'package:swim_client/src/features/competitions/competitions_provider.dart';
-import 'package:swim_client/src/generated/swim/v1/api.pb.dart';
-import 'package:swim_client/src/generated/swim/v1/competition.pb.dart';
-import 'package:swim_client/src/generated/swim/v1/events.pb.dart';
+import 'package:tempo_client/src/api/api_client.dart';
+import 'package:tempo_client/src/api/event_stream.dart';
+import 'package:tempo_client/src/connection/server_connection.dart';
+import 'package:tempo_client/src/features/competition/competition_provider.dart';
+import 'package:tempo_client/src/features/competitions/competitions_provider.dart';
+import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/events.pb.dart';
 
 /// Polls [condition] until it is true or [timeout] expires.
 Future<void> eventually(bool Function() condition, {Duration timeout = const Duration(seconds: 3)}) async {
@@ -28,8 +28,8 @@ Future<void> eventually(bool Function() condition, {Duration timeout = const Dur
 }
 
 void main() {
-  final server = Platform.environment['SWIM_SERVER'];
-  final skip = server == null ? 'set SWIM_SERVER=host:port to run' : null;
+  final server = Platform.environment['TEMPO_SERVER'];
+  final skip = server == null ? 'set TEMPO_SERVER=host:port to run' : null;
 
   group('api', skip: skip, () {
     late ApiClient api;

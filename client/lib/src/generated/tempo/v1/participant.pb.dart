@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/participant.proto.
+// Generated from tempo/v1/participant.proto.
 
 // @dart = 3.3
 
@@ -48,7 +48,7 @@ class Club extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Club',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Club.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'id')
     ..aInt64(2, _omitFieldNames ? '' : 'competitionId')
@@ -151,7 +151,7 @@ class Participant extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Participant',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Participant.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'id')
     ..aInt64(2, _omitFieldNames ? '' : 'competitionId')

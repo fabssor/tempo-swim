@@ -4,9 +4,9 @@ import 'package:fixnum/fixnum.dart';
 import 'package:http/http.dart' as http;
 import 'package:protobuf/protobuf.dart';
 
-import '../generated/swim/v1/api.pb.dart';
-import '../generated/swim/v1/competition.pb.dart';
-import '../generated/swim/v1/participant.pb.dart';
+import '../generated/tempo/v1/api.pb.dart';
+import '../generated/tempo/v1/competition.pb.dart';
+import '../generated/tempo/v1/participant.pb.dart';
 
 /// Error returned by the server (or a network failure).
 class ApiException implements Exception {
@@ -22,7 +22,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// REST client for the swim server (`/api/v1/...`).
+/// REST client for the Tempo server (`/api/v1/...`).
 ///
 /// Bodies use the proto3 JSON mapping of the messages in `protocol/`.
 class ApiClient {

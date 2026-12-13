@@ -4,7 +4,7 @@
 
 #include <regex>
 
-namespace swim::domain {
+namespace tempo::domain {
 
 namespace {
 
@@ -102,4 +102,4 @@ void validateDate(const std::string& date)
     }
 }
 
-}  // namespace swim::domain
+}  // namespace tempo::domain

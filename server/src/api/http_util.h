@@ -12,7 +12,7 @@
 #include <optional>
 #include <string>
 
-namespace swim::api {
+namespace tempo::api {
 
 using drogon::HttpRequestPtr;
 using drogon::HttpResponsePtr;
@@ -64,4 +64,4 @@ std::optional<Message> parseBody(const HttpRequestPtr& request, const Callback& 
     return message;
 }
 
-}  // namespace swim::api
+}  // namespace tempo::api

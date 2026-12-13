@@ -5,7 +5,7 @@
 #include "api/routes.h"
 #include "events/event_hub.h"
 
-namespace swim::api {
+namespace tempo::api {
 
 namespace {
 
@@ -37,7 +37,7 @@ void registerServerRoutes(const ServerOptions& options, std::shared_ptr<storage:
             respond(callback, [&] {
                 v1::ServerInfo info;
                 info.set_server_name(options.serverName);
-                info.set_version(SWIM_SERVER_VERSION);
+                info.set_version(TEMPO_SERVER_VERSION);
                 info.set_instance_id(hub->instanceId());
                 info.set_revision(store->revision());
                 return jsonResponse(info);
@@ -74,4 +74,4 @@ void registerServerRoutes(const ServerOptions& options, std::shared_ptr<storage:
         {drogon::Get});
 }
 
-}  // namespace swim::api
+}  // namespace tempo::api

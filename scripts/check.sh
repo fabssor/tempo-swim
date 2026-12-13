@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every check that must pass before finishing work (see CLAUDE.md):
-#   1. server builds without warnings     2. swim_tests
+#   1. server builds without warnings     2. tempo_tests
 #   3. flutter analyze                    4. flutter test (unit and widget)
 #   5. integration tests against a temporary server with an empty database
 #
@@ -21,7 +21,7 @@ done
 configure_and_build "$SERVER_DIR/build" Debug
 
 step "Server unit tests"
-"$SERVER_DIR/build/swim_tests"
+"$SERVER_DIR/build/tempo_tests"
 
 cd "$CLIENT_DIR"
 step "flutter analyze"
@@ -35,12 +35,12 @@ if [[ $quick -eq 0 ]]; then
   tmp="$(mktemp -d)"
   port="$(free_port)"
   # Run from the temp dir: the server puts its upload folder in the working directory.
-  (cd "$tmp" && exec "$SERVER_DIR/build/swim_server" --host 127.0.0.1 --port "$port" \
+  (cd "$tmp" && exec "$SERVER_DIR/build/tempo_server" --host 127.0.0.1 --port "$port" \
       --db "$tmp/test.db" --name "check.sh") >"$tmp/server.log" 2>&1 &
   server_pid=$!
   trap 'kill $server_pid 2>/dev/null; wait $server_pid 2>/dev/null; rm -rf "$tmp"' EXIT
   wait_for_server "127.0.0.1:$port" || { cat "$tmp/server.log"; fail "test server did not start"; }
-  SWIM_SERVER="127.0.0.1:$port" SWIM_SERVER_BINARY="$SERVER_DIR/build/swim_server" \
+  TEMPO_SERVER="127.0.0.1:$port" TEMPO_SERVER_BINARY="$SERVER_DIR/build/tempo_server" \
     flutter test --tags integration
 fi
 

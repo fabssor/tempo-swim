@@ -1,4 +1,4 @@
-# Requirements: Swimming Competition Software
+# Requirements: Tempo (swimming competition software)
 
 Status: agreed scope for version 1. Last updated: 2026-12-12 (setup lock and age groups
 reordered after registration).

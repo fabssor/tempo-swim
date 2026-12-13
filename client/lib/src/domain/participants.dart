@@ -1,8 +1,8 @@
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/foundation.dart';
 
-import '../generated/swim/v1/competition.pb.dart';
-import '../generated/swim/v1/participant.pb.dart';
+import '../generated/tempo/v1/competition.pb.dart';
+import '../generated/tempo/v1/participant.pb.dart';
 import 'age_groups.dart';
 import '../l10n/app_localizations.dart';
 

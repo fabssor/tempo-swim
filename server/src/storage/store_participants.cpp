@@ -4,7 +4,7 @@
 #include <map>
 #include <set>
 
-namespace swim::storage {
+namespace tempo::storage {
 
 namespace {
 
@@ -370,4 +370,4 @@ v1::ImportParticipantsResponse Store::importParticipants(std::int64_t competitio
     });
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

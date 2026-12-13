@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:swim_client/src/l10n/l10n.dart';
+import 'package:tempo_client/src/l10n/l10n.dart';
 
 /// English texts, for tests of domain functions.
 final en = lookupAppLocalizations(const Locale('en'));

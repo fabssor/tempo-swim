@@ -3,7 +3,7 @@
 #include "api/http_util.h"
 #include "api/route_groups.h"
 
-namespace swim::api {
+namespace tempo::api {
 
 void registerRoutes(const ServerOptions& options, std::shared_ptr<storage::Store> store,
                     std::shared_ptr<events::EventHub> hub)
@@ -19,4 +19,4 @@ void registerRoutes(const ServerOptions& options, std::shared_ptr<storage::Store
     drogon::app().setCustom404Page(errorResponse(drogon::k404NotFound, "not_found", "unknown endpoint"));
 }
 
-}  // namespace swim::api
+}  // namespace tempo::api

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/disciplines.dart';
-import '../../generated/swim/v1/competition.pb.dart';
+import '../../generated/tempo/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/messages.dart';
 import '../../l10n/l10n.dart';

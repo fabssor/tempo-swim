@@ -8,7 +8,7 @@
 #include <string>
 #include <string_view>
 
-namespace swim::storage {
+namespace tempo::storage {
 
 template <typename Change>
 auto Store::write(Change&& change)
@@ -48,4 +48,4 @@ inline std::string trimmed(std::string_view s)
 
 }  // namespace detail
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

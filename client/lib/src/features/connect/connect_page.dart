@@ -11,9 +11,9 @@ import 'start_settings.dart';
 import '../../l10n/l10n.dart';
 
 /// Server address given at build time:
-/// `flutter run --dart-define=SWIM_SERVER=localhost:8080`. Fills in the
+/// `flutter run --dart-define=TEMPO_SERVER=localhost:8080`. Fills in the
 /// "Connect to server" form and connects once at startup.
-const _presetServer = String.fromEnvironment('SWIM_SERVER');
+const _presetServer = String.fromEnvironment('TEMPO_SERVER');
 
 /// Start page: open the data on this computer, or connect to a server
 /// elsewhere on the network. That a server also runs for the local data is an

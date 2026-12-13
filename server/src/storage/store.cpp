@@ -3,7 +3,7 @@
 #include "common/proto_json.h"
 #include "storage/migrations.h"
 
-namespace swim::storage {
+namespace tempo::storage {
 
 Store::Store(const std::string& databasePath) : db_(databasePath)
 {
@@ -44,4 +44,4 @@ void Store::writeAudit(std::int64_t revision, const ChangeContext& context, std:
     stmt.run();
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

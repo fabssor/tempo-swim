@@ -15,8 +15,8 @@ namespace {
 struct Config {
     std::string host = "0.0.0.0";
     std::uint16_t port = 8080;
-    std::string database = "swim.db";
-    std::string name = "Swim Competition Server";
+    std::string database = "tempo.db";
+    std::string name = "Tempo Server";
     std::size_t threads = 2;
     bool exitOnStdinEof = false;
 };
@@ -26,7 +26,7 @@ void printUsage(const char* program)
     std::cout << "Usage: " << program << " [options]\n"
               << "  --host <address>   listen address (default 0.0.0.0)\n"
               << "  --port <port>      listen port (default 8080)\n"
-              << "  --db <file>        SQLite database file (default swim.db)\n"
+              << "  --db <file>        SQLite database file (default tempo.db)\n"
               << "  --name <name>      server name shown to clients\n"
               << "  --threads <n>      I/O threads (default 2)\n"
               << "  --exit-on-stdin-eof  stop when stdin is closed (used when the app starts\n"
@@ -93,18 +93,18 @@ int main(int argc, char** argv)
 {
     const auto config = parseArgs(argc, argv);
 
-    std::shared_ptr<swim::storage::Store> store;
+    std::shared_ptr<tempo::storage::Store> store;
     try {
-        store = std::make_shared<swim::storage::Store>(config.database);
+        store = std::make_shared<tempo::storage::Store>(config.database);
     } catch (const std::exception& e) {
         std::cerr << "cannot open database: " << e.what() << "\n";
         return 1;
     }
 
-    auto hub = std::make_shared<swim::events::EventHub>(randomInstanceId(), store->revision());
-    store->setCommitListener([hub](const swim::v1::Event& event) { hub->publish(event); });
+    auto hub = std::make_shared<tempo::events::EventHub>(randomInstanceId(), store->revision());
+    store->setCommitListener([hub](const tempo::v1::Event& event) { hub->publish(event); });
 
-    swim::api::registerRoutes({config.name}, store, hub);
+    tempo::api::registerRoutes({config.name}, store, hub);
 
     auto& app = drogon::app();
     app.addListener(config.host, config.port)
@@ -132,7 +132,7 @@ int main(int argc, char** argv)
         }).detach();
     }
 
-    LOG_INFO << "Swim server " << SWIM_SERVER_VERSION << " listening on " << config.host << ":" << config.port
+    LOG_INFO << "Tempo server " << TEMPO_SERVER_VERSION << " listening on " << config.host << ":" << config.port
              << ", database " << config.database << ", revision " << store->revision();
     app.run();
     return 0;

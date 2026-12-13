@@ -8,7 +8,7 @@
 struct sqlite3;
 struct sqlite3_stmt;
 
-namespace swim::storage {
+namespace tempo::storage {
 
 class DatabaseError : public std::runtime_error {
 public:
@@ -76,4 +76,4 @@ private:
     bool finished_ = false;
 };
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

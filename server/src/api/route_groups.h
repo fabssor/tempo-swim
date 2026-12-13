@@ -4,7 +4,7 @@
 
 #include <memory>
 
-namespace swim {
+namespace tempo {
 namespace storage {
 class Store;
 }
@@ -24,4 +24,4 @@ void registerClubRoutes(std::shared_ptr<storage::Store> store);
 void registerParticipantRoutes(std::shared_ptr<storage::Store> store);
 
 }  // namespace api
-}  // namespace swim
+}  // namespace tempo

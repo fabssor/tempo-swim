@@ -4,13 +4,13 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:swim_client/src/api/api_client.dart';
-import 'package:swim_client/src/features/participants/participants_provider.dart';
+import 'package:tempo_client/src/api/api_client.dart';
+import 'package:tempo_client/src/features/participants/participants_provider.dart';
 
 /// An API client whose server knows no route at all, like a server built
 /// before the routes this app uses.
 ApiClient outdatedServer() => ApiClient(
-      Uri.parse('http://swim.test'),
+      Uri.parse('http://tempo.test'),
       clientName: 'test',
       httpClient: MockClient((_) async => http.Response(
             jsonEncode({'code': 'not_found', 'message': ApiClient.unknownEndpointMessage}),
@@ -30,7 +30,7 @@ void main() {
   });
 
   test('other 404s keep the server message', () async {
-    final api = ApiClient(Uri.parse('http://swim.test'),
+    final api = ApiClient(Uri.parse('http://tempo.test'),
         clientName: 'test',
         httpClient: MockClient((_) async =>
             http.Response(jsonEncode({'code': 'not_found', 'message': 'competition 7 not found'}), 404)));

@@ -3,7 +3,7 @@
 #include "api/http_util.h"
 #include "api/route_groups.h"
 
-namespace swim::api {
+namespace tempo::api {
 
 void registerCompetitionRoutes(std::shared_ptr<storage::Store> store)
 {
@@ -76,4 +76,4 @@ void registerCompetitionRoutes(std::shared_ptr<storage::Store> store)
         {drogon::Put});
 }
 
-}  // namespace swim::api
+}  // namespace tempo::api

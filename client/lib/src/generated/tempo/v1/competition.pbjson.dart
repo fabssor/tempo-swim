@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/competition.proto.
+// Generated from tempo/v1/competition.proto.
 
 // @dart = 3.3
 
@@ -48,7 +48,7 @@ const Competition$json = {
       '3': 6,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.AgeGroup',
+      '6': '.tempo.v1.AgeGroup',
       '10': 'ageGroups'
     },
   ],
@@ -58,8 +58,8 @@ const Competition$json = {
 final $typed_data.Uint8List competitionDescriptor = $convert.base64Decode(
     'CgtDb21wZXRpdGlvbhIOCgJpZBgBIAEoA1ICaWQSEgoEbmFtZRgCIAEoCVIEbmFtZRISCgRkYX'
     'RlGAMgASgJUgRkYXRlEhoKCGxvY2F0aW9uGAQgASgJUghsb2NhdGlvbhIaCghyZXZpc2lvbhgF'
-    'IAEoA1IIcmV2aXNpb24SMAoKYWdlX2dyb3VwcxgGIAMoCzIRLnN3aW0udjEuQWdlR3JvdXBSCW'
-    'FnZUdyb3Vwcw==');
+    'IAEoA1IIcmV2aXNpb24SMQoKYWdlX2dyb3VwcxgGIAMoCzISLnRlbXBvLnYxLkFnZUdyb3VwUg'
+    'lhZ2VHcm91cHM=');
 
 @$core.Deprecated('Use ageGroupDescriptor instead')
 const AgeGroup$json = {
@@ -107,7 +107,7 @@ const Discipline$json = {
       '3': 4,
       '4': 1,
       '5': 14,
-      '6': '.swim.v1.Stroke',
+      '6': '.tempo.v1.Stroke',
       '10': 'stroke'
     },
     {'1': 'lane_count', '3': 5, '4': 1, '5': 5, '10': 'laneCount'},
@@ -119,7 +119,7 @@ const Discipline$json = {
 /// Descriptor for `Discipline`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List disciplineDescriptor = $convert.base64Decode(
     'CgpEaXNjaXBsaW5lEg4KAmlkGAEgASgDUgJpZBIlCg5jb21wZXRpdGlvbl9pZBgCIAEoA1INY2'
-    '9tcGV0aXRpb25JZBIdCgpkaXN0YW5jZV9tGAMgASgFUglkaXN0YW5jZU0SJwoGc3Ryb2tlGAQg'
-    'ASgOMg8uc3dpbS52MS5TdHJva2VSBnN0cm9rZRIdCgpsYW5lX2NvdW50GAUgASgFUglsYW5lQ2'
-    '91bnQSGgoIcG9zaXRpb24YBiABKAVSCHBvc2l0aW9uEhoKCHJldmlzaW9uGAcgASgDUghyZXZp'
-    'c2lvbg==');
+    '9tcGV0aXRpb25JZBIdCgpkaXN0YW5jZV9tGAMgASgFUglkaXN0YW5jZU0SKAoGc3Ryb2tlGAQg'
+    'ASgOMhAudGVtcG8udjEuU3Ryb2tlUgZzdHJva2USHQoKbGFuZV9jb3VudBgFIAEoBVIJbGFuZU'
+    'NvdW50EhoKCHBvc2l0aW9uGAYgASgFUghwb3NpdGlvbhIaCghyZXZpc2lvbhgHIAEoA1IIcmV2'
+    'aXNpb24=');

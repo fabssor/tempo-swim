@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:swim_client/src/domain/age_groups.dart';
-import 'package:swim_client/src/domain/dates.dart';
-import 'package:swim_client/src/domain/disciplines.dart';
-import 'package:swim_client/src/generated/swim/v1/competition.pb.dart';
-import 'package:swim_client/src/l10n/l10n.dart';
-import 'package:swim_client/src/widgets/messages.dart';
+import 'package:tempo_client/src/domain/age_groups.dart';
+import 'package:tempo_client/src/domain/dates.dart';
+import 'package:tempo_client/src/domain/disciplines.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/l10n/l10n.dart';
+import 'package:tempo_client/src/widgets/messages.dart';
 
 void main() {
   final de = lookupAppLocalizations(const Locale('de'));

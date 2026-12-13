@@ -1,3 +1,3 @@
-# swim_client
+# tempo_client
 
-Flutter client of the swim competition software. See the [main README](../README.md).
+Flutter client of Tempo, the swim competition software. See the [main README](../README.md).

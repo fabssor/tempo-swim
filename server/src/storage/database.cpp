@@ -4,7 +4,7 @@
 
 #include <string>
 
-namespace swim::storage {
+namespace tempo::storage {
 
 namespace {
 
@@ -157,4 +157,4 @@ void Transaction::commit()
     finished_ = true;
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

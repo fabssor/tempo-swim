@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Swim Competition",
+  "appTitle": "Tempo",
   "dateFormat": "d MMM y",
   "@dateFormat": {
     "description": "intl DateFormat pattern for dates, e.g. 17 May 2026."

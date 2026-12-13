@@ -1,6 +1,6 @@
 // Starts the real server program the way the app does for "On this computer".
-// Needs a built server; set SWIM_SERVER_BINARY, e.g.:
-//   SWIM_SERVER_BINARY=../server/build/swim_server flutter test test/local_server_integration_test.dart
+// Needs a built server; set TEMPO_SERVER_BINARY, e.g.:
+//   TEMPO_SERVER_BINARY=../server/build/tempo_server flutter test test/local_server_integration_test.dart
 @Tags(['integration'])
 library;
 
@@ -8,16 +8,16 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:swim_client/src/connection/local_server.dart';
+import 'package:tempo_client/src/connection/local_server.dart';
 
 void main() {
-  final binary = Platform.environment['SWIM_SERVER_BINARY'];
-  final skip = binary == null ? 'set SWIM_SERVER_BINARY to run' : null;
+  final binary = Platform.environment['TEMPO_SERVER_BINARY'];
+  final skip = binary == null ? 'set TEMPO_SERVER_BINARY to run' : null;
 
   group('local server', skip: skip, () {
     late Directory folder;
 
-    setUp(() => folder = Directory.systemTemp.createTempSync('swim_local_'));
+    setUp(() => folder = Directory.systemTemp.createTempSync('tempo_local_'));
     tearDown(() => folder.deleteSync(recursive: true));
 
     test('starts on loopback with the database in the folder and stops cleanly', () async {

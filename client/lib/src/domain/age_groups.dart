@@ -1,4 +1,4 @@
-import '../generated/swim/v1/competition.pb.dart';
+import '../generated/tempo/v1/competition.pb.dart';
 import '../l10n/app_localizations.dart';
 
 /// Settings of the automatic age group generation.

@@ -2,7 +2,7 @@
 
 #include <google/protobuf/util/json_util.h>
 
-namespace swim {
+namespace tempo {
 
 std::string toJson(const google::protobuf::Message& message)
 {
@@ -29,4 +29,4 @@ bool fromJson(std::string_view json, google::protobuf::Message& message, std::st
     return true;
 }
 
-}  // namespace swim
+}  // namespace tempo

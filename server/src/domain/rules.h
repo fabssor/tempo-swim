@@ -1,17 +1,17 @@
 #pragma once
 
 // Validation rules of the competition setup. Pure functions without storage
-// or HTTP dependencies; they throw swim::ValidationError.
+// or HTTP dependencies; they throw tempo::ValidationError.
 
-#include "swim/v1/competition.pb.h"
-#include "swim/v1/participant.pb.h"
+#include "tempo/v1/competition.pb.h"
+#include "tempo/v1/participant.pb.h"
 
 #include <google/protobuf/repeated_ptr_field.h>
 
 #include <cstddef>
 #include <string>
 
-namespace swim::domain {
+namespace tempo::domain {
 
 inline constexpr int kMaxAge = 150;
 inline constexpr int kMaxDistanceM = 10000;
@@ -39,4 +39,4 @@ void validateClubName(const std::string& name);
 // ISO date YYYY-MM-DD or empty.
 void validateDate(const std::string& date);
 
-}  // namespace swim::domain
+}  // namespace tempo::domain

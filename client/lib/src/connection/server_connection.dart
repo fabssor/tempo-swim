@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../api/event_stream.dart';
-import '../generated/swim/v1/api.pb.dart';
+import '../generated/tempo/v1/api.pb.dart';
 import 'local_server.dart';
 
 enum ConnectionStatus { disconnected, connecting, connected, reconnecting }
 
-/// State of the connection to one swim server.
+/// State of the connection to one Tempo server.
 @immutable
 class ServerConnection {
   const ServerConnection({

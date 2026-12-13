@@ -5,7 +5,7 @@
 #include <string>
 #include <string_view>
 
-namespace swim {
+namespace tempo {
 
 // Serializes a message using the proto3 JSON mapping (lowerCamelCase names).
 std::string toJson(const google::protobuf::Message& message);
@@ -15,4 +15,4 @@ std::string toJson(const google::protobuf::Message& message);
 // on invalid input.
 bool fromJson(std::string_view json, google::protobuf::Message& message, std::string* error = nullptr);
 
-}  // namespace swim
+}  // namespace tempo

@@ -2,14 +2,14 @@
 
 #include <drogon/drogon_test.h>
 
-using swim::NotFoundError;
-using swim::ValidationError;
-using swim::storage::Store;
-namespace v1 = swim::v1;
+using tempo::NotFoundError;
+using tempo::ValidationError;
+using tempo::storage::Store;
+namespace v1 = tempo::v1;
 
 namespace {
 
-const swim::storage::ChangeContext kCtx{"test"};
+const tempo::storage::ChangeContext kCtx{"test"};
 
 std::int64_t newCompetition(Store& store, const std::string& name = "Meet")
 {

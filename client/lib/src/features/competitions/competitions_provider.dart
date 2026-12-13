@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_client.dart';
 import '../../connection/live_notifier.dart';
-import '../../generated/swim/v1/api.pb.dart';
-import '../../generated/swim/v1/competition.pb.dart';
-import '../../generated/swim/v1/events.pb.dart';
+import '../../generated/tempo/v1/api.pb.dart';
+import '../../generated/tempo/v1/competition.pb.dart';
+import '../../generated/tempo/v1/events.pb.dart';
 
 /// All competitions on the server, newest first, kept live.
 final competitionsProvider =

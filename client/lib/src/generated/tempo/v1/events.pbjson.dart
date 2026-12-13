@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/events.proto.
+// Generated from tempo/v1/events.proto.
 
 // @dart = 3.3
 
@@ -25,7 +25,7 @@ const Event$json = {
       '3': 10,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.Hello',
+      '6': '.tempo.v1.Hello',
       '9': 0,
       '10': 'hello'
     },
@@ -34,7 +34,7 @@ const Event$json = {
       '3': 11,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.ResyncRequired',
+      '6': '.tempo.v1.ResyncRequired',
       '9': 0,
       '10': 'resyncRequired'
     },
@@ -43,7 +43,7 @@ const Event$json = {
       '3': 20,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.CompetitionChanged',
+      '6': '.tempo.v1.CompetitionChanged',
       '9': 0,
       '10': 'competitionChanged'
     },
@@ -52,7 +52,7 @@ const Event$json = {
       '3': 21,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.CompetitionDeleted',
+      '6': '.tempo.v1.CompetitionDeleted',
       '9': 0,
       '10': 'competitionDeleted'
     },
@@ -61,7 +61,7 @@ const Event$json = {
       '3': 30,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.DisciplineChanged',
+      '6': '.tempo.v1.DisciplineChanged',
       '9': 0,
       '10': 'disciplineChanged'
     },
@@ -70,7 +70,7 @@ const Event$json = {
       '3': 31,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.DisciplineDeleted',
+      '6': '.tempo.v1.DisciplineDeleted',
       '9': 0,
       '10': 'disciplineDeleted'
     },
@@ -79,7 +79,7 @@ const Event$json = {
       '3': 32,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.DisciplinesReordered',
+      '6': '.tempo.v1.DisciplinesReordered',
       '9': 0,
       '10': 'disciplinesReordered'
     },
@@ -88,7 +88,7 @@ const Event$json = {
       '3': 40,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.ClubChanged',
+      '6': '.tempo.v1.ClubChanged',
       '9': 0,
       '10': 'clubChanged'
     },
@@ -97,7 +97,7 @@ const Event$json = {
       '3': 41,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.ClubDeleted',
+      '6': '.tempo.v1.ClubDeleted',
       '9': 0,
       '10': 'clubDeleted'
     },
@@ -106,7 +106,7 @@ const Event$json = {
       '3': 50,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.ParticipantChanged',
+      '6': '.tempo.v1.ParticipantChanged',
       '9': 0,
       '10': 'participantChanged'
     },
@@ -115,7 +115,7 @@ const Event$json = {
       '3': 51,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.ParticipantDeleted',
+      '6': '.tempo.v1.ParticipantDeleted',
       '9': 0,
       '10': 'participantDeleted'
     },
@@ -124,7 +124,7 @@ const Event$json = {
       '3': 52,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.ParticipantsImported',
+      '6': '.tempo.v1.ParticipantsImported',
       '9': 0,
       '10': 'participantsImported'
     },
@@ -136,23 +136,23 @@ const Event$json = {
 
 /// Descriptor for `Event`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List eventDescriptor = $convert.base64Decode(
-    'CgVFdmVudBIaCghyZXZpc2lvbhgBIAEoA1IIcmV2aXNpb24SJgoFaGVsbG8YCiABKAsyDi5zd2'
-    'ltLnYxLkhlbGxvSABSBWhlbGxvEkIKD3Jlc3luY19yZXF1aXJlZBgLIAEoCzIXLnN3aW0udjEu'
-    'UmVzeW5jUmVxdWlyZWRIAFIOcmVzeW5jUmVxdWlyZWQSTgoTY29tcGV0aXRpb25fY2hhbmdlZB'
-    'gUIAEoCzIbLnN3aW0udjEuQ29tcGV0aXRpb25DaGFuZ2VkSABSEmNvbXBldGl0aW9uQ2hhbmdl'
-    'ZBJOChNjb21wZXRpdGlvbl9kZWxldGVkGBUgASgLMhsuc3dpbS52MS5Db21wZXRpdGlvbkRlbG'
-    'V0ZWRIAFISY29tcGV0aXRpb25EZWxldGVkEksKEmRpc2NpcGxpbmVfY2hhbmdlZBgeIAEoCzIa'
-    'LnN3aW0udjEuRGlzY2lwbGluZUNoYW5nZWRIAFIRZGlzY2lwbGluZUNoYW5nZWQSSwoSZGlzY2'
-    'lwbGluZV9kZWxldGVkGB8gASgLMhouc3dpbS52MS5EaXNjaXBsaW5lRGVsZXRlZEgAUhFkaXNj'
-    'aXBsaW5lRGVsZXRlZBJUChVkaXNjaXBsaW5lc19yZW9yZGVyZWQYICABKAsyHS5zd2ltLnYxLk'
-    'Rpc2NpcGxpbmVzUmVvcmRlcmVkSABSFGRpc2NpcGxpbmVzUmVvcmRlcmVkEjkKDGNsdWJfY2hh'
-    'bmdlZBgoIAEoCzIULnN3aW0udjEuQ2x1YkNoYW5nZWRIAFILY2x1YkNoYW5nZWQSOQoMY2x1Yl'
-    '9kZWxldGVkGCkgASgLMhQuc3dpbS52MS5DbHViRGVsZXRlZEgAUgtjbHViRGVsZXRlZBJOChNw'
-    'YXJ0aWNpcGFudF9jaGFuZ2VkGDIgASgLMhsuc3dpbS52MS5QYXJ0aWNpcGFudENoYW5nZWRIAF'
-    'IScGFydGljaXBhbnRDaGFuZ2VkEk4KE3BhcnRpY2lwYW50X2RlbGV0ZWQYMyABKAsyGy5zd2lt'
-    'LnYxLlBhcnRpY2lwYW50RGVsZXRlZEgAUhJwYXJ0aWNpcGFudERlbGV0ZWQSVAoVcGFydGljaX'
-    'BhbnRzX2ltcG9ydGVkGDQgASgLMh0uc3dpbS52MS5QYXJ0aWNpcGFudHNJbXBvcnRlZEgAUhRw'
-    'YXJ0aWNpcGFudHNJbXBvcnRlZEIJCgdwYXlsb2Fk');
+    'CgVFdmVudBIaCghyZXZpc2lvbhgBIAEoA1IIcmV2aXNpb24SJwoFaGVsbG8YCiABKAsyDy50ZW'
+    '1wby52MS5IZWxsb0gAUgVoZWxsbxJDCg9yZXN5bmNfcmVxdWlyZWQYCyABKAsyGC50ZW1wby52'
+    'MS5SZXN5bmNSZXF1aXJlZEgAUg5yZXN5bmNSZXF1aXJlZBJPChNjb21wZXRpdGlvbl9jaGFuZ2'
+    'VkGBQgASgLMhwudGVtcG8udjEuQ29tcGV0aXRpb25DaGFuZ2VkSABSEmNvbXBldGl0aW9uQ2hh'
+    'bmdlZBJPChNjb21wZXRpdGlvbl9kZWxldGVkGBUgASgLMhwudGVtcG8udjEuQ29tcGV0aXRpb2'
+    '5EZWxldGVkSABSEmNvbXBldGl0aW9uRGVsZXRlZBJMChJkaXNjaXBsaW5lX2NoYW5nZWQYHiAB'
+    'KAsyGy50ZW1wby52MS5EaXNjaXBsaW5lQ2hhbmdlZEgAUhFkaXNjaXBsaW5lQ2hhbmdlZBJMCh'
+    'JkaXNjaXBsaW5lX2RlbGV0ZWQYHyABKAsyGy50ZW1wby52MS5EaXNjaXBsaW5lRGVsZXRlZEgA'
+    'UhFkaXNjaXBsaW5lRGVsZXRlZBJVChVkaXNjaXBsaW5lc19yZW9yZGVyZWQYICABKAsyHi50ZW'
+    '1wby52MS5EaXNjaXBsaW5lc1Jlb3JkZXJlZEgAUhRkaXNjaXBsaW5lc1Jlb3JkZXJlZBI6Cgxj'
+    'bHViX2NoYW5nZWQYKCABKAsyFS50ZW1wby52MS5DbHViQ2hhbmdlZEgAUgtjbHViQ2hhbmdlZB'
+    'I6CgxjbHViX2RlbGV0ZWQYKSABKAsyFS50ZW1wby52MS5DbHViRGVsZXRlZEgAUgtjbHViRGVs'
+    'ZXRlZBJPChNwYXJ0aWNpcGFudF9jaGFuZ2VkGDIgASgLMhwudGVtcG8udjEuUGFydGljaXBhbn'
+    'RDaGFuZ2VkSABSEnBhcnRpY2lwYW50Q2hhbmdlZBJPChNwYXJ0aWNpcGFudF9kZWxldGVkGDMg'
+    'ASgLMhwudGVtcG8udjEuUGFydGljaXBhbnREZWxldGVkSABSEnBhcnRpY2lwYW50RGVsZXRlZB'
+    'JVChVwYXJ0aWNpcGFudHNfaW1wb3J0ZWQYNCABKAsyHi50ZW1wby52MS5QYXJ0aWNpcGFudHNJ'
+    'bXBvcnRlZEgAUhRwYXJ0aWNpcGFudHNJbXBvcnRlZEIJCgdwYXlsb2Fk');
 
 @$core.Deprecated('Use helloDescriptor instead')
 const Hello$json = {
@@ -186,7 +186,7 @@ const CompetitionChanged$json = {
       '3': 1,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.Competition',
+      '6': '.tempo.v1.Competition',
       '10': 'competition'
     },
   ],
@@ -194,8 +194,8 @@ const CompetitionChanged$json = {
 
 /// Descriptor for `CompetitionChanged`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List competitionChangedDescriptor = $convert.base64Decode(
-    'ChJDb21wZXRpdGlvbkNoYW5nZWQSNgoLY29tcGV0aXRpb24YASABKAsyFC5zd2ltLnYxLkNvbX'
-    'BldGl0aW9uUgtjb21wZXRpdGlvbg==');
+    'ChJDb21wZXRpdGlvbkNoYW5nZWQSNwoLY29tcGV0aXRpb24YASABKAsyFS50ZW1wby52MS5Db2'
+    '1wZXRpdGlvblILY29tcGV0aXRpb24=');
 
 @$core.Deprecated('Use competitionDeletedDescriptor instead')
 const CompetitionDeleted$json = {
@@ -219,7 +219,7 @@ const DisciplineChanged$json = {
       '3': 1,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.Discipline',
+      '6': '.tempo.v1.Discipline',
       '10': 'discipline'
     },
   ],
@@ -227,8 +227,8 @@ const DisciplineChanged$json = {
 
 /// Descriptor for `DisciplineChanged`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List disciplineChangedDescriptor = $convert.base64Decode(
-    'ChFEaXNjaXBsaW5lQ2hhbmdlZBIzCgpkaXNjaXBsaW5lGAEgASgLMhMuc3dpbS52MS5EaXNjaX'
-    'BsaW5lUgpkaXNjaXBsaW5l');
+    'ChFEaXNjaXBsaW5lQ2hhbmdlZBI0CgpkaXNjaXBsaW5lGAEgASgLMhQudGVtcG8udjEuRGlzY2'
+    'lwbGluZVIKZGlzY2lwbGluZQ==');
 
 @$core.Deprecated('Use disciplineDeletedDescriptor instead')
 const DisciplineDeleted$json = {
@@ -262,13 +262,13 @@ final $typed_data.Uint8List disciplinesReorderedDescriptor = $convert.base64Deco
 const ClubChanged$json = {
   '1': 'ClubChanged',
   '2': [
-    {'1': 'club', '3': 1, '4': 1, '5': 11, '6': '.swim.v1.Club', '10': 'club'},
+    {'1': 'club', '3': 1, '4': 1, '5': 11, '6': '.tempo.v1.Club', '10': 'club'},
   ],
 };
 
 /// Descriptor for `ClubChanged`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List clubChangedDescriptor = $convert.base64Decode(
-    'CgtDbHViQ2hhbmdlZBIhCgRjbHViGAEgASgLMg0uc3dpbS52MS5DbHViUgRjbHVi');
+    'CgtDbHViQ2hhbmdlZBIiCgRjbHViGAEgASgLMg4udGVtcG8udjEuQ2x1YlIEY2x1Yg==');
 
 @$core.Deprecated('Use clubDeletedDescriptor instead')
 const ClubDeleted$json = {
@@ -293,7 +293,7 @@ const ParticipantChanged$json = {
       '3': 1,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.Participant',
+      '6': '.tempo.v1.Participant',
       '10': 'participant'
     },
   ],
@@ -301,8 +301,8 @@ const ParticipantChanged$json = {
 
 /// Descriptor for `ParticipantChanged`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List participantChangedDescriptor = $convert.base64Decode(
-    'ChJQYXJ0aWNpcGFudENoYW5nZWQSNgoLcGFydGljaXBhbnQYASABKAsyFC5zd2ltLnYxLlBhcn'
-    'RpY2lwYW50UgtwYXJ0aWNpcGFudA==');
+    'ChJQYXJ0aWNpcGFudENoYW5nZWQSNwoLcGFydGljaXBhbnQYASABKAsyFS50ZW1wby52MS5QYX'
+    'J0aWNpcGFudFILcGFydGljaXBhbnQ=');
 
 @$core.Deprecated('Use participantDeletedDescriptor instead')
 const ParticipantDeleted$json = {
@@ -328,7 +328,7 @@ const ParticipantsImported$json = {
       '3': 2,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Club',
+      '6': '.tempo.v1.Club',
       '10': 'clubs'
     },
     {
@@ -336,7 +336,7 @@ const ParticipantsImported$json = {
       '3': 3,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Participant',
+      '6': '.tempo.v1.Participant',
       '10': 'participants'
     },
   ],
@@ -345,5 +345,5 @@ const ParticipantsImported$json = {
 /// Descriptor for `ParticipantsImported`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List participantsImportedDescriptor = $convert.base64Decode(
     'ChRQYXJ0aWNpcGFudHNJbXBvcnRlZBIlCg5jb21wZXRpdGlvbl9pZBgBIAEoA1INY29tcGV0aX'
-    'Rpb25JZBIjCgVjbHVicxgCIAMoCzINLnN3aW0udjEuQ2x1YlIFY2x1YnMSOAoMcGFydGljaXBh'
-    'bnRzGAMgAygLMhQuc3dpbS52MS5QYXJ0aWNpcGFudFIMcGFydGljaXBhbnRz');
+    'Rpb25JZBIkCgVjbHVicxgCIAMoCzIOLnRlbXBvLnYxLkNsdWJSBWNsdWJzEjkKDHBhcnRpY2lw'
+    'YW50cxgDIAMoCzIVLnRlbXBvLnYxLlBhcnRpY2lwYW50UgxwYXJ0aWNpcGFudHM=');

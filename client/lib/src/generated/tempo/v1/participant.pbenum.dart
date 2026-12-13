@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/participant.proto.
+// Generated from tempo/v1/participant.proto.
 
 // @dart = 3.3
 

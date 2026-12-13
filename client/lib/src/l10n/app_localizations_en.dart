@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Swim Competition';
+  String get appTitle => 'Tempo';
 
   @override
   String get dateFormat => 'd MMM y';

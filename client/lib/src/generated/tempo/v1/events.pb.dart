@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/events.proto.
+// Generated from tempo/v1/events.proto.
 
 // @dart = 3.3
 
@@ -107,7 +107,7 @@ class Event extends $pb.GeneratedMessage {
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Event',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Event.$_createMessage)
     ..oo(0, [10, 11, 20, 21, 30, 31, 32, 40, 41, 50, 51, 52])
     ..aInt64(1, _omitFieldNames ? '' : 'revision')
@@ -354,7 +354,7 @@ class Hello extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Hello',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Hello.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'instanceId')
     ..aInt64(2, _omitFieldNames ? '' : 'revision')
@@ -415,7 +415,7 @@ class ResyncRequired extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ResyncRequired',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ResyncRequired.$_createMessage)
     ..hasRequiredFields = false;
 
@@ -463,7 +463,7 @@ class CompetitionChanged extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CompetitionChanged',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: CompetitionChanged.$_createMessage)
     ..aOM<$0.Competition>(1, _omitFieldNames ? '' : 'competition',
         subBuilder: $0.Competition.$_createMessage)
@@ -524,7 +524,7 @@ class CompetitionDeleted extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'CompetitionDeleted',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: CompetitionDeleted.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
     ..hasRequiredFields = false;
@@ -582,7 +582,7 @@ class DisciplineChanged extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DisciplineChanged',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: DisciplineChanged.$_createMessage)
     ..aOM<$0.Discipline>(1, _omitFieldNames ? '' : 'discipline',
         subBuilder: $0.Discipline.$_createMessage)
@@ -644,7 +644,7 @@ class DisciplineDeleted extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DisciplineDeleted',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: DisciplineDeleted.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
     ..aInt64(2, _omitFieldNames ? '' : 'disciplineId')
@@ -714,7 +714,7 @@ class DisciplinesReordered extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'DisciplinesReordered',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: DisciplinesReordered.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
     ..p<$fixnum.Int64>(
@@ -778,7 +778,7 @@ class ClubChanged extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ClubChanged',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ClubChanged.$_createMessage)
     ..aOM<$1.Club>(1, _omitFieldNames ? '' : 'club',
         subBuilder: $1.Club.$_createMessage)
@@ -840,7 +840,7 @@ class ClubDeleted extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ClubDeleted',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ClubDeleted.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
     ..aInt64(2, _omitFieldNames ? '' : 'clubId')
@@ -908,7 +908,7 @@ class ParticipantChanged extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ParticipantChanged',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ParticipantChanged.$_createMessage)
     ..aOM<$1.Participant>(1, _omitFieldNames ? '' : 'participant',
         subBuilder: $1.Participant.$_createMessage)
@@ -970,7 +970,7 @@ class ParticipantDeleted extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ParticipantDeleted',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ParticipantDeleted.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
     ..aInt64(2, _omitFieldNames ? '' : 'participantId')
@@ -1043,7 +1043,7 @@ class ParticipantsImported extends $pb.GeneratedMessage {
 
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'ParticipantsImported',
-      package: const $pb.PackageName(_omitMessageNames ? '' : 'swim.v1'),
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ParticipantsImported.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
     ..pPM<$1.Club>(2, _omitFieldNames ? '' : 'clubs',

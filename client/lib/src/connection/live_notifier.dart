@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
-import '../generated/swim/v1/events.pb.dart';
+import '../generated/tempo/v1/events.pb.dart';
 import 'server_connection.dart';
 
 /// Base class for server data that is loaded once over REST and then kept

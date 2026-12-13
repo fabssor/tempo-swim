@@ -1,8 +1,9 @@
-# Swim Competition
+# Tempo
 
-Software to organize and run swimming competitions: registration, heats and lanes,
-manual time entry and live leaderboards. One server holds the data; any number of
-clients on the local network connect to it and see changes live.
+Tempo (**T**imes, **E**ntries, **M**eets, **P**lacings, **O**verall ranking) is software to
+organize and run swimming competitions: registration, heats and lanes, manual time entry
+and live leaderboards. One server holds the data; any number of clients on the local
+network connect to it and see changes live.
 
 See [docs/requirements.md](docs/requirements.md) for the agreed scope.
 
@@ -10,7 +11,7 @@ See [docs/requirements.md](docs/requirements.md) for the agreed scope.
 
 | Folder | Content |
 |---|---|
-| `protocol/` | Protobuf schema shared by server and client (`proto/swim/v1/*.proto`) |
+| `protocol/` | Protobuf schema shared by server and client (`proto/tempo/v1/*.proto`) |
 | `server/` | C++20 server: Drogon (HTTP + server-sent events), SQLite |
 | `client/` | Flutter app (Linux and Windows desktop; web later), Riverpod for state |
 | `docs/` | Requirements and design notes |
@@ -49,7 +50,7 @@ See [docs/requirements.md](docs/requirements.md) for the agreed scope.
 | `PUT /api/v1/participants/{id}/disciplines` | Set the disciplines a participant is registered for |
 | `POST /api/v1/competitions/{id}/participant-import` | Copy participants from another competition |
 
-Request and response messages are defined in `protocol/proto/swim/v1/api.proto`, events in
+Request and response messages are defined in `protocol/proto/tempo/v1/api.proto`, events in
 `events.proto`. Errors return `ErrorResponse` with code `invalid_argument` /
 `invalid_json` (400), `not_found` (404) or `internal` (500).
 
@@ -57,15 +58,15 @@ Request and response messages are defined in `protocol/proto/swim/v1/api.proto`,
 
 The client never presents itself as "starting a server". The start page offers:
 
-- **On this computer**: choose a data folder (remembered; the database is `swim.db`
-  inside it). The client starts the bundled `swim_server` for it and stops it on close.
+- **On this computer**: choose a data folder (remembered; the database is `tempo.db`
+  inside it). The client starts the bundled `tempo_server` for it and stops it on close.
   *Allow other devices to connect* off: the server listens on `127.0.0.1` on a random
   free port, so only this PC can open the data. On: it listens on all interfaces on
   port 8080, and the app bar shows the address other devices enter.
 - **Connect to server**: host and port of a server elsewhere on the network.
 
-The client looks for `swim_server` (`.exe` on Windows) next to its executable or one
-folder up (as in `dist/linux/`), or at `SWIM_SERVER_BINARY` given via `--dart-define`.
+The client looks for `tempo_server` (`.exe` on Windows) next to its executable or one
+folder up (as in `dist/linux/`), or at `TEMPO_SERVER_BINARY` given via `--dart-define`.
 It starts the server with `--exit-on-stdin-eof`, so the server also stops if the app
 crashes.
 
@@ -74,10 +75,10 @@ crashes.
 | Script | What it does |
 |---|---|
 | `scripts/build.sh` | Debug build of server and client (`server` / `client` to build only one) |
-| `scripts/build.sh --release` | Release builds, packaged into `dist/linux/` (`swim_server` and `client/swim_client`) |
-| `scripts/run.sh` | Builds the server and starts the client, which starts the server itself for "On this computer" (via `--dart-define=SWIM_SERVER_BINARY`). `--server-only [--port N] [--db file]` runs a standalone server instead |
-| `scripts/check.sh` | Every check before finishing work: server build without warnings, `swim_tests`, `flutter analyze`, `flutter test`, and the integration tests against a temporary server. `--quick` skips the integration tests |
-| `scripts/clean.sh` | Removes build output: server build folders, Flutter build, `dist/`, `uploads/` (`server` / `client` to clean only one). `--data` also deletes the local `swim.db` after asking |
+| `scripts/build.sh --release` | Release builds, packaged into `dist/linux/` (`tempo_server` and `client/tempo_client`) |
+| `scripts/run.sh` | Builds the server and starts the client, which starts the server itself for "On this computer" (via `--dart-define=TEMPO_SERVER_BINARY`). `--server-only [--port N] [--db file]` runs a standalone server instead |
+| `scripts/check.sh` | Every check before finishing work: server build without warnings, `tempo_tests`, `flutter analyze`, `flutter test`, and the integration tests against a temporary server. `--quick` skips the integration tests |
+| `scripts/clean.sh` | Removes build output: server build folders, Flutter build, `dist/`, `uploads/` (`server` / `client` to clean only one). `--data` also deletes the local `tempo.db` after asking |
 | `protocol/generate_dart.sh` | Regenerates the Dart protobuf code |
 
 The scripts expect Flutter in `~/flutter/bin` or on the `PATH`. If the project folder
@@ -103,11 +104,11 @@ Drogon is downloaded and built automatically on the first configure.
 cd server
 cmake -S . -B build -G Ninja
 cmake --build build
-./build/swim_tests                    # unit tests
-./build/swim_server --port 8080 --db swim.db
+./build/tempo_tests                    # unit tests
+./build/tempo_server --port 8080 --db tempo.db
 ```
 
-`swim_server --help` lists all options.
+`tempo_server --help` lists all options.
 
 ### Client
 
@@ -120,12 +121,12 @@ flutter test                          # unit and widget tests
 Integration tests against a running server:
 
 ```bash
-SWIM_SERVER=localhost:8080 flutter test test/server_integration_test.dart
+TEMPO_SERVER=localhost:8080 flutter test test/server_integration_test.dart
 ```
 
 ### Changing the protocol
 
-1. Edit the `.proto` files in `protocol/proto/swim/v1/`.
+1. Edit the `.proto` files in `protocol/proto/tempo/v1/`.
 2. The server regenerates its C++ code automatically on the next build.
 3. Regenerate the Dart code (checked in, so client builds don't need `protoc`):
 

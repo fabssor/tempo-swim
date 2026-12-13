@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/participants.dart';
-import '../../generated/swim/v1/participant.pb.dart';
+import '../../generated/tempo/v1/participant.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/messages.dart';
 import 'participants_provider.dart';

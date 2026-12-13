@@ -6,15 +6,15 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 /// Path of the server program, given at build time by scripts/run.sh:
-/// `--dart-define=SWIM_SERVER_BINARY=/path/to/swim_server`. Release builds find
+/// `--dart-define=TEMPO_SERVER_BINARY=/path/to/tempo_server`. Release builds find
 /// it next to the client instead (see [findServerBinary]).
-const _serverBinaryDefine = String.fromEnvironment('SWIM_SERVER_BINARY');
+const _serverBinaryDefine = String.fromEnvironment('TEMPO_SERVER_BINARY');
 
 /// Port used when other devices may connect: they need a fixed address.
 const sharedPort = 8080;
 
 /// Name of the database file inside the data folder.
-const databaseFileName = 'swim.db';
+const databaseFileName = 'tempo.db';
 
 /// What went wrong when opening the local data; the UI words it in the
 /// user's language.
@@ -49,9 +49,9 @@ String? findServerBinary() {
   if (_serverBinaryDefine.isNotEmpty) {
     return File(_serverBinaryDefine).existsSync() ? _serverBinaryDefine : null;
   }
-  final name = Platform.isWindows ? 'swim_server.exe' : 'swim_server';
+  final name = Platform.isWindows ? 'tempo_server.exe' : 'tempo_server';
   final dir = File(Platform.resolvedExecutable).parent;
-  // dist/<os>/client/swim_client next to dist/<os>/swim_server, or both in one folder.
+  // dist/<os>/client/tempo_client next to dist/<os>/tempo_server, or both in one folder.
   for (final candidate in [File('${dir.path}/$name'), File('${dir.parent.path}/$name')]) {
     if (candidate.existsSync()) return candidate.path;
   }

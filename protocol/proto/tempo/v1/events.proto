@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package swim.v1;
+package tempo.v1;
 
-import "swim/v1/competition.proto";
-import "swim/v1/participant.proto";
+import "tempo/v1/competition.proto";
+import "tempo/v1/participant.proto";
 
 // Live events sent over server-sent events (GET /api/v1/events).
 //

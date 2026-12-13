@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import '../generated/swim/v1/events.pb.dart';
+import '../generated/tempo/v1/events.pb.dart';
 import 'sse.dart';
 
 enum EventStreamStatus { connecting, connected, reconnecting, closed }

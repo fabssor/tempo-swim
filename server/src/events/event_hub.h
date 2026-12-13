@@ -1,6 +1,6 @@
 #pragma once
 
-#include "swim/v1/events.pb.h"
+#include "tempo/v1/events.pb.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace swim::events {
+namespace tempo::events {
 
 // Destination for server-sent-event frames (one per connected client).
 class EventSink {
@@ -69,4 +69,4 @@ private:
     std::vector<std::unique_ptr<EventSink>> sinks_;
 };
 
-}  // namespace swim::events
+}  // namespace tempo::events

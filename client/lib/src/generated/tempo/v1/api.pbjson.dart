@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/api.proto.
+// Generated from tempo/v1/api.proto.
 
 // @dart = 3.3
 
@@ -41,7 +41,7 @@ const CompetitionList$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Competition',
+      '6': '.tempo.v1.Competition',
       '10': 'competitions'
     },
   ],
@@ -49,8 +49,8 @@ const CompetitionList$json = {
 
 /// Descriptor for `CompetitionList`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List competitionListDescriptor = $convert.base64Decode(
-    'Cg9Db21wZXRpdGlvbkxpc3QSOAoMY29tcGV0aXRpb25zGAEgAygLMhQuc3dpbS52MS5Db21wZX'
-    'RpdGlvblIMY29tcGV0aXRpb25z');
+    'Cg9Db21wZXRpdGlvbkxpc3QSOQoMY29tcGV0aXRpb25zGAEgAygLMhUudGVtcG8udjEuQ29tcG'
+    'V0aXRpb25SDGNvbXBldGl0aW9ucw==');
 
 @$core.Deprecated('Use competitionDetailsDescriptor instead')
 const CompetitionDetails$json = {
@@ -61,7 +61,7 @@ const CompetitionDetails$json = {
       '3': 1,
       '4': 1,
       '5': 11,
-      '6': '.swim.v1.Competition',
+      '6': '.tempo.v1.Competition',
       '10': 'competition'
     },
     {
@@ -69,7 +69,7 @@ const CompetitionDetails$json = {
       '3': 2,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Discipline',
+      '6': '.tempo.v1.Discipline',
       '10': 'disciplines'
     },
   ],
@@ -77,9 +77,9 @@ const CompetitionDetails$json = {
 
 /// Descriptor for `CompetitionDetails`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List competitionDetailsDescriptor = $convert.base64Decode(
-    'ChJDb21wZXRpdGlvbkRldGFpbHMSNgoLY29tcGV0aXRpb24YASABKAsyFC5zd2ltLnYxLkNvbX'
-    'BldGl0aW9uUgtjb21wZXRpdGlvbhI1CgtkaXNjaXBsaW5lcxgCIAMoCzITLnN3aW0udjEuRGlz'
-    'Y2lwbGluZVILZGlzY2lwbGluZXM=');
+    'ChJDb21wZXRpdGlvbkRldGFpbHMSNwoLY29tcGV0aXRpb24YASABKAsyFS50ZW1wby52MS5Db2'
+    '1wZXRpdGlvblILY29tcGV0aXRpb24SNgoLZGlzY2lwbGluZXMYAiADKAsyFC50ZW1wby52MS5E'
+    'aXNjaXBsaW5lUgtkaXNjaXBsaW5lcw==');
 
 @$core.Deprecated('Use createCompetitionRequestDescriptor instead')
 const CreateCompetitionRequest$json = {
@@ -122,7 +122,7 @@ const SetAgeGroupsRequest$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.AgeGroup',
+      '6': '.tempo.v1.AgeGroup',
       '10': 'ageGroups'
     },
   ],
@@ -130,8 +130,8 @@ const SetAgeGroupsRequest$json = {
 
 /// Descriptor for `SetAgeGroupsRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List setAgeGroupsRequestDescriptor = $convert.base64Decode(
-    'ChNTZXRBZ2VHcm91cHNSZXF1ZXN0EjAKCmFnZV9ncm91cHMYASADKAsyES5zd2ltLnYxLkFnZU'
-    'dyb3VwUglhZ2VHcm91cHM=');
+    'ChNTZXRBZ2VHcm91cHNSZXF1ZXN0EjEKCmFnZV9ncm91cHMYASADKAsyEi50ZW1wby52MS5BZ2'
+    'VHcm91cFIJYWdlR3JvdXBz');
 
 @$core.Deprecated('Use createDisciplineRequestDescriptor instead')
 const CreateDisciplineRequest$json = {
@@ -143,7 +143,7 @@ const CreateDisciplineRequest$json = {
       '3': 2,
       '4': 1,
       '5': 14,
-      '6': '.swim.v1.Stroke',
+      '6': '.tempo.v1.Stroke',
       '10': 'stroke'
     },
     {'1': 'lane_count', '3': 3, '4': 1, '5': 5, '10': 'laneCount'},
@@ -153,8 +153,8 @@ const CreateDisciplineRequest$json = {
 /// Descriptor for `CreateDisciplineRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List createDisciplineRequestDescriptor = $convert.base64Decode(
     'ChdDcmVhdGVEaXNjaXBsaW5lUmVxdWVzdBIdCgpkaXN0YW5jZV9tGAEgASgFUglkaXN0YW5jZU'
-    '0SJwoGc3Ryb2tlGAIgASgOMg8uc3dpbS52MS5TdHJva2VSBnN0cm9rZRIdCgpsYW5lX2NvdW50'
-    'GAMgASgFUglsYW5lQ291bnQ=');
+    '0SKAoGc3Ryb2tlGAIgASgOMhAudGVtcG8udjEuU3Ryb2tlUgZzdHJva2USHQoKbGFuZV9jb3Vu'
+    'dBgDIAEoBVIJbGFuZUNvdW50');
 
 @$core.Deprecated('Use updateDisciplineRequestDescriptor instead')
 const UpdateDisciplineRequest$json = {
@@ -166,7 +166,7 @@ const UpdateDisciplineRequest$json = {
       '3': 2,
       '4': 1,
       '5': 14,
-      '6': '.swim.v1.Stroke',
+      '6': '.tempo.v1.Stroke',
       '10': 'stroke'
     },
     {'1': 'lane_count', '3': 3, '4': 1, '5': 5, '10': 'laneCount'},
@@ -176,8 +176,8 @@ const UpdateDisciplineRequest$json = {
 /// Descriptor for `UpdateDisciplineRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List updateDisciplineRequestDescriptor = $convert.base64Decode(
     'ChdVcGRhdGVEaXNjaXBsaW5lUmVxdWVzdBIdCgpkaXN0YW5jZV9tGAEgASgFUglkaXN0YW5jZU'
-    '0SJwoGc3Ryb2tlGAIgASgOMg8uc3dpbS52MS5TdHJva2VSBnN0cm9rZRIdCgpsYW5lX2NvdW50'
-    'GAMgASgFUglsYW5lQ291bnQ=');
+    '0SKAoGc3Ryb2tlGAIgASgOMhAudGVtcG8udjEuU3Ryb2tlUgZzdHJva2USHQoKbGFuZV9jb3Vu'
+    'dBgDIAEoBVIJbGFuZUNvdW50');
 
 @$core.Deprecated('Use setDisciplineOrderRequestDescriptor instead')
 const SetDisciplineOrderRequest$json = {
@@ -202,7 +202,7 @@ const DisciplineList$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Discipline',
+      '6': '.tempo.v1.Discipline',
       '10': 'disciplines'
     },
   ],
@@ -210,8 +210,8 @@ const DisciplineList$json = {
 
 /// Descriptor for `DisciplineList`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List disciplineListDescriptor = $convert.base64Decode(
-    'Cg5EaXNjaXBsaW5lTGlzdBI1CgtkaXNjaXBsaW5lcxgBIAMoCzITLnN3aW0udjEuRGlzY2lwbG'
-    'luZVILZGlzY2lwbGluZXM=');
+    'Cg5EaXNjaXBsaW5lTGlzdBI2CgtkaXNjaXBsaW5lcxgBIAMoCzIULnRlbXBvLnYxLkRpc2NpcG'
+    'xpbmVSC2Rpc2NpcGxpbmVz');
 
 @$core.Deprecated('Use clubListDescriptor instead')
 const ClubList$json = {
@@ -222,7 +222,7 @@ const ClubList$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Club',
+      '6': '.tempo.v1.Club',
       '10': 'clubs'
     },
   ],
@@ -230,7 +230,7 @@ const ClubList$json = {
 
 /// Descriptor for `ClubList`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List clubListDescriptor = $convert.base64Decode(
-    'CghDbHViTGlzdBIjCgVjbHVicxgBIAMoCzINLnN3aW0udjEuQ2x1YlIFY2x1YnM=');
+    'CghDbHViTGlzdBIkCgVjbHVicxgBIAMoCzIOLnRlbXBvLnYxLkNsdWJSBWNsdWJz');
 
 @$core.Deprecated('Use createClubRequestDescriptor instead')
 const CreateClubRequest$json = {
@@ -265,7 +265,7 @@ const ParticipantList$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Participant',
+      '6': '.tempo.v1.Participant',
       '10': 'participants'
     },
   ],
@@ -273,8 +273,8 @@ const ParticipantList$json = {
 
 /// Descriptor for `ParticipantList`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List participantListDescriptor = $convert.base64Decode(
-    'Cg9QYXJ0aWNpcGFudExpc3QSOAoMcGFydGljaXBhbnRzGAEgAygLMhQuc3dpbS52MS5QYXJ0aW'
-    'NpcGFudFIMcGFydGljaXBhbnRz');
+    'Cg9QYXJ0aWNpcGFudExpc3QSOQoMcGFydGljaXBhbnRzGAEgAygLMhUudGVtcG8udjEuUGFydG'
+    'ljaXBhbnRSDHBhcnRpY2lwYW50cw==');
 
 @$core.Deprecated('Use createParticipantRequestDescriptor instead')
 const CreateParticipantRequest$json = {
@@ -288,7 +288,7 @@ const CreateParticipantRequest$json = {
       '3': 4,
       '4': 1,
       '5': 14,
-      '6': '.swim.v1.Gender',
+      '6': '.tempo.v1.Gender',
       '10': 'gender'
     },
     {'1': 'club_id', '3': 5, '4': 1, '5': 3, '10': 'clubId'},
@@ -300,8 +300,9 @@ const CreateParticipantRequest$json = {
 final $typed_data.Uint8List createParticipantRequestDescriptor = $convert.base64Decode(
     'ChhDcmVhdGVQYXJ0aWNpcGFudFJlcXVlc3QSHQoKZmlyc3RfbmFtZRgBIAEoCVIJZmlyc3ROYW'
     '1lEhsKCWxhc3RfbmFtZRgCIAEoCVIIbGFzdE5hbWUSHQoKYmlydGhfeWVhchgDIAEoBVIJYmly'
-    'dGhZZWFyEicKBmdlbmRlchgEIAEoDjIPLnN3aW0udjEuR2VuZGVyUgZnZW5kZXISFwoHY2x1Yl'
-    '9pZBgFIAEoA1IGY2x1YklkEiUKDmRpc2NpcGxpbmVfaWRzGAYgAygDUg1kaXNjaXBsaW5lSWRz');
+    'dGhZZWFyEigKBmdlbmRlchgEIAEoDjIQLnRlbXBvLnYxLkdlbmRlclIGZ2VuZGVyEhcKB2NsdW'
+    'JfaWQYBSABKANSBmNsdWJJZBIlCg5kaXNjaXBsaW5lX2lkcxgGIAMoA1INZGlzY2lwbGluZUlk'
+    'cw==');
 
 @$core.Deprecated('Use updateParticipantRequestDescriptor instead')
 const UpdateParticipantRequest$json = {
@@ -315,7 +316,7 @@ const UpdateParticipantRequest$json = {
       '3': 4,
       '4': 1,
       '5': 14,
-      '6': '.swim.v1.Gender',
+      '6': '.tempo.v1.Gender',
       '10': 'gender'
     },
     {'1': 'club_id', '3': 5, '4': 1, '5': 3, '10': 'clubId'},
@@ -326,8 +327,8 @@ const UpdateParticipantRequest$json = {
 final $typed_data.Uint8List updateParticipantRequestDescriptor = $convert.base64Decode(
     'ChhVcGRhdGVQYXJ0aWNpcGFudFJlcXVlc3QSHQoKZmlyc3RfbmFtZRgBIAEoCVIJZmlyc3ROYW'
     '1lEhsKCWxhc3RfbmFtZRgCIAEoCVIIbGFzdE5hbWUSHQoKYmlydGhfeWVhchgDIAEoBVIJYmly'
-    'dGhZZWFyEicKBmdlbmRlchgEIAEoDjIPLnN3aW0udjEuR2VuZGVyUgZnZW5kZXISFwoHY2x1Yl'
-    '9pZBgFIAEoA1IGY2x1Yklk');
+    'dGhZZWFyEigKBmdlbmRlchgEIAEoDjIQLnRlbXBvLnYxLkdlbmRlclIGZ2VuZGVyEhcKB2NsdW'
+    'JfaWQYBSABKANSBmNsdWJJZA==');
 
 @$core.Deprecated('Use setRegistrationsRequestDescriptor instead')
 const SetRegistrationsRequest$json = {
@@ -373,7 +374,7 @@ const ImportParticipantsResponse$json = {
       '3': 1,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Club',
+      '6': '.tempo.v1.Club',
       '10': 'clubs'
     },
     {
@@ -381,7 +382,7 @@ const ImportParticipantsResponse$json = {
       '3': 2,
       '4': 3,
       '5': 11,
-      '6': '.swim.v1.Participant',
+      '6': '.tempo.v1.Participant',
       '10': 'participants'
     },
     {'1': 'skipped', '3': 3, '4': 1, '5': 5, '10': 'skipped'},
@@ -391,9 +392,9 @@ const ImportParticipantsResponse$json = {
 /// Descriptor for `ImportParticipantsResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List importParticipantsResponseDescriptor =
     $convert.base64Decode(
-        'ChpJbXBvcnRQYXJ0aWNpcGFudHNSZXNwb25zZRIjCgVjbHVicxgBIAMoCzINLnN3aW0udjEuQ2'
-        'x1YlIFY2x1YnMSOAoMcGFydGljaXBhbnRzGAIgAygLMhQuc3dpbS52MS5QYXJ0aWNpcGFudFIM'
-        'cGFydGljaXBhbnRzEhgKB3NraXBwZWQYAyABKAVSB3NraXBwZWQ=');
+        'ChpJbXBvcnRQYXJ0aWNpcGFudHNSZXNwb25zZRIkCgVjbHVicxgBIAMoCzIOLnRlbXBvLnYxLk'
+        'NsdWJSBWNsdWJzEjkKDHBhcnRpY2lwYW50cxgCIAMoCzIVLnRlbXBvLnYxLlBhcnRpY2lwYW50'
+        'UgxwYXJ0aWNpcGFudHMSGAoHc2tpcHBlZBgDIAEoBVIHc2tpcHBlZA==');
 
 @$core.Deprecated('Use errorResponseDescriptor instead')
 const ErrorResponse$json = {

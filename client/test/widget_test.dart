@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swim_client/src/app.dart';
-import 'package:swim_client/src/connection/server_connection.dart';
-import 'package:swim_client/src/features/connect/start_settings.dart';
+import 'package:tempo_client/src/app.dart';
+import 'package:tempo_client/src/connection/server_connection.dart';
+import 'package:tempo_client/src/features/connect/start_settings.dart';
 
 /// Keeps settings in memory instead of the platform storage.
 class FakeStartSettingsStore extends StartSettingsStore {
@@ -18,7 +18,7 @@ class FakeStartSettingsStore extends StartSettingsStore {
 }
 
 Future<FakeStartSettingsStore> pumpApp(WidgetTester tester,
-    {StartSettings settings = const StartSettings(), String? serverBinary = '/opt/swim_server'}) async {
+    {StartSettings settings = const StartSettings(), String? serverBinary = '/opt/tempo_server'}) async {
   final store = FakeStartSettingsStore(settings);
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -26,7 +26,7 @@ Future<FakeStartSettingsStore> pumpApp(WidgetTester tester,
       startSettingsStoreProvider.overrideWithValue(store),
       serverBinaryProvider.overrideWithValue(serverBinary),
     ],
-    child: const SwimApp(),
+    child: const TempoApp(),
   ));
   await tester.pumpAndSettle();
   return store;
@@ -47,15 +47,15 @@ void main() {
 
   testWidgets('shows the remembered folder and sharing choice', (tester) async {
     final store = await pumpApp(tester,
-        settings: const StartSettings(dataFolder: '/data/swim', shareOnNetwork: true));
+        settings: const StartSettings(dataFolder: '/data/tempo', shareOnNetwork: true));
 
-    expect(find.text('/data/swim'), findsOneWidget);
+    expect(find.text('/data/tempo'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
 
     await tester.tap(find.text('Allow other devices to connect'));
     await tester.pump();
     expect(store.settings.shareOnNetwork, isFalse);
-    expect(store.settings.dataFolder, '/data/swim');
+    expect(store.settings.dataFolder, '/data/tempo');
   });
 
   testWidgets('switches to connecting to a server and remembers it', (tester) async {

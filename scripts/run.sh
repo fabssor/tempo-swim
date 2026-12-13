@@ -9,7 +9,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
 port=8080
-db="$ROOT/swim.db"
+db="$ROOT/tempo.db"
 server_only=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -26,8 +26,8 @@ configure_and_build "$SERVER_DIR/build" Debug
 
 if [[ $server_only -eq 1 ]]; then
   step "Server on port $port, database $db"
-  cd "$ROOT" && exec "$SERVER_DIR/build/swim_server" --port "$port" --db "$db"
+  cd "$ROOT" && exec "$SERVER_DIR/build/tempo_server" --port "$port" --db "$db"
 fi
 
 step "Starting client"
-cd "$CLIENT_DIR" && exec flutter run -d linux --dart-define=SWIM_SERVER_BINARY="$SERVER_DIR/build/swim_server"
+cd "$CLIENT_DIR" && exec flutter run -d linux --dart-define=TEMPO_SERVER_BINARY="$SERVER_DIR/build/tempo_server"

@@ -3,7 +3,7 @@
 
 #include <set>
 
-namespace swim::storage {
+namespace tempo::storage {
 
 namespace {
 
@@ -202,4 +202,4 @@ std::vector<v1::Discipline> Store::setDisciplineOrder(std::int64_t competitionId
     });
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

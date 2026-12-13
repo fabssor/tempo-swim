@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/dates.dart';
 import '../../domain/participants.dart';
-import '../../generated/swim/v1/competition.pb.dart';
-import '../../generated/swim/v1/participant.pb.dart';
+import '../../generated/tempo/v1/competition.pb.dart';
+import '../../generated/tempo/v1/participant.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/messages.dart';
 import '../competitions/competitions_provider.dart';

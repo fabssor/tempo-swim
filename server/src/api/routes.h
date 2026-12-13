@@ -3,7 +3,7 @@
 #include <memory>
 #include <string>
 
-namespace swim {
+namespace tempo {
 namespace storage {
 class Store;
 }
@@ -22,4 +22,4 @@ void registerRoutes(const ServerOptions& options, std::shared_ptr<storage::Store
                     std::shared_ptr<events::EventHub> hub);
 
 }  // namespace api
-}  // namespace swim
+}  // namespace tempo

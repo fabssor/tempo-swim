@@ -1,6 +1,6 @@
 // This is a generated file - do not edit.
 //
-// Generated from swim/v1/participant.proto.
+// Generated from tempo/v1/participant.proto.
 
 // @dart = 3.3
 
@@ -60,7 +60,7 @@ const Participant$json = {
       '3': 6,
       '4': 1,
       '5': 14,
-      '6': '.swim.v1.Gender',
+      '6': '.tempo.v1.Gender',
       '10': 'gender'
     },
     {'1': 'club_id', '3': 7, '4': 1, '5': 3, '10': 'clubId'},
@@ -73,7 +73,7 @@ const Participant$json = {
 final $typed_data.Uint8List participantDescriptor = $convert.base64Decode(
     'CgtQYXJ0aWNpcGFudBIOCgJpZBgBIAEoA1ICaWQSJQoOY29tcGV0aXRpb25faWQYAiABKANSDW'
     'NvbXBldGl0aW9uSWQSHQoKZmlyc3RfbmFtZRgDIAEoCVIJZmlyc3ROYW1lEhsKCWxhc3RfbmFt'
-    'ZRgEIAEoCVIIbGFzdE5hbWUSHQoKYmlydGhfeWVhchgFIAEoBVIJYmlydGhZZWFyEicKBmdlbm'
-    'RlchgGIAEoDjIPLnN3aW0udjEuR2VuZGVyUgZnZW5kZXISFwoHY2x1Yl9pZBgHIAEoA1IGY2x1'
-    'YklkEiUKDmRpc2NpcGxpbmVfaWRzGAggAygDUg1kaXNjaXBsaW5lSWRzEhoKCHJldmlzaW9uGA'
-    'kgASgDUghyZXZpc2lvbg==');
+    'ZRgEIAEoCVIIbGFzdE5hbWUSHQoKYmlydGhfeWVhchgFIAEoBVIJYmlydGhZZWFyEigKBmdlbm'
+    'RlchgGIAEoDjIQLnRlbXBvLnYxLkdlbmRlclIGZ2VuZGVyEhcKB2NsdWJfaWQYByABKANSBmNs'
+    'dWJJZBIlCg5kaXNjaXBsaW5lX2lkcxgIIAMoA1INZGlzY2lwbGluZUlkcxIaCghyZXZpc2lvbh'
+    'gJIAEoA1IIcmV2aXNpb24=');

@@ -5,7 +5,7 @@ import '../../connection/local_server.dart';
 import '../../connection/server_connection.dart';
 import '../../domain/dates.dart';
 import '../../l10n/l10n.dart';
-import '../../generated/swim/v1/competition.pb.dart';
+import '../../generated/tempo/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/connection_status_chip.dart';

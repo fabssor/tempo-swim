@@ -1,7 +1,7 @@
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
-namespace swim::storage {
+namespace tempo::storage {
 
 namespace {
 
@@ -145,4 +145,4 @@ void Store::deleteClub(std::int64_t clubId, const ChangeContext& context)
     });
 }
 
-}  // namespace swim::storage
+}  // namespace tempo::storage

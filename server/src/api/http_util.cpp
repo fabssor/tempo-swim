@@ -2,7 +2,7 @@
 
 #include <charconv>
 
-namespace swim::api {
+namespace tempo::api {
 
 std::optional<std::int64_t> parseNonNegative(const std::string& text)
 {
@@ -55,4 +55,4 @@ storage::ChangeContext changeContext(const HttpRequestPtr& request)
     return {name.empty() ? ip : name + " (" + ip + ")"};
 }
 
-}  // namespace swim::api
+}  // namespace tempo::api

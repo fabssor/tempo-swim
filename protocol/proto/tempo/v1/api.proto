@@ -1,9 +1,9 @@
 syntax = "proto3";
 
-package swim.v1;
+package tempo.v1;
 
-import "swim/v1/competition.proto";
-import "swim/v1/participant.proto";
+import "tempo/v1/competition.proto";
+import "tempo/v1/participant.proto";
 
 // Request and response bodies of the REST API (/api/v1/...).
 // On the wire they use the proto3 JSON mapping (lowerCamelCase field names,

@@ -5,13 +5,13 @@
 
 #include <optional>
 
-using swim::ValidationError;
-using swim::domain::validateAgeGroups;
-using swim::domain::validateDiscipline;
+using tempo::ValidationError;
+using tempo::domain::validateAgeGroups;
+using tempo::domain::validateDiscipline;
 
 namespace {
 
-using Groups = google::protobuf::RepeatedPtrField<swim::v1::AgeGroup>;
+using Groups = google::protobuf::RepeatedPtrField<tempo::v1::AgeGroup>;
 
 void add(Groups& groups, std::optional<int> min, std::optional<int> max)
 {
@@ -82,34 +82,34 @@ DROGON_TEST(AgeGroupsInvalid)
 
 DROGON_TEST(DisciplineRules)
 {
-    validateDiscipline(50, swim::v1::STROKE_FREESTYLE, 6);
-    CHECK_THROWS_AS(validateDiscipline(0, swim::v1::STROKE_FREESTYLE, 6), ValidationError);
-    CHECK_THROWS_AS(validateDiscipline(50, swim::v1::STROKE_UNSPECIFIED, 6), ValidationError);
-    CHECK_THROWS_AS(validateDiscipline(50, static_cast<swim::v1::Stroke>(99), 6), ValidationError);
-    CHECK_THROWS_AS(validateDiscipline(50, swim::v1::STROKE_FREESTYLE, 0), ValidationError);
-    CHECK_THROWS_AS(validateDiscipline(50, swim::v1::STROKE_FREESTYLE, 21), ValidationError);
+    validateDiscipline(50, tempo::v1::STROKE_FREESTYLE, 6);
+    CHECK_THROWS_AS(validateDiscipline(0, tempo::v1::STROKE_FREESTYLE, 6), ValidationError);
+    CHECK_THROWS_AS(validateDiscipline(50, tempo::v1::STROKE_UNSPECIFIED, 6), ValidationError);
+    CHECK_THROWS_AS(validateDiscipline(50, static_cast<tempo::v1::Stroke>(99), 6), ValidationError);
+    CHECK_THROWS_AS(validateDiscipline(50, tempo::v1::STROKE_FREESTYLE, 0), ValidationError);
+    CHECK_THROWS_AS(validateDiscipline(50, tempo::v1::STROKE_FREESTYLE, 21), ValidationError);
 }
 
 DROGON_TEST(ParticipantRules)
 {
-    using swim::domain::validateClubName;
-    using swim::domain::validateParticipant;
-    validateParticipant("Anna", "Adler", 2014, swim::v1::GENDER_FEMALE);
-    validateParticipant("Jürgen", std::string(100, 'x'), 1900, swim::v1::GENDER_MALE);
+    using tempo::domain::validateClubName;
+    using tempo::domain::validateParticipant;
+    validateParticipant("Anna", "Adler", 2014, tempo::v1::GENDER_FEMALE);
+    validateParticipant("Jürgen", std::string(100, 'x'), 1900, tempo::v1::GENDER_MALE);
     // 100 characters, more than 100 bytes.
     std::string umlauts;
     for (int i = 0; i < 100; ++i) {
         umlauts += "ü";
     }
-    validateParticipant(umlauts, "X", 2100, swim::v1::GENDER_MALE);
+    validateParticipant(umlauts, "X", 2100, tempo::v1::GENDER_MALE);
 
-    CHECK_THROWS_AS(validateParticipant("", "Adler", 2014, swim::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "", 2014, swim::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant(umlauts + "x", "X", 2014, swim::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 1899, swim::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2101, swim::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, swim::v1::GENDER_UNSPECIFIED), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, static_cast<swim::v1::Gender>(7)), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("", "Adler", 2014, tempo::v1::GENDER_FEMALE), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "", 2014, tempo::v1::GENDER_FEMALE), ValidationError);
+    CHECK_THROWS_AS(validateParticipant(umlauts + "x", "X", 2014, tempo::v1::GENDER_FEMALE), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 1899, tempo::v1::GENDER_FEMALE), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2101, tempo::v1::GENDER_FEMALE), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, tempo::v1::GENDER_UNSPECIFIED), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, static_cast<tempo::v1::Gender>(7)), ValidationError);
 
     validateClubName("SC Sharks");
     CHECK_THROWS_AS(validateClubName(""), ValidationError);

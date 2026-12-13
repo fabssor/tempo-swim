@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swim_client/src/api/sse.dart';
+import 'package:tempo_client/src/api/sse.dart';
 
 void main() {
   List<SseMessage> parse(String text) {

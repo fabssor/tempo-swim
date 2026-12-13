@@ -1,5 +1,5 @@
 // Runs against a real server, like server_integration_test.dart:
-//   SWIM_SERVER=localhost:18080 flutter test test/participants_integration_test.dart
+//   TEMPO_SERVER=localhost:18080 flutter test test/participants_integration_test.dart
 @Tags(['integration'])
 library;
 
@@ -8,12 +8,12 @@ import 'dart:io';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:swim_client/src/api/api_client.dart';
-import 'package:swim_client/src/connection/server_connection.dart';
-import 'package:swim_client/src/features/participants/participants_provider.dart';
-import 'package:swim_client/src/generated/swim/v1/api.pb.dart';
-import 'package:swim_client/src/generated/swim/v1/competition.pb.dart';
-import 'package:swim_client/src/generated/swim/v1/participant.pb.dart';
+import 'package:tempo_client/src/api/api_client.dart';
+import 'package:tempo_client/src/connection/server_connection.dart';
+import 'package:tempo_client/src/features/participants/participants_provider.dart';
+import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
 
 Future<void> eventually(bool Function() condition, {Duration timeout = const Duration(seconds: 3)}) async {
   final deadline = DateTime.now().add(timeout);
@@ -24,8 +24,8 @@ Future<void> eventually(bool Function() condition, {Duration timeout = const Dur
 }
 
 void main() {
-  final server = Platform.environment['SWIM_SERVER'];
-  final skip = server == null ? 'set SWIM_SERVER=host:port to run' : null;
+  final server = Platform.environment['TEMPO_SERVER'];
+  final skip = server == null ? 'set TEMPO_SERVER=host:port to run' : null;
 
   group('roster', skip: skip, () {
     late ProviderContainer container;
