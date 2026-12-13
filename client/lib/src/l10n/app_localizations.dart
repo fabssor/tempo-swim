@@ -449,12 +449,6 @@ abstract class AppLocalizations {
   /// **'Competitions'**
   String get competitionsTitle;
 
-  /// No description provided for @competitionsDisconnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect from server'**
-  String get competitionsDisconnect;
-
   /// No description provided for @competitionsEmptyTitle.
   ///
   /// In en, this message translates to:
@@ -1649,12 +1643,6 @@ abstract class AppLocalizations {
   /// **'Connect'**
   String get connectConnect;
 
-  /// No description provided for @competitionsCloseLocal.
-  ///
-  /// In en, this message translates to:
-  /// **'Close and go back to the start'**
-  String get competitionsCloseLocal;
-
   /// No description provided for @localOnlyHere.
   ///
   /// In en, this message translates to:
@@ -1690,6 +1678,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{address}, port {port}'**
   String localAddressPort(String address, int port);
+
+  /// No description provided for @sidebarCloseLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Close data'**
+  String get sidebarCloseLocal;
+
+  /// No description provided for @sidebarDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get sidebarDisconnect;
 
   /// No description provided for @tabHeats.
   ///

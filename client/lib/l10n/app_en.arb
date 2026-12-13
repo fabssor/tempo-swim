@@ -190,7 +190,6 @@
   "competitionDateRemove": "Remove date",
   "competitionDatePick": "Pick a date",
   "competitionsTitle": "Competitions",
-  "competitionsDisconnect": "Disconnect from server",
   "competitionsEmptyTitle": "No competitions yet",
   "competitionsEmptyMessage": "Create a competition, then add its disciplines and age groups.",
   "competitionsAll": "All competitions",
@@ -733,7 +732,6 @@
   "connectPort": "Port",
   "connectPortInvalid": "Enter a port between 1 and 65535",
   "connectConnect": "Connect",
-  "competitionsCloseLocal": "Close and go back to the start",
   "localOnlyHere": "Only on this computer",
   "localOthersPort": "Others connect on port {port}",
   "@localOthersPort": {
@@ -774,6 +772,8 @@
       }
     }
   },
+  "sidebarCloseLocal": "Close data",
+  "sidebarDisconnect": "Disconnect",
   "tabHeats": "Heats",
   "heatsSubtitle": "Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.",
   "heatsNeedDisciplines": "Add disciplines and register swimmers first.",

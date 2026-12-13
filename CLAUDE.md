@@ -7,8 +7,9 @@ Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) a
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
 age groups) end to end. Clubs, participants, registrations and import from a previous
-competition end to end (incl. the per-discipline lock, requirements §4.5). Competition page
-tabs: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
+competition end to end (incl. the per-discipline lock, requirements §4.5). Navigation is a dark
+indigo sidebar (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
+new sections are sidebar entries). Competition sections: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
 group) → Heats (random seeding per category, manual editing by drag and drop or tap; the
 setup is locked while heats exist, requirements §4.5). Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".

@@ -8,7 +8,11 @@ import '../l10n/l10n.dart';
 /// Shows whether live updates are flowing: a distinct icon and text per
 /// state, color only as an extra cue.
 class ConnectionStatusChip extends ConsumerWidget {
-  const ConnectionStatusChip({super.key});
+  const ConnectionStatusChip({super.key, this.compact = false});
+
+  /// Icon only, with the state as tooltip.
+  final bool compact;
+
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -26,7 +30,7 @@ class ConnectionStatusChip extends ConsumerWidget {
       ConnectionStatus.disconnected =>
         (l.connectionOffline, Icons.cloud_off, scheme.errorContainer, scheme.onErrorContainer),
     };
-    return Semantics(
+    final chip = Semantics(
       label: l.connectionSemantics(label),
       liveRegion: true,
       excludeSemantics: true,
@@ -37,12 +41,18 @@ class ConnectionStatusChip extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, size: 16, color: foreground),
-            const SizedBox(width: Space.s - 2),
-            Text(label,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(color: foreground)),
+            if (!compact) ...[
+              const SizedBox(width: Space.s - 2),
+              Flexible(
+                child: Text(label,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(color: foreground)),
+              ),
+            ],
           ],
         ),
       ),
     );
+    return compact ? Tooltip(message: label, excludeFromSemantics: true, child: chip) : chip;
   }
 }

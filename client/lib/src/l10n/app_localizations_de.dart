@@ -218,9 +218,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get competitionsTitle => 'Wettkämpfe';
 
   @override
-  String get competitionsDisconnect => 'Vom Server trennen';
-
-  @override
   String get competitionsEmptyTitle => 'Noch keine Wettkämpfe';
 
   @override
@@ -1036,9 +1033,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectConnect => 'Verbinden';
 
   @override
-  String get competitionsCloseLocal => 'Schließen und zurück zum Start';
-
-  @override
   String get localOnlyHere => 'Nur auf diesem Computer';
 
   @override
@@ -1064,6 +1058,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String localAddressPort(String address, int port) {
     return '$address, Port $port';
   }
+
+  @override
+  String get sidebarCloseLocal => 'Daten schließen';
+
+  @override
+  String get sidebarDisconnect => 'Trennen';
 
   @override
   String get tabHeats => 'Läufe';
