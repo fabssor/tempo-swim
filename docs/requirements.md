@@ -1,6 +1,6 @@
 # Requirements: Tempo (swimming competition software)
 
-Status: agreed scope for version 1. Last updated: 2026-12-13 (usability notes in 4.8 and §5).
+Status: agreed scope for version 1. Last updated: 2026-12-13 (usability notes).
 
 ## 1. Goal
 
@@ -126,7 +126,7 @@ leaderboards. Several devices on the local network share one server.
    *(done)*
 3. Registration: assign participants to disciplines. *(done)*
 4. Heat and lane assignment: random seeding, reseeding, manual editing. *(done)*
-5. Time entry per heat: time or DNS, DNF or DSQ. *(done, except one heat per page)*
+5. Time entry per heat: time or DNS, DNF or DSQ. *(done, except the points below)*
    - **One heat per page,** so that times are entered heat by heat without scrolling. The
      page shows the discipline, the heat ("Heat 3 of 7"), its category and one row per
      lane. A heat of up to 10 lanes must fit on a laptop screen (e.g. 1366 × 768).
@@ -136,12 +136,18 @@ leaderboards. Several devices on the local network share one server.
    - The page shows which heats are complete, and any heat can be opened directly.
    - Swimmers without a heat (all of them if the discipline has no heats yet) get a page
      of their own after the discipline's last heat; that page may scroll.
+   - **Unlikely times:** a time far off the other times of its discipline and category
+     (for example less than half or more than twice their median) is saved only after a
+     confirmation. One extra digit is enough: 31225 gives 3:12.25 instead of 0:31.25.
 6. Leaderboards per discipline and category, and overall. *(done, except time gaps
    and running totals, see 4.8)*
    - **Time gaps:** in each ranking (per discipline and overall), every ranked swimmer
      after the first shows the gap to the swimmer directly ahead, for example "+0.45".
 7. **Scoreboard view** in the client (full screen, live updates). *(done, except
-   running totals, see 4.8)*
+   running totals, see 4.8, and next heats)*
+   - **Next heats:** a mode that shows the start list of the next heats (lane, name,
+     club), so that swimmers find their lane. It follows the time entry: it shows the
+     first heats that have no times yet.
 8. Printing or PDF export of start lists and results, generated **on the client**.
 9. Change log view.
 10. Start page: work "On this computer" (with a data folder of choice) or connect to a
@@ -156,6 +162,12 @@ leaderboards. Several devices on the local network share one server.
     wrong and what to do, for example "Cannot reach the server at localhost:8080. Check that
     it is running and that the address is correct." Technical text (today "ClientException
     with SocketException: Connection refused …") is shown only on request.
+14. **Closing the hosting app:** with "On this computer", closing the app stops the server
+    for every device. With no other device connected it closes right away; otherwise it
+    names the connected devices and closes only after the user confirms. The other devices
+    then show that the host closed the connection, instead of trying to reconnect
+    ("Reconnecting…"). The server reports the connected devices and announces that it
+    is closing.
 
 All connected clients see changes **live**.
 
@@ -169,6 +181,8 @@ All connected clients see changes **live**.
 - Public internet access, live results for spectators
 - Offline mode and synchronization
 - Mobile apps (planned for later)
+- Backups of the database (planned for later): a copy when the server starts and before
+  risky actions such as reseeding or deleting a competition, and a "Save a copy" button
 
 ## 7. Technical decisions
 
