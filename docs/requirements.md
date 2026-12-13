@@ -1,6 +1,7 @@
 # Requirements: Tempo (swimming competition software)
 
-Status: agreed scope for version 1. Last updated: 2026-12-13 (results and rankings).
+Status: agreed scope for version 1. Last updated: 2026-12-13 (usability: time entry,
+navigation, forms).
 
 ## 1. Goal
 
@@ -120,13 +121,28 @@ leaderboards. Several devices on the local network share one server.
    *(done)*
 3. Registration: assign participants to disciplines. *(done)*
 4. Heat and lane assignment: random seeding, reseeding, manual editing. *(done)*
-5. Time entry per heat: time or DNS, DNF or DSQ. *(done)*
+5. Time entry per heat: time or DNS, DNF or DSQ. *(done, except one heat per page)*
+   - **One heat per page,** so that times are entered heat by heat without scrolling. The
+     page shows the discipline, the heat ("Heat 3 of 7"), its category and one row per
+     lane. A heat of up to 10 lanes must fit on a laptop screen (e.g. 1366 × 768).
+   - Buttons and keyboard shortcuts go to the previous and next heat, in the running
+     order: after the last heat of a discipline comes the first heat of the next one.
+   - Enter moves to the next swimmer; after the last swimmer it opens the next heat.
+   - The page shows which heats are complete, and any heat can be opened directly.
+   - Swimmers without a heat (all of them if the discipline has no heats yet) get a page
+     of their own after the discipline's last heat; that page may scroll.
 6. Leaderboards per discipline and category, and overall. *(done)*
 7. **Scoreboard view** in the client (full screen, live updates). *(done)*
 8. Printing or PDF export of start lists and results, generated **on the client**.
 9. Change log view.
 10. Start page: work "On this computer" (with a data folder of choice) or connect to a
     server (IP and port). *(done)*
+11. **Navigation in two parts:** the sidebar groups the sections into **planning** the
+    competition (disciplines, participants, registration, age groups, heats) and
+    **running** it (times and results).
+12. **Form buttons:** the main button of a form or dialog (Add, Create, Save, …) stays
+    disabled until everything required is filled in and valid, instead of reporting
+    errors only after the click. Adding and renaming a club already work this way.
 
 All connected clients see changes **live**.
 

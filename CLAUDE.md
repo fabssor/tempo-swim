@@ -18,7 +18,9 @@ cannot be deleted or unregistered from that discipline. Start page: "On this com
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
 
 Next, in this order (see requirements §5):
-1. Printing/PDF on the client, change log view, Windows build of the server (and ship
+1. Usability (requirements §5 items 5, 11, 12): time entry one heat per page, navigation in
+   two parts (planning, running), form buttons disabled until the form is valid.
+2. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
 
 ## Commands
