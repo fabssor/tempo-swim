@@ -11,7 +11,7 @@ namespace tempo::storage {
 namespace {
 
 // Append new migrations at the end. Never change one that has been released.
-constexpr std::array<std::string_view, 4> kMigrations = {
+constexpr std::array<std::string_view, 5> kMigrations = {
     // 1: initial schema
     R"sql(
         CREATE TABLE meta (
@@ -128,6 +128,23 @@ constexpr std::array<std::string_view, 4> kMigrations = {
             FOREIGN KEY (discipline_id, heat_number) REFERENCES heat (discipline_id, number) ON DELETE CASCADE
         );
         CREATE INDEX heat_lane_participant ON heat_lane (participant_id);
+    )sql",
+
+    // 5: results
+    R"sql(
+        -- One result per participant and discipline, independent of the heats.
+        -- The store refuses to delete or unregister a participant who has one;
+        -- CASCADE covers deleting a competition.
+        CREATE TABLE result (
+            participant_id INTEGER NOT NULL REFERENCES participant (id) ON DELETE CASCADE,
+            discipline_id  INTEGER NOT NULL REFERENCES discipline (id) ON DELETE CASCADE,
+            status         INTEGER NOT NULL,
+            time_ms        INTEGER NOT NULL,
+            dsq_reason     TEXT    NOT NULL,
+            revision       INTEGER NOT NULL,
+            PRIMARY KEY (participant_id, discipline_id)
+        );
+        CREATE INDEX result_discipline ON result (discipline_id);
     )sql",
 };
 

@@ -5,6 +5,7 @@ package tempo.v1;
 import "tempo/v1/competition.proto";
 import "tempo/v1/heat.proto";
 import "tempo/v1/participant.proto";
+import "tempo/v1/result.proto";
 
 // Live events sent over server-sent events (GET /api/v1/events).
 //
@@ -33,6 +34,8 @@ message Event {
     ParticipantDeleted participant_deleted = 51;
     ParticipantsImported participants_imported = 52;
     HeatsChanged heats_changed = 60;
+    ResultChanged result_changed = 70;
+    ResultDeleted result_deleted = 71;
   }
 }
 
@@ -103,4 +106,16 @@ message ParticipantsImported {
 // The heats of a discipline were seeded, edited or cleared. Full new state.
 message HeatsChanged {
   DisciplineHeats heats = 1;
+}
+
+// A result was entered or overwritten. Full new state.
+message ResultChanged {
+  Result result = 1;
+}
+
+// A result was cleared.
+message ResultDeleted {
+  int64 competition_id = 1;
+  int64 discipline_id = 2;
+  int64 participant_id = 3;
 }

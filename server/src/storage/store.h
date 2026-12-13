@@ -7,6 +7,7 @@
 #include "tempo/v1/events.pb.h"
 #include "tempo/v1/heat.pb.h"
 #include "tempo/v1/participant.pb.h"
+#include "tempo/v1/result.pb.h"
 
 #include <cstdint>
 #include <functional>
@@ -90,6 +91,12 @@ public:
     v1::DisciplineHeats setHeats(std::int64_t disciplineId, const v1::SetHeatsRequest& request,
                                  const ChangeContext& context);
 
+    // --- Results (store_results.cpp) ---
+    v1::ResultList listResults(std::int64_t competitionId);
+    v1::Result setResult(std::int64_t disciplineId, std::int64_t participantId, const v1::SetResultRequest& request,
+                         const ChangeContext& context);
+    void deleteResult(std::int64_t disciplineId, std::int64_t participantId, const ChangeContext& context);
+
 private:
     // Runs `change(revision, event)` in a transaction with a fresh revision.
     // `change` modifies the data, writes the audit entry and fills the event.
@@ -129,6 +136,9 @@ private:
     // Disciplines in which the participant has a lane.
     std::vector<std::int64_t> heatDisciplinesOf(std::int64_t participantId);
     std::int32_t highestLaneInUse(std::int64_t disciplineId);
+    std::optional<v1::Result> findResult(std::int64_t disciplineId, std::int64_t participantId);
+    // Disciplines in which the participant has a result.
+    std::vector<std::int64_t> resultDisciplinesOf(std::int64_t participantId);
 
     std::mutex mutex_;
     Database db_;

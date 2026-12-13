@@ -58,17 +58,22 @@ void validateDiscipline(int distanceM, v1::Stroke stroke, int laneCount)
 
 namespace {
 
+// Number of UTF-8 code points: every byte that is not a continuation byte.
+std::size_t characterCount(const std::string& text)
+{
+    std::size_t length = 0;
+    for (const unsigned char c : text) {
+        length += (c & 0xC0) != 0x80 ? 1 : 0;
+    }
+    return length;
+}
+
 void validateName(const std::string& name, const std::string& what)
 {
     if (name.empty()) {
         throw ValidationError(what + " must not be empty");
     }
-    // Count UTF-8 code points: every byte that is not a continuation byte.
-    std::size_t length = 0;
-    for (const unsigned char c : name) {
-        length += (c & 0xC0) != 0x80 ? 1 : 0;
-    }
-    if (length > kMaxNameLength) {
+    if (characterCount(name) > kMaxNameLength) {
         throw ValidationError(what + " must not be longer than " + std::to_string(kMaxNameLength) + " characters");
     }
 }
@@ -92,6 +97,29 @@ void validateParticipant(const std::string& firstName, const std::string& lastNa
 void validateClubName(const std::string& name)
 {
     validateName(name, "club name");
+}
+
+void validateResult(v1::ResultStatus status, int timeMs, const std::string& dsqReason)
+{
+    if (status == v1::RESULT_STATUS_UNSPECIFIED || !v1::ResultStatus_IsValid(status)) {
+        throw ValidationError("result status is missing or unknown");
+    }
+    if (status == v1::RESULT_STATUS_OK) {
+        if (timeMs <= 0 || timeMs > kMaxTimeMs) {
+            throw ValidationError("time must be between 0:00.01 and 99:59.99");
+        }
+        if (timeMs % 10 != 0) {
+            throw ValidationError("time must be given in full hundredths of a second");
+        }
+    } else if (timeMs != 0) {
+        throw ValidationError("a time is only allowed for a finished swim");
+    }
+    if (status != v1::RESULT_STATUS_DSQ && !dsqReason.empty()) {
+        throw ValidationError("a reason is only allowed for a disqualification");
+    }
+    if (characterCount(dsqReason) > kMaxReasonLength) {
+        throw ValidationError("reason must not be longer than " + std::to_string(kMaxReasonLength) + " characters");
+    }
 }
 
 void validateDate(const std::string& date)

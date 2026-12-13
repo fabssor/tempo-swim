@@ -75,6 +75,7 @@ add_library(tempo_core STATIC
   src/storage/store_clubs.cpp
   src/storage/store_participants.cpp
   src/storage/store_heats.cpp
+  src/storage/store_results.cpp
   src/events/event_hub.cpp
   src/api/http_util.cpp
   src/api/routes.cpp
@@ -83,7 +84,8 @@ add_library(tempo_core STATIC
   src/api/routes_disciplines.cpp
   src/api/routes_clubs.cpp
   src/api/routes_participants.cpp
-  src/api/routes_heats.cpp)
+  src/api/routes_heats.cpp
+  src/api/routes_results.cpp)
 target_include_directories(tempo_core PUBLIC src)
 target_link_libraries(tempo_core PUBLIC tempo_proto Drogon::Drogon SQLite::SQLite3)
 target_compile_definitions(tempo_core PUBLIC TEMPO_SERVER_VERSION="${PROJECT_VERSION}")
@@ -106,7 +108,8 @@ if(TEMPO_BUILD_TESTS)
     tests/store_test.cpp
     tests/participants_test.cpp
     tests/event_hub_test.cpp
-    tests/heats_test.cpp)
+    tests/heats_test.cpp
+    tests/results_test.cpp)
   target_link_libraries(tempo_tests PRIVATE tempo_core)
   add_test(NAME tempo_tests COMMAND tempo_tests)
 endif()

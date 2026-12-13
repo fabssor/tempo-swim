@@ -52,6 +52,9 @@ See [docs/requirements.md](docs/requirements.md) for the agreed scope.
 | `GET /api/v1/competitions/{id}/heats` | Heats and lanes of every discipline |
 | `POST /api/v1/disciplines/{id}/heats/seed` | Replace the discipline's heats with a random seeding per category |
 | `PUT /api/v1/disciplines/{id}/heats` | Replace the discipline's heats (manual editing; empty list clears) |
+| `GET /api/v1/competitions/{id}/results` | Results of every discipline |
+| `PUT /api/v1/disciplines/{id}/results/{participant}` | Enter or overwrite a result (time, DNS, DNF or DSQ) |
+| `DELETE /api/v1/disciplines/{id}/results/{participant}` | Clear a result |
 
 Request and response messages are defined in `protocol/proto/tempo/v1/api.proto`, events in
 `events.proto`. Errors return `ErrorResponse` with code `invalid_argument` /

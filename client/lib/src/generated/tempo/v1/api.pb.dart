@@ -18,6 +18,7 @@ import 'package:protobuf/protobuf.dart' as $pb;
 import 'competition.pb.dart' as $0;
 import 'heat.pb.dart' as $2;
 import 'participant.pb.dart' as $1;
+import 'result.pb.dart' as $3;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
@@ -1559,6 +1560,144 @@ class SetHeatsRequest extends $pb.GeneratedMessage {
 
   @$pb.TagNumber(1)
   $pb.PbList<$2.Heat> get heats => $_getList(0);
+}
+
+/// GET /api/v1/competitions/{id}/results
+class ResultList extends $pb.GeneratedMessage {
+  factory ResultList({
+    $core.Iterable<$3.Result>? results,
+  }) {
+    final result = ResultList._();
+    if (results != null) result.results.addAll(results);
+    return result;
+  }
+
+  ResultList._();
+
+  factory ResultList.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResultList()..mergeFromBuffer(data, registry);
+  factory ResultList.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResultList()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ResultList',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: ResultList.$_createMessage)
+    ..pPM<$3.Result>(1, _omitFieldNames ? '' : 'results',
+        subBuilder: $3.Result.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResultList clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResultList copyWith(void Function(ResultList) updates) =>
+      super.copyWith((message) => updates(message as ResultList)) as ResultList;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ResultList() / ResultList.new instead')
+  static ResultList create() => ResultList._();
+  static $pb.GeneratedMessage $_createMessage() => ResultList._();
+  @$core.override
+  ResultList createEmptyInstance() => ResultList._();
+  @$core.pragma('dart2js:noInline')
+  static ResultList getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ResultList>(ResultList.$_createMessage);
+  static ResultList? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$3.Result> get results => $_getList(0);
+}
+
+/// PUT /api/v1/disciplines/{id}/results/{participant_id}  (returns Result)
+/// Enters or overwrites the result. The participant must be registered for the
+/// discipline. DELETE on the same path clears it.
+class SetResultRequest extends $pb.GeneratedMessage {
+  factory SetResultRequest({
+    $3.ResultStatus? status,
+    $core.int? timeMs,
+    $core.String? dsqReason,
+  }) {
+    final result = SetResultRequest._();
+    if (status != null) result.status = status;
+    if (timeMs != null) result.timeMs = timeMs;
+    if (dsqReason != null) result.dsqReason = dsqReason;
+    return result;
+  }
+
+  SetResultRequest._();
+
+  factory SetResultRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetResultRequest()..mergeFromBuffer(data, registry);
+  factory SetResultRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetResultRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SetResultRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: SetResultRequest.$_createMessage)
+    ..aE<$3.ResultStatus>(1, _omitFieldNames ? '' : 'status',
+        enumValues: $3.ResultStatus.values)
+    ..aI(2, _omitFieldNames ? '' : 'timeMs')
+    ..aOS(3, _omitFieldNames ? '' : 'dsqReason')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetResultRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetResultRequest copyWith(void Function(SetResultRequest) updates) =>
+      super.copyWith((message) => updates(message as SetResultRequest))
+          as SetResultRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetResultRequest() / SetResultRequest.new instead')
+  static SetResultRequest create() => SetResultRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetResultRequest._();
+  @$core.override
+  SetResultRequest createEmptyInstance() => SetResultRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SetResultRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SetResultRequest>(
+          SetResultRequest.$_createMessage);
+  static SetResultRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $3.ResultStatus get status => $_getN(0);
+  @$pb.TagNumber(1)
+  set status($3.ResultStatus value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStatus() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStatus() => $_clearField(1);
+
+  /// Required (and only allowed) with status OK.
+  @$pb.TagNumber(2)
+  $core.int get timeMs => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set timeMs($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTimeMs() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTimeMs() => $_clearField(2);
+
+  /// Only allowed with status DSQ.
+  @$pb.TagNumber(3)
+  $core.String get dsqReason => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set dsqReason($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasDsqReason() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearDsqReason() => $_clearField(3);
 }
 
 /// Body of every 4xx/5xx response.

@@ -293,6 +293,9 @@ void Store::deleteParticipant(std::int64_t participantId, const ChangeContext& c
             throw ValidationError(displayName(*old) + " is assigned to " + heatCountText(heats.size()) +
                                   "; remove them from the heats first");
         }
+        if (!resultDisciplinesOf(participantId).empty()) {
+            throw ValidationError(displayName(*old) + " has results; clear them first");
+        }
         // Registrations are removed by ON DELETE CASCADE; the audit entry keeps them.
         db_.prepare("DELETE FROM participant WHERE id = ?").bind(1, participantId).run();
         writeAudit(revision, context, kEntity, participantId, "delete", &*old, nullptr);
@@ -316,6 +319,12 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
             if (!kept.contains(disciplineId)) {
                 throw ValidationError(displayName(*old) +
                                       " is assigned to a heat of the discipline; remove them from the heat first");
+            }
+        }
+        for (const auto disciplineId : resultDisciplinesOf(participantId)) {
+            if (!kept.contains(disciplineId)) {
+                throw ValidationError(displayName(*old) +
+                                      " has a result in the discipline; clear the result first");
             }
         }
         auto participant = *old;

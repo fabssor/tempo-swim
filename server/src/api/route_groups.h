@@ -23,6 +23,7 @@ void registerDisciplineRoutes(std::shared_ptr<storage::Store> store);
 void registerClubRoutes(std::shared_ptr<storage::Store> store);
 void registerParticipantRoutes(std::shared_ptr<storage::Store> store);
 void registerHeatRoutes(std::shared_ptr<storage::Store> store);
+void registerResultRoutes(std::shared_ptr<storage::Store> store);
 
 }  // namespace api
 }  // namespace tempo

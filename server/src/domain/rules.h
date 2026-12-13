@@ -5,6 +5,7 @@
 
 #include "tempo/v1/competition.pb.h"
 #include "tempo/v1/participant.pb.h"
+#include "tempo/v1/result.pb.h"
 
 #include <google/protobuf/repeated_ptr_field.h>
 
@@ -19,6 +20,9 @@ inline constexpr int kMaxLanes = 20;
 inline constexpr int kMinBirthYear = 1900;
 // In characters (Unicode code points).
 inline constexpr std::size_t kMaxNameLength = 100;
+inline constexpr std::size_t kMaxReasonLength = 200;
+// 99:59.99
+inline constexpr int kMaxTimeMs = 100 * 60 * 1000 - 10;
 
 // Groups must be ordered from youngest to oldest and must not overlap. Only
 // the first group may be open at the bottom, only the last one at the top.
@@ -34,6 +38,10 @@ void validateParticipant(const std::string& firstName, const std::string& lastNa
 
 // Name already trimmed; must not be empty.
 void validateClubName(const std::string& name);
+
+// Reason already trimmed. A time (in full hundredths, up to kMaxTimeMs)
+// exactly with status OK; a reason only with status DSQ.
+void validateResult(v1::ResultStatus status, int timeMs, const std::string& dsqReason);
 
 // ISO date YYYY-MM-DD or empty.
 void validateDate(const std::string& date);

@@ -5,6 +5,7 @@ package tempo.v1;
 import "tempo/v1/competition.proto";
 import "tempo/v1/heat.proto";
 import "tempo/v1/participant.proto";
+import "tempo/v1/result.proto";
 
 // Request and response bodies of the REST API (/api/v1/...).
 // On the wire they use the proto3 JSON mapping (lowerCamelCase field names,
@@ -180,6 +181,28 @@ message SeedHeatsRequest {}
 // unique per heat. Empty heats are allowed. An empty list clears the heats.
 message SetHeatsRequest {
   repeated Heat heats = 1;
+}
+
+// --- Results ---
+//
+// One final result per participant and discipline, typed in by hand. A
+// participant with a result cannot be deleted or unregistered from that
+// discipline; clear the result first.
+
+// GET /api/v1/competitions/{id}/results
+message ResultList {
+  repeated Result results = 1;
+}
+
+// PUT /api/v1/disciplines/{id}/results/{participant_id}  (returns Result)
+// Enters or overwrites the result. The participant must be registered for the
+// discipline. DELETE on the same path clears it.
+message SetResultRequest {
+  ResultStatus status = 1;
+  // Required (and only allowed) with status OK.
+  int32 time_ms = 2;
+  // Only allowed with status DSQ.
+  string dsq_reason = 3;
 }
 
 // Body of every 4xx/5xx response.

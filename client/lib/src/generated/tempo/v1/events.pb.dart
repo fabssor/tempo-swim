@@ -18,6 +18,7 @@ import 'package:protobuf/protobuf.dart' as $pb;
 import 'competition.pb.dart' as $0;
 import 'heat.pb.dart' as $2;
 import 'participant.pb.dart' as $1;
+import 'result.pb.dart' as $3;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
@@ -35,6 +36,8 @@ enum Event_Payload {
   participantDeleted,
   participantsImported,
   heatsChanged,
+  resultChanged,
+  resultDeleted,
   notSet
 }
 
@@ -60,6 +63,8 @@ class Event extends $pb.GeneratedMessage {
     ParticipantDeleted? participantDeleted,
     ParticipantsImported? participantsImported,
     HeatsChanged? heatsChanged,
+    ResultChanged? resultChanged,
+    ResultDeleted? resultDeleted,
   }) {
     final result = Event._();
     if (revision != null) result.revision = revision;
@@ -82,6 +87,8 @@ class Event extends $pb.GeneratedMessage {
     if (participantsImported != null)
       result.participantsImported = participantsImported;
     if (heatsChanged != null) result.heatsChanged = heatsChanged;
+    if (resultChanged != null) result.resultChanged = resultChanged;
+    if (resultDeleted != null) result.resultDeleted = resultDeleted;
     return result;
   }
 
@@ -108,13 +115,15 @@ class Event extends $pb.GeneratedMessage {
     51: Event_Payload.participantDeleted,
     52: Event_Payload.participantsImported,
     60: Event_Payload.heatsChanged,
+    70: Event_Payload.resultChanged,
+    71: Event_Payload.resultDeleted,
     0: Event_Payload.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'Event',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: Event.$_createMessage)
-    ..oo(0, [10, 11, 20, 21, 30, 31, 32, 40, 41, 50, 51, 52, 60])
+    ..oo(0, [10, 11, 20, 21, 30, 31, 32, 40, 41, 50, 51, 52, 60, 70, 71])
     ..aInt64(1, _omitFieldNames ? '' : 'revision')
     ..aOM<Hello>(10, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
@@ -144,6 +153,10 @@ class Event extends $pb.GeneratedMessage {
         subBuilder: ParticipantsImported.$_createMessage)
     ..aOM<HeatsChanged>(60, _omitFieldNames ? '' : 'heatsChanged',
         subBuilder: HeatsChanged.$_createMessage)
+    ..aOM<ResultChanged>(70, _omitFieldNames ? '' : 'resultChanged',
+        subBuilder: ResultChanged.$_createMessage)
+    ..aOM<ResultDeleted>(71, _omitFieldNames ? '' : 'resultDeleted',
+        subBuilder: ResultDeleted.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -179,6 +192,8 @@ class Event extends $pb.GeneratedMessage {
   @$pb.TagNumber(51)
   @$pb.TagNumber(52)
   @$pb.TagNumber(60)
+  @$pb.TagNumber(70)
+  @$pb.TagNumber(71)
   Event_Payload whichPayload() => _Event_PayloadByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(10)
   @$pb.TagNumber(11)
@@ -193,6 +208,8 @@ class Event extends $pb.GeneratedMessage {
   @$pb.TagNumber(51)
   @$pb.TagNumber(52)
   @$pb.TagNumber(60)
+  @$pb.TagNumber(70)
+  @$pb.TagNumber(71)
   void clearPayload() => $_clearField($_whichOneof(0));
 
   /// Revision created by this change. 0 for meta events (hello, resync).
@@ -349,6 +366,28 @@ class Event extends $pb.GeneratedMessage {
   void clearHeatsChanged() => $_clearField(60);
   @$pb.TagNumber(60)
   HeatsChanged ensureHeatsChanged() => $_ensure(13);
+
+  @$pb.TagNumber(70)
+  ResultChanged get resultChanged => $_getN(14);
+  @$pb.TagNumber(70)
+  set resultChanged(ResultChanged value) => $_setField(70, value);
+  @$pb.TagNumber(70)
+  $core.bool hasResultChanged() => $_has(14);
+  @$pb.TagNumber(70)
+  void clearResultChanged() => $_clearField(70);
+  @$pb.TagNumber(70)
+  ResultChanged ensureResultChanged() => $_ensure(14);
+
+  @$pb.TagNumber(71)
+  ResultDeleted get resultDeleted => $_getN(15);
+  @$pb.TagNumber(71)
+  set resultDeleted(ResultDeleted value) => $_setField(71, value);
+  @$pb.TagNumber(71)
+  $core.bool hasResultDeleted() => $_has(15);
+  @$pb.TagNumber(71)
+  void clearResultDeleted() => $_clearField(71);
+  @$pb.TagNumber(71)
+  ResultDeleted ensureResultDeleted() => $_ensure(15);
 }
 
 /// First event on every new stream.
@@ -1170,6 +1209,149 @@ class HeatsChanged extends $pb.GeneratedMessage {
   void clearHeats() => $_clearField(1);
   @$pb.TagNumber(1)
   $2.DisciplineHeats ensureHeats() => $_ensure(0);
+}
+
+/// A result was entered or overwritten. Full new state.
+class ResultChanged extends $pb.GeneratedMessage {
+  factory ResultChanged({
+    $3.Result? result,
+  }) {
+    final result$ = ResultChanged._();
+    if (result != null) result$.result = result;
+    return result$;
+  }
+
+  ResultChanged._();
+
+  factory ResultChanged.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResultChanged()..mergeFromBuffer(data, registry);
+  factory ResultChanged.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResultChanged()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ResultChanged',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: ResultChanged.$_createMessage)
+    ..aOM<$3.Result>(1, _omitFieldNames ? '' : 'result',
+        subBuilder: $3.Result.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResultChanged clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResultChanged copyWith(void Function(ResultChanged) updates) =>
+      super.copyWith((message) => updates(message as ResultChanged))
+          as ResultChanged;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ResultChanged() / ResultChanged.new instead')
+  static ResultChanged create() => ResultChanged._();
+  static $pb.GeneratedMessage $_createMessage() => ResultChanged._();
+  @$core.override
+  ResultChanged createEmptyInstance() => ResultChanged._();
+  @$core.pragma('dart2js:noInline')
+  static ResultChanged getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ResultChanged>(
+          ResultChanged.$_createMessage);
+  static ResultChanged? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $3.Result get result => $_getN(0);
+  @$pb.TagNumber(1)
+  set result($3.Result value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasResult() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearResult() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $3.Result ensureResult() => $_ensure(0);
+}
+
+/// A result was cleared.
+class ResultDeleted extends $pb.GeneratedMessage {
+  factory ResultDeleted({
+    $fixnum.Int64? competitionId,
+    $fixnum.Int64? disciplineId,
+    $fixnum.Int64? participantId,
+  }) {
+    final result = ResultDeleted._();
+    if (competitionId != null) result.competitionId = competitionId;
+    if (disciplineId != null) result.disciplineId = disciplineId;
+    if (participantId != null) result.participantId = participantId;
+    return result;
+  }
+
+  ResultDeleted._();
+
+  factory ResultDeleted.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResultDeleted()..mergeFromBuffer(data, registry);
+  factory ResultDeleted.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ResultDeleted()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ResultDeleted',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: ResultDeleted.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
+    ..aInt64(2, _omitFieldNames ? '' : 'disciplineId')
+    ..aInt64(3, _omitFieldNames ? '' : 'participantId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResultDeleted clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ResultDeleted copyWith(void Function(ResultDeleted) updates) =>
+      super.copyWith((message) => updates(message as ResultDeleted))
+          as ResultDeleted;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ResultDeleted() / ResultDeleted.new instead')
+  static ResultDeleted create() => ResultDeleted._();
+  static $pb.GeneratedMessage $_createMessage() => ResultDeleted._();
+  @$core.override
+  ResultDeleted createEmptyInstance() => ResultDeleted._();
+  @$core.pragma('dart2js:noInline')
+  static ResultDeleted getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ResultDeleted>(
+          ResultDeleted.$_createMessage);
+  static ResultDeleted? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get competitionId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set competitionId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCompetitionId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCompetitionId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get disciplineId => $_getI64(1);
+  @$pb.TagNumber(2)
+  set disciplineId($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDisciplineId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDisciplineId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get participantId => $_getI64(2);
+  @$pb.TagNumber(3)
+  set participantId($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasParticipantId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearParticipantId() => $_clearField(3);
 }
 
 const $core.bool _omitFieldNames =

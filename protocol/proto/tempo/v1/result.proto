@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package tempo.v1;
+
+enum ResultStatus {
+  RESULT_STATUS_UNSPECIFIED = 0;
+  // Finished; time_ms is the final time.
+  RESULT_STATUS_OK = 1;
+  // Did not start.
+  RESULT_STATUS_DNS = 2;
+  // Did not finish.
+  RESULT_STATUS_DNF = 3;
+  // Disqualified.
+  RESULT_STATUS_DSQ = 4;
+}
+
+// The final result of one participant in one discipline. It does not refer to
+// a heat, so heats can be reseeded or edited without losing results. Rankings
+// are not stored; clients derive them.
+message Result {
+  int64 competition_id = 1;
+  int64 discipline_id = 2;
+  int64 participant_id = 3;
+  ResultStatus status = 4;
+  // Milliseconds, in full hundredths of a second. 0 unless status is OK.
+  int32 time_ms = 5;
+  // Optional free text; empty unless status is DSQ.
+  string dsq_reason = 6;
+  int64 revision = 7;
+}

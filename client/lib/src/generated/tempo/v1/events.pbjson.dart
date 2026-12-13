@@ -137,6 +137,24 @@ const Event$json = {
       '9': 0,
       '10': 'heatsChanged'
     },
+    {
+      '1': 'result_changed',
+      '3': 70,
+      '4': 1,
+      '5': 11,
+      '6': '.tempo.v1.ResultChanged',
+      '9': 0,
+      '10': 'resultChanged'
+    },
+    {
+      '1': 'result_deleted',
+      '3': 71,
+      '4': 1,
+      '5': 11,
+      '6': '.tempo.v1.ResultDeleted',
+      '9': 0,
+      '10': 'resultDeleted'
+    },
   ],
   '8': [
     {'1': 'payload'},
@@ -162,7 +180,10 @@ final $typed_data.Uint8List eventDescriptor = $convert.base64Decode(
     'ASgLMhwudGVtcG8udjEuUGFydGljaXBhbnREZWxldGVkSABSEnBhcnRpY2lwYW50RGVsZXRlZB'
     'JVChVwYXJ0aWNpcGFudHNfaW1wb3J0ZWQYNCABKAsyHi50ZW1wby52MS5QYXJ0aWNpcGFudHNJ'
     'bXBvcnRlZEgAUhRwYXJ0aWNpcGFudHNJbXBvcnRlZBI9Cg1oZWF0c19jaGFuZ2VkGDwgASgLMh'
-    'YudGVtcG8udjEuSGVhdHNDaGFuZ2VkSABSDGhlYXRzQ2hhbmdlZEIJCgdwYXlsb2Fk');
+    'YudGVtcG8udjEuSGVhdHNDaGFuZ2VkSABSDGhlYXRzQ2hhbmdlZBJACg5yZXN1bHRfY2hhbmdl'
+    'ZBhGIAEoCzIXLnRlbXBvLnYxLlJlc3VsdENoYW5nZWRIAFINcmVzdWx0Q2hhbmdlZBJACg5yZX'
+    'N1bHRfZGVsZXRlZBhHIAEoCzIXLnRlbXBvLnYxLlJlc3VsdERlbGV0ZWRIAFINcmVzdWx0RGVs'
+    'ZXRlZEIJCgdwYXlsb2Fk');
 
 @$core.Deprecated('Use helloDescriptor instead')
 const Hello$json = {
@@ -377,3 +398,39 @@ const HeatsChanged$json = {
 final $typed_data.Uint8List heatsChangedDescriptor = $convert.base64Decode(
     'CgxIZWF0c0NoYW5nZWQSLwoFaGVhdHMYASABKAsyGS50ZW1wby52MS5EaXNjaXBsaW5lSGVhdH'
     'NSBWhlYXRz');
+
+@$core.Deprecated('Use resultChangedDescriptor instead')
+const ResultChanged$json = {
+  '1': 'ResultChanged',
+  '2': [
+    {
+      '1': 'result',
+      '3': 1,
+      '4': 1,
+      '5': 11,
+      '6': '.tempo.v1.Result',
+      '10': 'result'
+    },
+  ],
+};
+
+/// Descriptor for `ResultChanged`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resultChangedDescriptor = $convert.base64Decode(
+    'Cg1SZXN1bHRDaGFuZ2VkEigKBnJlc3VsdBgBIAEoCzIQLnRlbXBvLnYxLlJlc3VsdFIGcmVzdW'
+    'x0');
+
+@$core.Deprecated('Use resultDeletedDescriptor instead')
+const ResultDeleted$json = {
+  '1': 'ResultDeleted',
+  '2': [
+    {'1': 'competition_id', '3': 1, '4': 1, '5': 3, '10': 'competitionId'},
+    {'1': 'discipline_id', '3': 2, '4': 1, '5': 3, '10': 'disciplineId'},
+    {'1': 'participant_id', '3': 3, '4': 1, '5': 3, '10': 'participantId'},
+  ],
+};
+
+/// Descriptor for `ResultDeleted`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resultDeletedDescriptor = $convert.base64Decode(
+    'Cg1SZXN1bHREZWxldGVkEiUKDmNvbXBldGl0aW9uX2lkGAEgASgDUg1jb21wZXRpdGlvbklkEi'
+    'MKDWRpc2NpcGxpbmVfaWQYAiABKANSDGRpc2NpcGxpbmVJZBIlCg5wYXJ0aWNpcGFudF9pZBgD'
+    'IAEoA1INcGFydGljaXBhbnRJZA==');

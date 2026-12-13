@@ -82,6 +82,8 @@ leaderboards. Several devices on the local network share one server.
   fixed. A swimmer with a lane cannot be deleted, unregistered from that discipline or moved
   to another category, and a discipline's lane count cannot drop below a lane in use.
   Clearing the heats unlocks everything. *(enforced by the server)*
+- A swimmer with a result cannot be deleted or unregistered from that discipline; clear the
+  result first. *(enforced by the server)*
 
 ### 4.6 Heats and lanes
 - Heats are formed **separately per category**; categories are never mixed in a heat.

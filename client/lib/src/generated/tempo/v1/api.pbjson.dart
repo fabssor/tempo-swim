@@ -445,6 +445,49 @@ final $typed_data.Uint8List setHeatsRequestDescriptor = $convert.base64Decode(
     'Cg9TZXRIZWF0c1JlcXVlc3QSJAoFaGVhdHMYASADKAsyDi50ZW1wby52MS5IZWF0UgVoZWF0cw'
     '==');
 
+@$core.Deprecated('Use resultListDescriptor instead')
+const ResultList$json = {
+  '1': 'ResultList',
+  '2': [
+    {
+      '1': 'results',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.tempo.v1.Result',
+      '10': 'results'
+    },
+  ],
+};
+
+/// Descriptor for `ResultList`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resultListDescriptor = $convert.base64Decode(
+    'CgpSZXN1bHRMaXN0EioKB3Jlc3VsdHMYASADKAsyEC50ZW1wby52MS5SZXN1bHRSB3Jlc3VsdH'
+    'M=');
+
+@$core.Deprecated('Use setResultRequestDescriptor instead')
+const SetResultRequest$json = {
+  '1': 'SetResultRequest',
+  '2': [
+    {
+      '1': 'status',
+      '3': 1,
+      '4': 1,
+      '5': 14,
+      '6': '.tempo.v1.ResultStatus',
+      '10': 'status'
+    },
+    {'1': 'time_ms', '3': 2, '4': 1, '5': 5, '10': 'timeMs'},
+    {'1': 'dsq_reason', '3': 3, '4': 1, '5': 9, '10': 'dsqReason'},
+  ],
+};
+
+/// Descriptor for `SetResultRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setResultRequestDescriptor = $convert.base64Decode(
+    'ChBTZXRSZXN1bHRSZXF1ZXN0Ei4KBnN0YXR1cxgBIAEoDjIWLnRlbXBvLnYxLlJlc3VsdFN0YX'
+    'R1c1IGc3RhdHVzEhcKB3RpbWVfbXMYAiABKAVSBnRpbWVNcxIdCgpkc3FfcmVhc29uGAMgASgJ'
+    'Uglkc3FSZWFzb24=');
+
 @$core.Deprecated('Use errorResponseDescriptor instead')
 const ErrorResponse$json = {
   '1': 'ErrorResponse',

@@ -14,6 +14,7 @@ void registerRoutes(const ServerOptions& options, std::shared_ptr<storage::Store
     registerClubRoutes(store);
     registerParticipantRoutes(store);
     registerHeatRoutes(store);
+    registerResultRoutes(store);
 
     // Clients recognize an outdated server by this exact message (see
     // ErrorResponse in api.proto); keep it unchanged.
