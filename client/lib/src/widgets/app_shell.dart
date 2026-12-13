@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../connection/local_server.dart';
 import '../connection/server_connection.dart';
+import '../features/settings/settings_dialog.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
 import 'connection_status_chip.dart';
@@ -156,6 +157,16 @@ class _Sidebar extends StatelessWidget {
                 const SizedBox(height: Space.s),
                 _SidebarButton(entry: primaryAction!, compact: compact, filled: true),
               ],
+              const SizedBox(height: Space.s),
+              _SidebarButton(
+                compact: compact,
+                entry: SidebarEntry(
+                  icon: Icons.settings_outlined,
+                  label: context.l10n.settingsTitle,
+                  onTap: () => showDialog<void>(
+                      context: context, builder: (_) => const SettingsDialog()),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Space.s),
                 child: Divider(color: colors.divider),

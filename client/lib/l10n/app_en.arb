@@ -928,5 +928,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsAppearance": "Appearance",
+  "settingsSystem": "System",
+  "settingsLight": "Light",
+  "settingsDark": "Dark"
 }

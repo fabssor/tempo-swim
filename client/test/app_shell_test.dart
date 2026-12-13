@@ -35,6 +35,7 @@ void main() {
   testWidgets('a wide window shows the sidebar with labels', (tester) async {
     final tapped = await pumpShell(tester, const Size(1280, 800));
     expect(find.text('Tempo'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     await tester.tap(find.text('Disciplines'));
     await tester.tap(find.text('All competitions'));
     await tester.tap(find.text('New competition'));
@@ -46,6 +47,7 @@ void main() {
     expect(find.text('Disciplines'), findsNothing);
     expect(find.byTooltip('Disciplines'), findsOneWidget);
     expect(find.byTooltip('New competition'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

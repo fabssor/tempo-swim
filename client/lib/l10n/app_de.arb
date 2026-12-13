@@ -301,5 +301,11 @@
   "errorHeatCategory": "Lauf {heat}: Ein Schwimmer gehört zu einer anderen Kategorie",
   "ageGroupsLocked": "Die Altersklassen stehen fest, solange es Läufe gibt",
   "ageGroupsLockedDetail": "Läufe werden je Kategorie gebildet. Um die Altersklassen zu ändern, lösche zuerst die Läufe im Reiter Läufe.",
-  "registrationInHeat": "{name} ist in einem Lauf von {discipline} eingeteilt. Nimm den Schwimmer zuerst aus dem Lauf."
+  "registrationInHeat": "{name} ist in einem Lauf von {discipline} eingeteilt. Nimm den Schwimmer zuerst aus dem Lauf.",
+  "settingsTitle": "Einstellungen",
+  "settingsLanguage": "Sprache",
+  "settingsAppearance": "Darstellung",
+  "settingsSystem": "System",
+  "settingsLight": "Hell",
+  "settingsDark": "Dunkel"
 }

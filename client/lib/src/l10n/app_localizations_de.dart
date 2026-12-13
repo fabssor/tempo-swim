@@ -1222,4 +1222,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String registrationInHeat(String name, String discipline) {
     return '$name ist in einem Lauf von $discipline eingeteilt. Nimm den Schwimmer zuerst aus dem Lauf.';
   }
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get settingsAppearance => 'Darstellung';
+
+  @override
+  String get settingsSystem => 'System';
+
+  @override
+  String get settingsLight => 'Hell';
+
+  @override
+  String get settingsDark => 'Dunkel';
 }

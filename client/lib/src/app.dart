@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'connection/server_connection.dart';
 import 'features/competitions/competitions_page.dart';
 import 'features/connect/connect_page.dart';
+import 'features/settings/app_settings.dart';
 import 'theme/app_theme.dart';
 import 'l10n/l10n.dart';
 
@@ -45,16 +46,19 @@ class _TempoAppState extends ConsumerState<TempoApp> {
       if (!connected) _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     });
     final connected = ref.watch(connectionProvider.select((c) => c.isConnected));
+    final settings = ref.watch(appSettingsProvider);
 
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
-      // German or English, following the system language (English otherwise).
+      // German or English: the chosen language, else the system language
+      // (English otherwise).
+      locale: settings.locale,
       localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       supportedLocales: AppLocalizations.supportedLocales,
       navigatorKey: _navigatorKey,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: settings.themeMode,
       home: connected ? const CompetitionsPage() : const ConnectPage(),
     );
   }

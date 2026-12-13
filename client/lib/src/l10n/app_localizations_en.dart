@@ -1202,4 +1202,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String registrationInHeat(String name, String discipline) {
     return '$name swims in a heat of $discipline. Remove them from the heat first.';
   }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsSystem => 'System';
+
+  @override
+  String get settingsLight => 'Light';
+
+  @override
+  String get settingsDark => 'Dark';
 }
