@@ -1,6 +1,7 @@
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
+#include <chrono>
 #include <map>
 #include <set>
 
@@ -182,6 +183,13 @@ void Store::writeRegistrations(v1::Participant& participant,
 
 namespace {
 
+// Calendar year (UTC), the upper bound for birth years.
+int currentYear()
+{
+    const auto today = std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now());
+    return static_cast<int>(std::chrono::year_month_day{today}.year());
+}
+
 template <typename Request>
 void applyFields(const Request& request, v1::Participant& participant)
 {
@@ -191,7 +199,7 @@ void applyFields(const Request& request, v1::Participant& participant)
     participant.set_gender(request.gender());
     participant.set_club_id(request.club_id());
     domain::validateParticipant(participant.first_name(), participant.last_name(), participant.birth_year(),
-                                participant.gender());
+                                participant.gender(), currentYear());
 }
 
 }  // namespace

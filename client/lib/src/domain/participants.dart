@@ -8,7 +8,6 @@ import '../l10n/app_localizations.dart';
 
 // Same limits and rules as the server (server/src/domain/rules.cpp).
 const minBirthYear = 1900;
-const maxBirthYear = 2100;
 const maxNameLength = 100;
 
 const selectableGenders = [Gender.GENDER_FEMALE, Gender.GENDER_MALE];
@@ -33,8 +32,11 @@ String? validateName(AppLocalizations l, String name, {String? what}) {
   return null;
 }
 
-String? validateBirthYear(AppLocalizations l, int? year) {
+/// Birth years range from [minBirthYear] to the current year ([now], default
+/// today); no birth years in the future.
+String? validateBirthYear(AppLocalizations l, int? year, {DateTime? now}) {
   if (year == null) return l.errorBirthYearMissing;
+  final maxBirthYear = (now ?? DateTime.now()).year;
   if (year < minBirthYear || year > maxBirthYear) {
     return l.errorBirthYearRange(minBirthYear, maxBirthYear);
   }
@@ -48,10 +50,11 @@ String? validateParticipant(
   required String lastName,
   required int? birthYear,
   required Gender gender,
+  DateTime? now,
 }) {
   return validateName(l, firstName, what: l.fieldFirstName) ??
       validateName(l, lastName, what: l.fieldLastName) ??
-      validateBirthYear(l, birthYear) ??
+      validateBirthYear(l, birthYear, now: now) ??
       (selectableGenders.contains(gender) ? null : l.errorGenderMissing);
 }
 

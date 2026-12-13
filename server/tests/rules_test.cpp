@@ -94,22 +94,22 @@ DROGON_TEST(ParticipantRules)
 {
     using tempo::domain::validateClubName;
     using tempo::domain::validateParticipant;
-    validateParticipant("Anna", "Adler", 2014, tempo::v1::GENDER_FEMALE);
-    validateParticipant("Jürgen", std::string(100, 'x'), 1900, tempo::v1::GENDER_MALE);
+    validateParticipant("Anna", "Adler", 2014, tempo::v1::GENDER_FEMALE, 2026);
+    validateParticipant("Jürgen", std::string(100, 'x'), 1900, tempo::v1::GENDER_MALE, 2026);
     // 100 characters, more than 100 bytes.
     std::string umlauts;
     for (int i = 0; i < 100; ++i) {
         umlauts += "ü";
     }
-    validateParticipant(umlauts, "X", 2100, tempo::v1::GENDER_MALE);
+    validateParticipant(umlauts, "X", 2026, tempo::v1::GENDER_MALE, 2026);
 
-    CHECK_THROWS_AS(validateParticipant("", "Adler", 2014, tempo::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "", 2014, tempo::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant(umlauts + "x", "X", 2014, tempo::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 1899, tempo::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2101, tempo::v1::GENDER_FEMALE), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, tempo::v1::GENDER_UNSPECIFIED), ValidationError);
-    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, static_cast<tempo::v1::Gender>(7)), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("", "Adler", 2014, tempo::v1::GENDER_FEMALE, 2026), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "", 2014, tempo::v1::GENDER_FEMALE, 2026), ValidationError);
+    CHECK_THROWS_AS(validateParticipant(umlauts + "x", "X", 2014, tempo::v1::GENDER_FEMALE, 2026), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 1899, tempo::v1::GENDER_FEMALE, 2026), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2027, tempo::v1::GENDER_FEMALE, 2026), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, tempo::v1::GENDER_UNSPECIFIED, 2026), ValidationError);
+    CHECK_THROWS_AS(validateParticipant("Anna", "Adler", 2014, static_cast<tempo::v1::Gender>(7), 2026), ValidationError);
 
     validateClubName("SC Sharks");
     CHECK_THROWS_AS(validateClubName(""), ValidationError);

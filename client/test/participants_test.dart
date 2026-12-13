@@ -11,15 +11,18 @@ Participant person(int id, String first, String last, int birthYear, [Gender gen
 
 void main() {
   test('validation mirrors the server', () {
+    final now = DateTime(2026, 12, 13);
     String? check(String first, String last, int? year, [Gender gender = Gender.GENDER_MALE]) =>
-        validateParticipant(en, firstName: first, lastName: last, birthYear: year, gender: gender);
+        validateParticipant(en, firstName: first, lastName: last, birthYear: year, gender: gender, now: now);
 
     expect(check('Anna', 'Adler', 2014), isNull);
     expect(check('  ', 'Adler', 2014), isNotNull);
     expect(check('Anna', '', 2014), isNotNull);
     expect(check('Anna', 'Adler', null), isNotNull);
     expect(check('Anna', 'Adler', 1899), isNotNull);
-    expect(check('Anna', 'Adler', 2101), isNotNull);
+    expect(check('Anna', 'Adler', 2026), isNull);
+    // No birth years in the future.
+    expect(check('Anna', 'Adler', 2027), isNotNull);
     expect(check('Anna', 'Adler', 2014, Gender.GENDER_UNSPECIFIED), isNotNull);
     // Length counts characters, not bytes or UTF-16 units.
     expect(validateName(en, 'ü' * 100), isNull);

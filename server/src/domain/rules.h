@@ -17,7 +17,6 @@ inline constexpr int kMaxAge = 150;
 inline constexpr int kMaxDistanceM = 10000;
 inline constexpr int kMaxLanes = 20;
 inline constexpr int kMinBirthYear = 1900;
-inline constexpr int kMaxBirthYear = 2100;
 // In characters (Unicode code points).
 inline constexpr std::size_t kMaxNameLength = 100;
 
@@ -29,9 +28,9 @@ void validateAgeGroups(const google::protobuf::RepeatedPtrField<v1::AgeGroup>& g
 void validateDiscipline(int distanceM, v1::Stroke stroke, int laneCount);
 
 // Names already trimmed. Both names required, birth year in
-// [kMinBirthYear, kMaxBirthYear], gender male or female.
+// [kMinBirthYear, currentYear] (no birth years in the future), gender male or female.
 void validateParticipant(const std::string& firstName, const std::string& lastName, int birthYear,
-                         v1::Gender gender);
+                         v1::Gender gender, int currentYear);
 
 // Name already trimmed; must not be empty.
 void validateClubName(const std::string& name);

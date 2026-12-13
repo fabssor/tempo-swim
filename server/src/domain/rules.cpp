@@ -76,13 +76,13 @@ void validateName(const std::string& name, const std::string& what)
 }  // namespace
 
 void validateParticipant(const std::string& firstName, const std::string& lastName, int birthYear,
-                         v1::Gender gender)
+                         v1::Gender gender, int currentYear)
 {
     validateName(firstName, "first name");
     validateName(lastName, "last name");
-    if (birthYear < kMinBirthYear || birthYear > kMaxBirthYear) {
+    if (birthYear < kMinBirthYear || birthYear > currentYear) {
         throw ValidationError("birth year must be between " + std::to_string(kMinBirthYear) + " and " +
-                              std::to_string(kMaxBirthYear));
+                              std::to_string(currentYear));
     }
     if (gender != v1::GENDER_MALE && gender != v1::GENDER_FEMALE) {
         throw ValidationError("gender must be male or female");
