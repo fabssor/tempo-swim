@@ -180,125 +180,129 @@ class _AgeGroupEditorState extends State<AgeGroupEditor> {
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            padding: pagePadding(context),
-            children: [
-              ContentWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // --- Generator ---
-                    SectionHeader(l.ageGroupsGenerate,
-                        subtitle: [
-                          l.ageGroupsGenerateSubtitle,
-                          if (_range != null) l.ageGroupsSwimmerAges(_range.min, _range.max),
-                        ].join(' ')),
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.m),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Wrap(
-                              spacing: Space.m,
-                              runSpacing: Space.m,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                _numberField(_from, l.ageGroupsFromAge),
-                                _numberField(_to, l.ageGroupsToAge),
-                                _numberField(_width, l.ageGroupsYearsPerGroup, width: 136),
-                              ],
-                            ),
-                            const SizedBox(height: Space.m),
-                            Wrap(
-                              spacing: Space.s,
-                              runSpacing: Space.s,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                FilterChip(
-                                  label: Text(l.ageGroupsOpenBelow),
-                                  selected: _openBelow,
-                                  onSelected: _saving ? null : (v) => setState(() => _openBelow = v),
-                                ),
-                                FilterChip(
-                                  label: Text(l.ageGroupsOpenAbove),
-                                  selected: _openAbove,
-                                  onSelected: _saving ? null : (v) => setState(() => _openAbove = v),
-                                ),
-                              ],
-                            ),
-                            if (generatorError != null) ...[
+          child: SectionPage(
+            title: l.ageGroupsTitle,
+            subtitle: l.ageGroupsSubtitle,
+            child: ListView(
+            padding: pagePadding(context, top: Space.s),
+              children: [
+                ContentWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // --- Generator ---
+                      SectionHeader(l.ageGroupsGenerate,
+                          subtitle: [
+                            l.ageGroupsGenerateSubtitle,
+                            if (_range != null) l.ageGroupsSwimmerAges(_range.min, _range.max),
+                          ].join(' ')),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(Space.m),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: Space.m,
+                                runSpacing: Space.m,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  _numberField(_from, l.ageGroupsFromAge),
+                                  _numberField(_to, l.ageGroupsToAge),
+                                  _numberField(_width, l.ageGroupsYearsPerGroup, width: 136),
+                                ],
+                              ),
                               const SizedBox(height: Space.m),
-                              InlineMessage(generatorError),
+                              Wrap(
+                                spacing: Space.s,
+                                runSpacing: Space.s,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  FilterChip(
+                                    label: Text(l.ageGroupsOpenBelow),
+                                    selected: _openBelow,
+                                    onSelected: _saving ? null : (v) => setState(() => _openBelow = v),
+                                  ),
+                                  FilterChip(
+                                    label: Text(l.ageGroupsOpenAbove),
+                                    selected: _openAbove,
+                                    onSelected: _saving ? null : (v) => setState(() => _openAbove = v),
+                                  ),
+                                ],
+                              ),
+                              if (generatorError != null) ...[
+                                const SizedBox(height: Space.m),
+                                InlineMessage(generatorError),
+                              ],
+                              const SizedBox(height: Space.m),
+                              OutlinedButton.icon(
+                                onPressed: _saving ? null : _generate,
+                                icon: const Icon(Icons.auto_awesome),
+                                label: Text(l.ageGroupsGenerateAction),
+                              ),
                             ],
-                            const SizedBox(height: Space.m),
-                            OutlinedButton.icon(
-                              onPressed: _saving ? null : _generate,
-                              icon: const Icon(Icons.auto_awesome),
-                              label: Text(l.ageGroupsGenerateAction),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: Space.l),
+
+                      // --- Draft groups ---
+                      SectionHeader(l.ageGroupsList, subtitle: l.ageGroupsDraftSubtitle),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_rows.isEmpty)
+                              Padding(
+                                padding: const EdgeInsets.all(Space.m),
+                                child: Text(l.ageGroupsDraftEmpty,
+                                    style: muted),
+                              ),
+                            for (var i = 0; i < _rows.length; i++) ...[
+                              if (i > 0) const Divider(),
+                              _rowView(i, groups[i], invalid: i == invalidRow, muted: muted, counts: counts),
+                              if (i == invalidRow)
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
+                                  child: InlineMessage(error!),
+                                ),
+                            ],
+                            const Divider(),
+                            Padding(
+                              padding: const EdgeInsets.all(Space.s),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: _saving ? null : _addRow,
+                                  icon: const Icon(Icons.add),
+                                  label: Text(l.ageGroupsAdd),
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: Space.l),
-
-                    // --- Draft groups ---
-                    SectionHeader(l.ageGroupsTitle, subtitle: l.ageGroupsDraftSubtitle),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          if (_rows.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(Space.m),
-                              child: Text(l.ageGroupsDraftEmpty,
-                                  style: muted),
-                            ),
-                          for (var i = 0; i < _rows.length; i++) ...[
-                            if (i > 0) const Divider(),
-                            _rowView(i, groups[i], invalid: i == invalidRow, muted: muted, counts: counts),
-                            if (i == invalidRow)
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
-                                child: InlineMessage(error!),
-                              ),
-                          ],
-                          const Divider(),
-                          Padding(
-                            padding: const EdgeInsets.all(Space.s),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: TextButton.icon(
-                                onPressed: _saving ? null : _addRow,
-                                icon: const Icon(Icons.add),
-                                label: Text(l.ageGroupsAdd),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (counts != null && counts.unassigned > 0) ...[
-                      const SizedBox(height: Space.m),
-                      InlineMessage(
-                        l.ageGroupsUnassigned(counts.unassigned),
-                        kind: MessageKind.warning,
-                        detail: l.ageGroupsUnassignedDetail,
-                      ),
-                    ] else if (error == null && gaps.isNotEmpty) ...[
-                      const SizedBox(height: Space.m),
-                      InlineMessage(
-                        l.ageGroupsGaps(gaps.join(', ')),
-                        kind: MessageKind.warning,
-                        detail: l.ageGroupsGapsDetail,
-                      ),
+                      if (counts != null && counts.unassigned > 0) ...[
+                        const SizedBox(height: Space.m),
+                        InlineMessage(
+                          l.ageGroupsUnassigned(counts.unassigned),
+                          kind: MessageKind.warning,
+                          detail: l.ageGroupsUnassignedDetail,
+                        ),
+                      ] else if (error == null && gaps.isNotEmpty) ...[
+                        const SizedBox(height: Space.m),
+                        InlineMessage(
+                          l.ageGroupsGaps(gaps.join(', ')),
+                          kind: MessageKind.warning,
+                          detail: l.ageGroupsGapsDetail,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+          ),
           ),
         ),
 

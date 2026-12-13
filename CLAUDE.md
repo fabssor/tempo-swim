@@ -64,6 +64,9 @@ passes, `flutter analyze` is clean, `flutter test` and the integration tests pas
   (`connection/live_notifier.dart`): `load()` via REST + idempotent `apply(event)` comparing
   revisions; mutations apply the REST response via `applyLocal`. Feature code in
   `lib/src/features/<feature>/`.
+- Page layout: `SectionPage` (`widgets/layout.dart`): fixed header with title, short
+  subtitle and the page's actions on the right (main action last, filled). No floating
+  action buttons; no icon-only or one-item menus for page actions.
 - UI texts: English and German, following the system language unless one is chosen in the
   sidebar settings (`features/settings/`, language and light/dark, kept on this client). Every text goes into both
   `client/lib/l10n/app_en.arb` (template) and `app_de.arb`; use `context.l10n.<key>`

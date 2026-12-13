@@ -96,25 +96,19 @@ class DisciplinesTab extends ConsumerWidget {
 
     // Unknown while the roster loads; the server enforces the lock anyway.
     final participants = ref.watch(rosterProvider(competitionId)).value?.participants ?? const [];
-    final padding = pagePadding(context);
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'add-discipline',
-        onPressed: () => _add(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l.disciplineAdd),
-      ),
-      body: ReorderableListView.builder(
-        buildDefaultDragHandles: false,
-        // Bottom padding keeps the last entry clear of the button.
-        padding: padding.copyWith(bottom: 96),
-        header: ContentWidth(
-          child: SectionHeader(
-            l.disciplinesRunningOrder,
-            subtitle: l.disciplinesSubtitle(disciplines.length),
-          ),
+    return SectionPage(
+      title: l.tabDisciplines,
+      subtitle: l.disciplinesSubtitle(disciplines.length),
+      actions: [
+        FilledButton.icon(
+          onPressed: () => _add(context, ref),
+          icon: const Icon(Icons.add),
+          label: Text(l.disciplineAdd),
         ),
+      ],
+      child: ReorderableListView.builder(
+        buildDefaultDragHandles: false,
+        padding: pagePadding(context, top: Space.s),
         itemCount: disciplines.length,
         onReorderItem: (oldIndex, newIndex) => _move(context, ref, oldIndex, newIndex),
         itemBuilder: (context, index) {

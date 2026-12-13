@@ -364,9 +364,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add the races of this competition. You can change their running order later.';
 
   @override
-  String get disciplinesRunningOrder => 'Running order';
-
-  @override
   String disciplinesSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -374,7 +371,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count disciplines',
       one: '1 discipline',
     );
-    return '$_temp0 · drag the handle or use the menu to reorder';
+    return '$_temp0 in running order · drag to reorder';
   }
 
   @override
@@ -437,7 +434,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ageGroupsSubtitle =>
-      'Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.';
+      'Female and male swimmers are ranked separately in each group.';
 
   @override
   String get ageGroupsNone => 'No age groups';
@@ -502,6 +499,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ageGroupsGenerateAction => 'Generate';
+
+  @override
+  String get ageGroupsList => 'Groups';
 
   @override
   String get ageGroupsDraftSubtitle =>
@@ -1041,7 +1041,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heatsSubtitle =>
-      'Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.';
+      'Drag a swimmer onto a lane, or tap the swimmer and then the lane.';
 
   @override
   String get heatsNeedDisciplines =>

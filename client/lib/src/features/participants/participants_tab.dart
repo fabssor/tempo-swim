@@ -181,69 +181,60 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     final n = roster.participants.length;
     final clubs = roster.clubs.length;
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: 'add-participant',
-        onPressed: () => _openDialog(roster),
-        icon: const Icon(Icons.person_add_alt),
-        label: Text(l.participantAdd),
-      ),
-      body: ListView.builder(
-        padding: pagePadding(context).copyWith(bottom: 96),
-        itemCount: shown.length + 1,
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return ContentWidth(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SectionHeader(
-                    l.tabParticipants,
-                    subtitle: l.participantsSubtitle(n, clubs),
-                    trailing: Wrap(
-                      spacing: Space.s,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _clubs,
-                          icon: const Icon(Icons.shield_outlined),
-                          label: Text(l.clubsTitle),
+    return SectionPage(
+      title: l.tabParticipants,
+      subtitle: l.participantsSubtitle(n, clubs),
+      actions: [
+        OutlinedButton.icon(
+          onPressed: _clubs,
+          icon: const Icon(Icons.shield_outlined),
+          label: Text(l.clubsTitle),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => _import(roster),
+          icon: const Icon(Icons.download_outlined),
+          label: Text(l.importEllipsis),
+        ),
+        FilledButton.icon(
+          onPressed: () => _openDialog(roster),
+          icon: const Icon(Icons.person_add_alt),
+          label: Text(l.participantAdd),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: pagePadding(context, top: Space.s, bottom: Space.m),
+            child: ContentWidth(
+              child: TextField(
+                controller: _search,
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: l.participantsSearchHint,
+                  suffixIcon: _search.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l.clearSearch,
+                          icon: const Icon(Icons.clear),
+                          onPressed: () => setState(_search.clear),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () => _import(roster),
-                          icon: const Icon(Icons.download_outlined),
-                          label: Text(l.importEllipsis),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Space.s),
-                  TextField(
-                    controller: _search,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l.participantsSearchHint,
-                      suffixIcon: _search.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: l.clearSearch,
-                              icon: const Icon(Icons.clear),
-                              onPressed: () => setState(_search.clear),
-                            ),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                  const SizedBox(height: Space.m),
-                  if (shown.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.all(Space.l),
-                      child: Text(l.searchNoMatch(_search.text.trim()), textAlign: TextAlign.center),
-                    ),
-                ],
+                ),
+                onChanged: (_) => setState(() {}),
               ),
-            );
-          }
-          final p = shown[index - 1];
+            ),
+          ),
+          if (shown.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(Space.l),
+              child: Text(l.searchNoMatch(_search.text.trim()), textAlign: TextAlign.center),
+            ),
+          Expanded(
+            child: ListView.builder(
+              padding: pagePadding(context, top: 0),
+              itemCount: shown.length,
+              itemBuilder: (context, index) {
+                final p = shown[index];
           return ContentWidth(
             key: ValueKey(p.id),
             child: Padding(
@@ -257,7 +248,10 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
               ),
             ),
           );
-        },
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

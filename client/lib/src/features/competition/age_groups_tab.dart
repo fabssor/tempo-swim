@@ -65,80 +65,79 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
       label: Text(groups.isEmpty ? l.ageGroupsSetUp : l.ageGroupsEdit),
     );
 
-    return ListView(
-      padding: pagePadding(context),
-      children: [
-        ContentWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SectionHeader(
-                l.ageGroupsTitle,
-                subtitle: l.ageGroupsSubtitle,
-                trailing: groups.isEmpty ? null : editButton,
-              ),
-              const SizedBox(height: Space.s),
-              if (locked) ...[
-                InlineMessage(l.ageGroupsLocked, kind: MessageKind.info, detail: l.ageGroupsLockedDetail),
-                const SizedBox(height: Space.m),
-              ],
-              if (groups.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(Space.l),
-                    child: Column(
-                      children: [
-                        Text(l.ageGroupsNone, style: theme.textTheme.titleMedium),
-                        const SizedBox(height: Space.xs),
-                        Text(l.ageGroupsNoneMessage,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-                        if (counts != null) AgeGroupCountLabel(female: counts.female[0], male: counts.male[0]),
-                        const SizedBox(height: Space.m),
-                        editButton,
-                      ],
-                    ),
-                  ),
-                )
-              else
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(children: [
-                    for (var i = 0; i < groups.length; i++) ...[
-                      if (i > 0) const Divider(),
-                      ListTile(
-                        shape: const RoundedRectangleBorder(),
-                        leading: ExcludeSemantics(child: Icon(Icons.groups_outlined, color: scheme.primary)),
-                        title: Text(ageGroupLabel(l, groups[i]),
-                            style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
-                        subtitle: Text(birthYearsLabel(l, groups[i], year),
-                            style: TextStyle(fontFeatures: tabularFigures, color: scheme.onSurfaceVariant)),
-                        trailing: counts == null
-                            ? null
-                            : AgeGroupCountLabel(female: counts.female[i], male: counts.male[i]),
+    return SectionPage(
+      title: l.ageGroupsTitle,
+      subtitle: l.ageGroupsSubtitle,
+      actions: [if (groups.isNotEmpty) editButton],
+      child: ListView(
+        padding: pagePadding(context, top: Space.s),
+        children: [
+          ContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (locked) ...[
+                  InlineMessage(l.ageGroupsLocked, kind: MessageKind.info, detail: l.ageGroupsLockedDetail),
+                  const SizedBox(height: Space.m),
+                ],
+                if (groups.isEmpty)
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(Space.l),
+                      child: Column(
+                        children: [
+                          Text(l.ageGroupsNone, style: theme.textTheme.titleMedium),
+                          const SizedBox(height: Space.xs),
+                          Text(l.ageGroupsNoneMessage,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                          if (counts != null) AgeGroupCountLabel(female: counts.female[0], male: counts.male[0]),
+                          const SizedBox(height: Space.m),
+                          editButton,
+                        ],
                       ),
-                    ],
-                  ]),
-                ),
-              if (counts != null && counts.unassigned > 0) ...[
-                const SizedBox(height: Space.m),
-                InlineMessage(
-                  l.ageGroupsUnassigned(counts.unassigned),
-                  kind: MessageKind.warning,
-                  detail: '${l.ageGroupsUnassignedDetail} ${l.ageGroupsUnassignedHint}',
-                ),
-              ] else if (gaps.isNotEmpty) ...[
-                const SizedBox(height: Space.m),
-                InlineMessage(
-                  l.ageGroupsGaps(gaps.join(', ')),
-                  kind: MessageKind.warning,
-                  detail: l.ageGroupsGapsDetail,
-                ),
+                    ),
+                  )
+                else
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(children: [
+                      for (var i = 0; i < groups.length; i++) ...[
+                        if (i > 0) const Divider(),
+                        ListTile(
+                          shape: const RoundedRectangleBorder(),
+                          leading: ExcludeSemantics(child: Icon(Icons.groups_outlined, color: scheme.primary)),
+                          title: Text(ageGroupLabel(l, groups[i]),
+                              style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
+                          subtitle: Text(birthYearsLabel(l, groups[i], year),
+                              style: TextStyle(fontFeatures: tabularFigures, color: scheme.onSurfaceVariant)),
+                          trailing: counts == null
+                              ? null
+                              : AgeGroupCountLabel(female: counts.female[i], male: counts.male[i]),
+                        ),
+                      ],
+                    ]),
+                  ),
+                if (counts != null && counts.unassigned > 0) ...[
+                  const SizedBox(height: Space.m),
+                  InlineMessage(
+                    l.ageGroupsUnassigned(counts.unassigned),
+                    kind: MessageKind.warning,
+                    detail: '${l.ageGroupsUnassignedDetail} ${l.ageGroupsUnassignedHint}',
+                  ),
+                ] else if (gaps.isNotEmpty) ...[
+                  const SizedBox(height: Space.m),
+                  InlineMessage(
+                    l.ageGroupsGaps(gaps.join(', ')),
+                    kind: MessageKind.warning,
+                    detail: l.ageGroupsGapsDetail,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
       ],
+      ),
     );
   }
 }

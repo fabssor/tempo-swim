@@ -369,9 +369,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Füge die Rennen dieses Wettkampfs hinzu. Die Reihenfolge lässt sich später ändern.';
 
   @override
-  String get disciplinesRunningOrder => 'Wettkampffolge';
-
-  @override
   String disciplinesSubtitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -379,7 +376,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Disziplinen',
       one: '1 Disziplin',
     );
-    return '$_temp0 · zum Umsortieren am Griff ziehen oder das Menü nutzen';
+    return '$_temp0 in Wettkampffolge · zum Umsortieren ziehen';
   }
 
   @override
@@ -443,7 +440,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ageGroupsSubtitle =>
-      'Jede Altersklasse wird getrennt nach weiblich und männlich gewertet. Am besten erst einrichten, wenn die Teilnehmer erfasst sind, damit sie zu den tatsächlichen Altern passen.';
+      'In jeder Altersklasse werden weiblich und männlich getrennt gewertet.';
 
   @override
   String get ageGroupsNone => 'Keine Altersklassen';
@@ -509,6 +506,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ageGroupsGenerateAction => 'Erzeugen';
+
+  @override
+  String get ageGroupsList => 'Klassen';
 
   @override
   String get ageGroupsDraftSubtitle =>
@@ -1058,7 +1058,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get heatsSubtitle =>
-      'Die Schwimmer werden je Kategorie zufällig eingeteilt. Zum Verschieben oder Tauschen ziehe einen Schwimmer auf eine Bahn, oder tippe erst den Schwimmer und dann die Bahn an.';
+      'Schwimmer auf eine Bahn ziehen oder erst den Schwimmer, dann die Bahn antippen.';
 
   @override
   String get heatsNeedDisciplines =>

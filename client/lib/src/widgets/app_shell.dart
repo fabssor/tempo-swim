@@ -24,12 +24,11 @@ class SidebarEntry {
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
-    required this.title,
+    this.title,
     this.subtitle,
     this.titleAction,
     this.back,
     required this.entries,
-    this.primaryAction,
     required this.body,
   });
 
@@ -39,7 +38,8 @@ class AppShell extends StatelessWidget {
   /// Windows narrower than this get the icon-only sidebar.
   static const compactBelow = 1000.0;
 
-  final String title;
+  /// Null: no top bar (the page's own header says it all).
+  final String? title;
   final String? subtitle;
   /// Action on what [title] names; placed right next to it.
   final Widget? titleAction;
@@ -48,8 +48,6 @@ class AppShell extends StatelessWidget {
   final SidebarEntry? back;
   final List<SidebarEntry> entries;
 
-  /// Prominent button at the bottom of the sidebar.
-  final SidebarEntry? primaryAction;
   final Widget body;
 
   @override
@@ -61,37 +59,39 @@ class AppShell extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Sidebar(compact: compact, back: back, entries: entries, primaryAction: primaryAction),
+          _Sidebar(compact: compact, back: back, entries: entries),
           Expanded(
             child: Scaffold(
-              appBar: AppBar(
-                automaticallyImplyLeading: false,
-                toolbarHeight: 72,
-                titleSpacing: Space.l,
-                title: Row(
-                  children: [
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(title,
-                                overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall),
+              appBar: title == null
+                  ? null
+                  : AppBar(
+                    automaticallyImplyLeading: false,
+                    toolbarHeight: 72,
+                    titleSpacing: Space.l,
+                    title: Row(
+                      children: [
+                        Flexible(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Semantics(
+                                header: true,
+                                child: Text(title!,
+                                    overflow: TextOverflow.ellipsis, style: theme.textTheme.headlineSmall),
+                              ),
+                              if (subtitle != null)
+                                Text(subtitle!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodyMedium
+                                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                            ],
                           ),
-                          if (subtitle != null)
-                            Text(subtitle!,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodyMedium
-                                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                        ],
-                      ),
+                        ),
+                        if (titleAction != null) ...[const SizedBox(width: Space.l), titleAction!],
+                      ],
                     ),
-                    if (titleAction != null) ...[const SizedBox(width: Space.l), titleAction!],
-                  ],
-                ),
-              ),
+                  ),
               body: body,
             ),
           ),
@@ -102,12 +102,11 @@ class AppShell extends StatelessWidget {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.compact, this.back, required this.entries, this.primaryAction});
+  const _Sidebar({required this.compact, this.back, required this.entries});
 
   final bool compact;
   final SidebarEntry? back;
   final List<SidebarEntry> entries;
-  final SidebarEntry? primaryAction;
 
   @override
   Widget build(BuildContext context) {
@@ -153,10 +152,6 @@ class _Sidebar extends StatelessWidget {
                   ),
                 ),
               ),
-              if (primaryAction != null) ...[
-                const SizedBox(height: Space.s),
-                _SidebarButton(entry: primaryAction!, compact: compact, filled: true),
-              ],
               const SizedBox(height: Space.s),
               _SidebarButton(
                 compact: compact,
@@ -181,16 +176,15 @@ class _Sidebar extends StatelessWidget {
 }
 
 class _SidebarButton extends StatelessWidget {
-  const _SidebarButton({required this.entry, required this.compact, this.filled = false});
+  const _SidebarButton({required this.entry, required this.compact});
 
   final SidebarEntry entry;
   final bool compact;
-  final bool filled;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.sidebarColors;
-    final highlighted = entry.selected || filled;
+    final highlighted = entry.selected;
     final foreground = highlighted ? colors.onSelected : colors.text;
     final button = Semantics(
       button: true,
@@ -209,8 +203,7 @@ class _SidebarButton extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: compact ? 0 : Space.m - Space.xs),
               child: Row(
-                mainAxisAlignment:
-                    compact || filled ? MainAxisAlignment.center : MainAxisAlignment.start,
+                mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
                 children: [
                   Icon(entry.icon, size: 20, color: foreground),
                   if (!compact) ...[

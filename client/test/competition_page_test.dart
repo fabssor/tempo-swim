@@ -50,8 +50,8 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    // All sections stay built, including both "add" buttons.
-    expect(find.byType(FloatingActionButton, skipOffstage: false), findsNWidgets(2));
+    // Actions sit in the page headers, not in floating buttons.
+    expect(find.byType(FloatingActionButton, skipOffstage: false), findsNothing);
     await tester.tap(find.text('Participants'));
     await tester.pumpAndSettle();
     expect(find.text('Participants'), findsNWidgets(2));

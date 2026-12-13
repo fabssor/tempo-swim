@@ -286,8 +286,7 @@
   "disciplineDeleteAction": "Delete discipline",
   "disciplinesEmptyTitle": "No disciplines yet",
   "disciplinesEmptyMessage": "Add the races of this competition. You can change their running order later.",
-  "disciplinesRunningOrder": "Running order",
-  "disciplinesSubtitle": "{count, plural, =1{1 discipline} other{{count} disciplines}} · drag the handle or use the menu to reorder",
+  "disciplinesSubtitle": "{count, plural, =1{1 discipline} other{{count} disciplines}} in running order · drag to reorder",
   "@disciplinesSubtitle": {
     "placeholders": {
       "count": {
@@ -344,7 +343,7 @@
   "ageGroupsSetUp": "Set up age groups",
   "ageGroupsEdit": "Edit age groups",
   "ageGroupsTitle": "Age groups",
-  "ageGroupsSubtitle": "Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.",
+  "ageGroupsSubtitle": "Female and male swimmers are ranked separately in each group.",
   "ageGroupsNone": "No age groups",
   "ageGroupsNoneMessage": "All swimmers compete in one open group per gender.",
   "ageGroupsUnassigned": "{count, plural, =1{1 swimmer has no group} other{{count} swimmers have no group}}",
@@ -385,6 +384,7 @@
   "ageGroupsOpenBelow": "Open group for younger swimmers",
   "ageGroupsOpenAbove": "Open group for older swimmers",
   "ageGroupsGenerateAction": "Generate",
+  "ageGroupsList": "Groups",
   "ageGroupsDraftSubtitle": "From youngest to oldest. Leave a field empty for \"open\".",
   "ageGroupsDraftEmpty": "No groups: all swimmers compete in one open group per gender.",
   "ageGroupsAdd": "Add group",
@@ -765,7 +765,7 @@
   "heatsClearThis": "This discipline",
   "heatsClearEvery": "All disciplines",
   "tabHeats": "Heats",
-  "heatsSubtitle": "Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.",
+  "heatsSubtitle": "Drag a swimmer onto a lane, or tap the swimmer and then the lane.",
   "heatsNeedDisciplines": "Add disciplines and register swimmers first.",
   "heatsEmptyTitle": "No heats yet",
   "heatsNotSeeded": "{count, plural, =0{Nobody is registered for this discipline yet.} =1{1 swimmer is registered. Seed the heats to assign a lane.} other{{count} swimmers are registered. Seed the heats to assign lanes.}}",

@@ -689,16 +689,10 @@ abstract class AppLocalizations {
   /// **'Add the races of this competition. You can change their running order later.'**
   String get disciplinesEmptyMessage;
 
-  /// No description provided for @disciplinesRunningOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'Running order'**
-  String get disciplinesRunningOrder;
-
   /// No description provided for @disciplinesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 discipline} other{{count} disciplines}} · drag the handle or use the menu to reorder'**
+  /// **'{count, plural, =1{1 discipline} other{{count} disciplines}} in running order · drag to reorder'**
   String disciplinesSubtitle(int count);
 
   /// No description provided for @disciplinePosition.
@@ -788,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @ageGroupsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Each group is ranked separately for female and male swimmers. Set them up once the participants are entered, to fit the real ages.'**
+  /// **'Female and male swimmers are ranked separately in each group.'**
   String get ageGroupsSubtitle;
 
   /// No description provided for @ageGroupsNone.
@@ -886,6 +880,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generate'**
   String get ageGroupsGenerateAction;
+
+  /// No description provided for @ageGroupsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get ageGroupsList;
 
   /// No description provided for @ageGroupsDraftSubtitle.
   ///
@@ -1682,7 +1682,7 @@ abstract class AppLocalizations {
   /// No description provided for @heatsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.'**
+  /// **'Drag a swimmer onto a lane, or tap the swimmer and then the lane.'**
   String get heatsSubtitle;
 
   /// No description provided for @heatsNeedDisciplines.

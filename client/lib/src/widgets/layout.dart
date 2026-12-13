@@ -2,8 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 
-/// Centers [child] in a column of at most [AppTheme.contentMaxWidth], so
-/// lists and text do not stretch across wide desktop windows.
+/// Keeps [child] in a column of at most [AppTheme.contentMaxWidth], so lists
+/// and text do not stretch across wide desktop windows. Left aligned, so that
+/// pages with and without the limit start at the same place.
 class ContentWidth extends StatelessWidget {
   const ContentWidth({super.key, required this.child, this.maxWidth = AppTheme.contentMaxWidth});
 
@@ -13,7 +14,7 @@ class ContentWidth extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.topCenter,
+      alignment: Alignment.topLeft,
       child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child),
     );
   }
@@ -37,26 +38,65 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(header: true, child: Text(title, style: theme.textTheme.titleLarge)),
+        if (subtitle != null)
+          Text(subtitle!,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.s),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(header: true, child: Text(title, style: theme.textTheme.titleLarge)),
-                if (subtitle != null)
-                  Text(subtitle!,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-              ],
+      child: LayoutBuilder(builder: (context, constraints) {
+        // Narrow: the actions get their own line.
+        if (trailing != null && constraints.maxWidth < 640) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [heading, const SizedBox(height: Space.s), trailing!],
+          );
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(child: heading),
+            if (trailing != null) ...[const SizedBox(width: Space.m), trailing!],
+          ],
+        );
+      }),
+    );
+  }
+}
+
+/// The layout of a page: a header that stays in place, with title, subtitle
+/// and the page's actions (the main one last, as a [FilledButton]), above the
+/// scrolling [child].
+class SectionPage extends StatelessWidget {
+  const SectionPage({super.key, required this.title, this.subtitle, this.actions = const [], required this.child});
+
+  final String title;
+  final String? subtitle;
+  final List<Widget> actions;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: pagePadding(context, bottom: 0),
+          child: ContentWidth(
+            child: SectionHeader(
+              title,
+              subtitle: subtitle,
+              trailing: actions.isEmpty ? null : Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
             ),
           ),
-          ?trailing,
-        ],
-      ),
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }

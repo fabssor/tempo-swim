@@ -38,17 +38,12 @@ class CompetitionsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final competitions = ref.watch(competitionsProvider);
-    final hasCompetitions = competitions.value?.isNotEmpty ?? false;
     final l = context.l10n;
 
     return AppShell(
-      title: l.competitionsTitle,
       entries: [
         SidebarEntry(icon: Icons.emoji_events_outlined, label: l.competitionsTitle, selected: true, onTap: () {}),
       ],
-      primaryAction: hasCompetitions
-          ? SidebarEntry(icon: Icons.add, label: l.competitionNew, onTap: () => _create(context, ref))
-          : null,
       body: AsyncValueView(
         value: competitions,
         onRetry: () => ref.invalidate(competitionsProvider),
@@ -65,33 +60,38 @@ class CompetitionsPage extends ConsumerWidget {
               ),
             );
           }
-          return ListView(
-            padding: pagePadding(context),
-            children: [
-              ContentWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionHeader(l.competitionsAll, subtitle: l.competitionsCount(list.length)),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < list.length; i++) ...[
-                            if (i > 0) const Divider(),
-                            _CompetitionTile(
-                              key: ValueKey(list[i].id),
-                              competition: list[i],
-                              onOpen: () => Navigator.of(context).push(CompetitionPage.route(list[i].id)),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+          return SectionPage(
+            title: l.competitionsTitle,
+            subtitle: l.competitionsCount(list.length),
+            actions: [
+              FilledButton.icon(
+                onPressed: () => _create(context, ref),
+                icon: const Icon(Icons.add),
+                label: Text(l.competitionNew),
               ),
             ],
+            child: ListView(
+              padding: pagePadding(context, top: Space.s),
+              children: [
+                ContentWidth(
+                  child: Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < list.length; i++) ...[
+                          if (i > 0) const Divider(),
+                          _CompetitionTile(
+                            key: ValueKey(list[i].id),
+                            competition: list[i],
+                            onOpen: () => Navigator.of(context).push(CompetitionPage.route(list[i].id)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           );
         },
       ),
