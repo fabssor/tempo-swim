@@ -51,7 +51,7 @@ String? findServerBinary() {
   }
   final name = Platform.isWindows ? 'tempo_server.exe' : 'tempo_server';
   final dir = File(Platform.resolvedExecutable).parent;
-  // dist/<os>/client/tempo_client next to dist/<os>/tempo_server, or both in one folder.
+  // dist/<os>/client/TEMPO next to dist/<os>/tempo_server, or both in one folder.
   for (final candidate in [File('${dir.path}/$name'), File('${dir.parent.path}/$name')]) {
     if (candidate.existsSync()) return candidate.path;
   }

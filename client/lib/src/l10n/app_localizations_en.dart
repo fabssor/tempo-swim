@@ -13,6 +13,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Tempo';
 
   @override
+  String get connectGreeting => 'Welcome to TEMPO';
+
+  @override
+  String get connectAcronym =>
+      'Track *Times, manage *Entries, run *Meets, award *Placings and see *Overall results.';
+
+  @override
   String get dateFormat => 'd MMM y';
 
   @override

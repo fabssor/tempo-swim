@@ -1,6 +1,8 @@
 {
   "@@locale": "de",
   "appTitle": "Tempo",
+  "connectGreeting": "Willkommen bei TEMPO",
+  "connectAcronym": "*Teilnehmer erfassen, *Ergebnisse festhalten, *Meldungen verwalten, *Platzierungen ermitteln und die *Overall-Wertung sehen.",
   "dateFormat": "d. MMMM y",
   "strokeFreestyle": "Freistil",
   "strokeBackstroke": "Rücken",

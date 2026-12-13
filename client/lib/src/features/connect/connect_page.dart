@@ -188,9 +188,15 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                   ),
                 ),
                 const SizedBox(height: Space.m),
-                Text(l.appTitle,
+                Text(l.connectGreeting,
                     textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
                 const SizedBox(height: Space.xs),
+                Text.rich(
+                  _acronym(l.connectAcronym),
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: Space.s),
                 Text(
                   l.connectIntro,
                   textAlign: TextAlign.center,
@@ -234,6 +240,25 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
           ),
         ),
       ),
+    );
+  }
+
+  /// The sentence spelling out TEMPO, with each letter after a `*`
+  /// highlighted.
+  TextSpan _acronym(String text) {
+    final parts = text.split('*');
+    final initial = TextStyle(
+      fontWeight: FontWeight.bold,
+      color: Theme.of(context).colorScheme.primary,
+    );
+    return TextSpan(
+      children: [
+        TextSpan(text: parts.first),
+        for (final part in parts.skip(1)) ...[
+          TextSpan(text: part.substring(0, 1), style: initial),
+          TextSpan(text: part.substring(1)),
+        ],
+      ],
     );
   }
 

@@ -168,6 +168,11 @@ leaderboards. Several devices on the local network share one server.
     then show that the host closed the connection, instead of trying to reconnect
     ("Reconnecting…"). The server reports the connected devices and announces that it
     is closing.
+15. **Language:** English and German; the app follows the system language unless one is
+    chosen in the settings. *(done, except the point below)*
+    - **Dropdown with flags** (System, English with the British flag, Deutsch with the
+      German flag) in the settings and also on the start page. The flags are images:
+      Windows shows flag emoji as two letters.
 
 All connected clients see changes **live**.
 

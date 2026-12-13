@@ -26,6 +26,7 @@ Next, in this order (see requirements §5):
    - navigation in two parts (planning, running); form buttons disabled until the form
      is valid; plain error messages
    - closing the hosting app asks first while other devices are connected
+   - language dropdown with flags, also on the start page
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).

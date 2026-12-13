@@ -6,7 +6,7 @@
 #   scripts/build.sh client          only the client
 #   scripts/build.sh --release       release builds, packaged into dist/linux/
 #
-# Release output: dist/linux/client/ (the Flutter bundle, run ./tempo_client)
+# Release output: dist/linux/client/ (the Flutter bundle, run ./TEMPO)
 # and dist/linux/tempo_server.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"

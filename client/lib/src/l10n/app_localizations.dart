@@ -101,6 +101,18 @@ abstract class AppLocalizations {
   /// **'Tempo'**
   String get appTitle;
 
+  /// No description provided for @connectGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to TEMPO'**
+  String get connectGreeting;
+
+  /// Sentence spelling out TEMPO; a * marks the letter to highlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Track *Times, manage *Entries, run *Meets, award *Placings and see *Overall results.'**
+  String get connectAcronym;
+
   /// intl DateFormat pattern for dates, e.g. 17 May 2026.
   ///
   /// In en, this message translates to:

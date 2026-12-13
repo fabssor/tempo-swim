@@ -52,6 +52,8 @@ void main() {
     expect(find.text('/data/tempo'), findsOneWidget);
     expect(find.text('Open'), findsOneWidget);
 
+    // Below the fold in the small test window.
+    await tester.ensureVisible(find.text('Allow other devices to connect'));
     await tester.tap(find.text('Allow other devices to connect'));
     await tester.pump();
     expect(store.settings.shareOnNetwork, isFalse);
