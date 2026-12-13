@@ -167,4 +167,26 @@ void main() {
     expect(server.writes.last, 'set 2:1,3:2 | ');
     expect(find.text('Not in a heat (1)'), findsOneWidget);
   });
+
+  testWidgets('the discipline is only checked while swimmers are in its heats', (tester) async {
+    final server = await pumpTab(tester);
+    ChoiceChip chip() => tester.widget<ChoiceChip>(find.byType(ChoiceChip));
+
+    // Selected, but not seeded: no checkmark of any kind.
+    expect(chip().selected, isTrue);
+    expect(chip().showCheckmark, isFalse);
+    expect(chip().avatar, isNull);
+
+    await tester.tap(find.text('Seed heats'));
+    await tester.pumpAndSettle();
+    expect(chip().avatar, isNotNull);
+
+    // Heats without swimmers do not count.
+    while (find.byTooltip('Remove from heat').evaluate().isNotEmpty) {
+      await tester.tap(find.byTooltip('Remove from heat').first);
+      await tester.pumpAndSettle();
+    }
+    expect(server.heats.heats, hasLength(2));
+    expect(chip().avatar, isNull);
+  });
 }

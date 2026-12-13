@@ -218,7 +218,10 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
         for (final d in widget.setup.disciplines)
           ChoiceChip(
             label: Text(disciplineName(l, d)),
-            avatar: all.of(d.id).isEmpty ? null : const Icon(Icons.check, size: 18),
+            // The check means "swimmers are assigned"; the chip's own selection
+            // checkmark would look the same, so the fill alone shows the selection.
+            showCheckmark: false,
+            avatar: all.of(d.id).any((h) => h.lanes.isNotEmpty) ? const Icon(Icons.check, size: 18) : null,
             selected: d.id == current?.id,
             onSelected: (_) => setState(() {
               _disciplineId = d.id;
