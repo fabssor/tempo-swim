@@ -8,14 +8,15 @@ import '../../widgets/connection_status_chip.dart';
 import '../../widgets/messages.dart';
 import '../competitions/competition_dialog.dart';
 import '../participants/participants_tab.dart';
+import '../heats/heats_tab.dart';
 import '../participants/registration_tab.dart';
 import 'age_groups_tab.dart';
 import 'competition_provider.dart';
 import 'disciplines_tab.dart';
 import '../../l10n/l10n.dart';
 
-/// One competition: disciplines, participants, registration and age groups,
-/// in the order they are usually set up.
+/// One competition: disciplines, participants, registration, age groups and
+/// heats, in the order they are usually set up.
 class CompetitionPage extends ConsumerWidget {
   const CompetitionPage({super.key, required this.competitionId});
 
@@ -64,7 +65,7 @@ class CompetitionPage extends ConsumerWidget {
     final l = context.l10n;
 
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text(data?.competition.name ?? l.competitionFallbackTitle, overflow: TextOverflow.ellipsis),
@@ -101,6 +102,7 @@ class CompetitionPage extends ConsumerWidget {
                   Tab(icon: const Icon(Icons.person_outline), text: l.tabParticipants),
                   Tab(icon: const Icon(Icons.how_to_reg_outlined), text: l.tabRegistration),
                   Tab(icon: const Icon(Icons.groups_outlined), text: l.tabAgeGroups),
+                  Tab(icon: const Icon(Icons.pool_outlined), text: l.tabHeats),
                 ])
               : null,
         ),
@@ -125,6 +127,7 @@ class CompetitionPage extends ConsumerWidget {
               ParticipantsTab(competitionId: competitionId, setup: data),
               RegistrationTab(competitionId: competitionId, setup: data),
               AgeGroupsTab(competitionId: competitionId, competition: data.competition),
+              HeatsTab(competitionId: competitionId, setup: data),
             ]);
           },
         ),

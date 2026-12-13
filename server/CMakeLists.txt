@@ -66,6 +66,7 @@ target_link_libraries(swim_proto PUBLIC protobuf::libprotobuf)
 add_library(swim_core STATIC
   src/common/proto_json.cpp
   src/domain/rules.cpp
+  src/domain/heats.cpp
   src/storage/database.cpp
   src/storage/migrations.cpp
   src/storage/store.cpp
@@ -73,6 +74,7 @@ add_library(swim_core STATIC
   src/storage/store_disciplines.cpp
   src/storage/store_clubs.cpp
   src/storage/store_participants.cpp
+  src/storage/store_heats.cpp
   src/events/event_hub.cpp
   src/api/http_util.cpp
   src/api/routes.cpp
@@ -80,7 +82,8 @@ add_library(swim_core STATIC
   src/api/routes_competitions.cpp
   src/api/routes_disciplines.cpp
   src/api/routes_clubs.cpp
-  src/api/routes_participants.cpp)
+  src/api/routes_participants.cpp
+  src/api/routes_heats.cpp)
 target_include_directories(swim_core PUBLIC src)
 target_link_libraries(swim_core PUBLIC swim_proto Drogon::Drogon SQLite::SQLite3)
 target_compile_definitions(swim_core PUBLIC SWIM_SERVER_VERSION="${PROJECT_VERSION}")
@@ -102,7 +105,8 @@ if(SWIM_BUILD_TESTS)
     tests/rules_test.cpp
     tests/store_test.cpp
     tests/participants_test.cpp
-    tests/event_hub_test.cpp)
+    tests/event_hub_test.cpp
+    tests/heats_test.cpp)
   target_link_libraries(swim_tests PRIVATE swim_core)
   add_test(NAME swim_tests COMMAND swim_tests)
 endif()

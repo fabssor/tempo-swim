@@ -115,6 +115,11 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
             throw ValidationError("distance and stroke cannot be changed while participants are registered");
         }
 
+        if (const auto highest = highestLaneInUse(disciplineId); request.lane_count() < highest) {
+            throw ValidationError("lane " + std::to_string(highest) +
+                                  " is used in a heat; the lane count cannot be lower");
+        }
+
         auto discipline = *old;
         discipline.set_distance_m(request.distance_m());
         discipline.set_stroke(request.stroke());

@@ -1690,6 +1690,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{address}, port {port}'**
   String localAddressPort(String address, int port);
+
+  /// No description provided for @tabHeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Heats'**
+  String get tabHeats;
+
+  /// No description provided for @heatsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.'**
+  String get heatsSubtitle;
+
+  /// No description provided for @heatsNeedDisciplines.
+  ///
+  /// In en, this message translates to:
+  /// **'Add disciplines and register swimmers first.'**
+  String get heatsNeedDisciplines;
+
+  /// No description provided for @heatsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No heats yet'**
+  String get heatsEmptyTitle;
+
+  /// No description provided for @heatsNotSeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody is registered for this discipline yet.} =1{1 swimmer is registered. Seed the heats to assign a lane.} other{{count} swimmers are registered. Seed the heats to assign lanes.}}'**
+  String heatsNotSeeded(int count);
+
+  /// No description provided for @heatsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 heat} other{{count} heats}} · {lanes} lanes'**
+  String heatsSummary(int count, int lanes);
+
+  /// No description provided for @heatsSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed heats'**
+  String get heatsSeed;
+
+  /// No description provided for @heatsReseed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reseed'**
+  String get heatsReseed;
+
+  /// No description provided for @heatsReseedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reseed {discipline}?'**
+  String heatsReseedTitle(String discipline);
+
+  /// No description provided for @heatsReseedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All heats and lanes of this discipline are replaced by a new random seeding on all connected devices. Manual changes are lost.'**
+  String get heatsReseedMessage;
+
+  /// No description provided for @heatsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear heats'**
+  String get heatsClear;
+
+  /// No description provided for @heatsClearTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the heats of {discipline}?'**
+  String heatsClearTitle(String discipline);
+
+  /// No description provided for @heatsClearMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All heats and lanes of this discipline are removed on all connected devices.'**
+  String get heatsClearMessage;
+
+  /// No description provided for @heatsClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the heats of all disciplines'**
+  String get heatsClearAll;
+
+  /// No description provided for @heatsClearAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all heats?'**
+  String get heatsClearAllTitle;
+
+  /// No description provided for @heatsClearAllMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The heats and lanes of every discipline are removed on all connected devices. Afterwards the age groups can be changed again.'**
+  String get heatsClearAllMessage;
+
+  /// No description provided for @heatsAddHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Add heat'**
+  String get heatsAddHeat;
+
+  /// No description provided for @heatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {number}'**
+  String heatLabel(int number);
+
+  /// No description provided for @heatOccupancy.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {lanes} lanes'**
+  String heatOccupancy(int used, int lanes);
+
+  /// No description provided for @heatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove empty heat'**
+  String get heatDelete;
+
+  /// No description provided for @laneFree.
+  ///
+  /// In en, this message translates to:
+  /// **'free'**
+  String get laneFree;
+
+  /// No description provided for @laneSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Lane {lane}: {swimmer}'**
+  String laneSemantic(int lane, String swimmer);
+
+  /// No description provided for @heatsRemoveSwimmer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from heat'**
+  String get heatsRemoveSwimmer;
+
+  /// No description provided for @heatsUnassignedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in a heat'**
+  String get heatsUnassignedTitle;
+
+  /// No description provided for @heatsUnassignedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every registered swimmer has a lane.'**
+  String get heatsUnassignedNone;
+
+  /// No description provided for @heatsNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No age group: cannot be put into a heat'**
+  String get heatsNoCategory;
+
+  /// No description provided for @heatsSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} selected: tap a lane in a heat of the same category.'**
+  String heatsSelected(String name);
+
+  /// No description provided for @errorSeedHeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not seed the heats'**
+  String get errorSeedHeats;
+
+  /// No description provided for @errorSaveHeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the heats'**
+  String get errorSaveHeats;
+
+  /// No description provided for @errorHeatLaneRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {heat}: lane {lane} does not exist (the discipline has {laneCount} lanes)'**
+  String errorHeatLaneRange(int heat, int lane, int laneCount);
+
+  /// No description provided for @errorHeatLaneTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {heat}: lane {lane} is used twice'**
+  String errorHeatLaneTwice(int heat, int lane);
+
+  /// No description provided for @errorHeatNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {heat}: a swimmer is not registered for the discipline'**
+  String errorHeatNotRegistered(int heat);
+
+  /// No description provided for @errorHeatSwimmerTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {heat}: a swimmer has more than one lane'**
+  String errorHeatSwimmerTwice(int heat);
+
+  /// No description provided for @errorHeatCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat {heat}: a swimmer belongs to another category'**
+  String errorHeatCategory(int heat);
+
+  /// No description provided for @ageGroupsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Age groups are fixed while heats exist'**
+  String get ageGroupsLocked;
+
+  /// No description provided for @ageGroupsLockedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Heats are formed per category. To change the age groups, clear the heats in the Heats tab first.'**
+  String get ageGroupsLockedDetail;
+
+  /// No description provided for @registrationInHeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} swims in a heat of {discipline}. Remove them from the heat first.'**
+  String registrationInHeat(String name, String discipline);
 }
 
 class _AppLocalizationsDelegate

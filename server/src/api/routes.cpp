@@ -13,6 +13,7 @@ void registerRoutes(const ServerOptions& options, std::shared_ptr<storage::Store
     registerDisciplineRoutes(store);
     registerClubRoutes(store);
     registerParticipantRoutes(store);
+    registerHeatRoutes(store);
 
     // Clients recognize an outdated server by this exact message (see
     // ErrorResponse in api.proto); keep it unchanged.

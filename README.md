@@ -48,6 +48,9 @@ See [docs/requirements.md](docs/requirements.md) for the agreed scope.
 | `DELETE /api/v1/participants/{id}` | Delete a participant and their registrations |
 | `PUT /api/v1/participants/{id}/disciplines` | Set the disciplines a participant is registered for |
 | `POST /api/v1/competitions/{id}/participant-import` | Copy participants from another competition |
+| `GET /api/v1/competitions/{id}/heats` | Heats and lanes of every discipline |
+| `POST /api/v1/disciplines/{id}/heats/seed` | Replace the discipline's heats with a random seeding per category |
+| `PUT /api/v1/disciplines/{id}/heats` | Replace the discipline's heats (manual editing; empty list clears) |
 
 Request and response messages are defined in `protocol/proto/swim/v1/api.proto`, events in
 `events.proto`. Errors return `ErrorResponse` with code `invalid_argument` /

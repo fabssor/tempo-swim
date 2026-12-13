@@ -1047,4 +1047,162 @@ class AppLocalizationsEn extends AppLocalizations {
   String localAddressPort(String address, int port) {
     return '$address, port $port';
   }
+
+  @override
+  String get tabHeats => 'Heats';
+
+  @override
+  String get heatsSubtitle =>
+      'Swimmers are seeded at random, separately per category. To move or swap swimmers, drag them onto a lane, or tap a swimmer and then a lane.';
+
+  @override
+  String get heatsNeedDisciplines =>
+      'Add disciplines and register swimmers first.';
+
+  @override
+  String get heatsEmptyTitle => 'No heats yet';
+
+  @override
+  String heatsNotSeeded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count swimmers are registered. Seed the heats to assign lanes.',
+      one: '1 swimmer is registered. Seed the heats to assign a lane.',
+      zero: 'Nobody is registered for this discipline yet.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String heatsSummary(int count, int lanes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count heats',
+      one: '1 heat',
+    );
+    return '$_temp0 · $lanes lanes';
+  }
+
+  @override
+  String get heatsSeed => 'Seed heats';
+
+  @override
+  String get heatsReseed => 'Reseed';
+
+  @override
+  String heatsReseedTitle(String discipline) {
+    return 'Reseed $discipline?';
+  }
+
+  @override
+  String get heatsReseedMessage =>
+      'All heats and lanes of this discipline are replaced by a new random seeding on all connected devices. Manual changes are lost.';
+
+  @override
+  String get heatsClear => 'Clear heats';
+
+  @override
+  String heatsClearTitle(String discipline) {
+    return 'Clear the heats of $discipline?';
+  }
+
+  @override
+  String get heatsClearMessage =>
+      'All heats and lanes of this discipline are removed on all connected devices.';
+
+  @override
+  String get heatsClearAll => 'Clear the heats of all disciplines';
+
+  @override
+  String get heatsClearAllTitle => 'Clear all heats?';
+
+  @override
+  String get heatsClearAllMessage =>
+      'The heats and lanes of every discipline are removed on all connected devices. Afterwards the age groups can be changed again.';
+
+  @override
+  String get heatsAddHeat => 'Add heat';
+
+  @override
+  String heatLabel(int number) {
+    return 'Heat $number';
+  }
+
+  @override
+  String heatOccupancy(int used, int lanes) {
+    return '$used of $lanes lanes';
+  }
+
+  @override
+  String get heatDelete => 'Remove empty heat';
+
+  @override
+  String get laneFree => 'free';
+
+  @override
+  String laneSemantic(int lane, String swimmer) {
+    return 'Lane $lane: $swimmer';
+  }
+
+  @override
+  String get heatsRemoveSwimmer => 'Remove from heat';
+
+  @override
+  String get heatsUnassignedTitle => 'Not in a heat';
+
+  @override
+  String get heatsUnassignedNone => 'Every registered swimmer has a lane.';
+
+  @override
+  String get heatsNoCategory => 'No age group: cannot be put into a heat';
+
+  @override
+  String heatsSelected(String name) {
+    return '$name selected: tap a lane in a heat of the same category.';
+  }
+
+  @override
+  String get errorSeedHeats => 'Could not seed the heats';
+
+  @override
+  String get errorSaveHeats => 'Could not save the heats';
+
+  @override
+  String errorHeatLaneRange(int heat, int lane, int laneCount) {
+    return 'Heat $heat: lane $lane does not exist (the discipline has $laneCount lanes)';
+  }
+
+  @override
+  String errorHeatLaneTwice(int heat, int lane) {
+    return 'Heat $heat: lane $lane is used twice';
+  }
+
+  @override
+  String errorHeatNotRegistered(int heat) {
+    return 'Heat $heat: a swimmer is not registered for the discipline';
+  }
+
+  @override
+  String errorHeatSwimmerTwice(int heat) {
+    return 'Heat $heat: a swimmer has more than one lane';
+  }
+
+  @override
+  String errorHeatCategory(int heat) {
+    return 'Heat $heat: a swimmer belongs to another category';
+  }
+
+  @override
+  String get ageGroupsLocked => 'Age groups are fixed while heats exist';
+
+  @override
+  String get ageGroupsLockedDetail =>
+      'Heats are formed per category. To change the age groups, clear the heats in the Heats tab first.';
+
+  @override
+  String registrationInHeat(String name, String discipline) {
+    return '$name swims in a heat of $discipline. Remove them from the heat first.';
+  }
 }

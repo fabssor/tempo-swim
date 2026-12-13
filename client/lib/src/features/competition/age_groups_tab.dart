@@ -8,6 +8,7 @@ import '../../generated/swim/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
 import 'age_group_editor.dart';
 import 'competition_provider.dart';
@@ -40,7 +41,9 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
   Widget build(BuildContext context) {
     final year = referenceYear(widget.competition);
     final participants = ref.watch(rosterProvider(widget.competitionId)).value?.participants ?? const [];
-    if (_editing) {
+    // Heats are formed per category: the age groups are fixed while any exist.
+    final locked = ref.watch(heatsProvider(widget.competitionId)).value?.any ?? false;
+    if (_editing && !locked) {
       return AgeGroupEditor(
         initial: widget.competition.ageGroups,
         referenceYear: year,
@@ -58,7 +61,7 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
     final counts = participants.isEmpty ? null : countByAgeGroup(groups, participants, year);
     final noDate = widget.competition.date.isEmpty;
     final editButton = FilledButton.icon(
-      onPressed: () => setState(() => _editing = true),
+      onPressed: locked ? null : () => setState(() => _editing = true),
       icon: Icon(groups.isEmpty ? Icons.auto_awesome : Icons.edit_outlined),
       label: Text(groups.isEmpty ? l.ageGroupsSetUp : l.ageGroupsEdit),
     );
@@ -83,6 +86,10 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
                     ? l.ageFormulaNoDate
                     : l.ageFormulaDate,
               ),
+              if (locked) ...[
+                const SizedBox(height: Space.s),
+                InlineMessage(l.ageGroupsLocked, kind: MessageKind.info, detail: l.ageGroupsLockedDetail),
+              ],
               const SizedBox(height: Space.m),
               if (groups.isEmpty)
                 Card(
