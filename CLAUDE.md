@@ -51,8 +51,10 @@ Next, in this order (see requirements §5):
    `tempo_server.exe` next to the client).
 4. GitHub pipeline (none yet, no `.github/`): Actions that run `scripts/check.sh` on every
    push and pull request (server without warnings, `tempo_tests`, `flutter analyze`,
-   `flutter test`, integration tests), build the client and server for Linux and Windows,
-   and attach the builds to a release on a version tag. Cache the Drogon build and Flutter.
+   `flutter test`, integration tests). Releases come from tags: pushing a version tag
+   (e.g. `v1.0.0`) builds the client and server for Linux and Windows and creates the
+   GitHub release with the builds attached (requirements §7). Cache the Drogon build and
+   Flutter.
 5. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 

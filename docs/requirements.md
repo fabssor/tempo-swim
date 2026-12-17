@@ -288,3 +288,9 @@ All connected clients see changes **live**.
     gap is too large;
   - a burst of random concurrent changes from all clients ends in the same state on every
     client.
+
+### Continuous integration and releases *(open)*
+- **Checks**: GitHub Actions run `scripts/check.sh` on every push and pull request.
+- **Releases from tags**: pushing a version tag (e.g. `v1.0.0`) builds the client and the
+  server for Linux and Windows and creates a GitHub release for that tag with the builds
+  attached. No release is created by hand; creating the tag is the only step.
