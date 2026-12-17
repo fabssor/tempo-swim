@@ -80,13 +80,15 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
     final competition = data?.competition;
 
     return AppShell(
-      title: competition?.name ?? l.competitionFallbackTitle,
-      subtitle: !editable
-          ? null
-          : [
-              competition!.date.isEmpty ? l.competitionNoDate : formatIsoDate(l, competition.date),
-              if (competition.location.isNotEmpty) competition.location,
-            ].join(' · '),
+      head: SidebarHead(
+        title: competition?.name ?? l.competitionFallbackTitle,
+        details: !editable
+            ? const []
+            : [
+                competition!.date.isEmpty ? l.competitionNoDate : formatIsoDate(l, competition.date),
+                if (competition.location.isNotEmpty) competition.location,
+              ],
+      ),
       back: SidebarEntry(
         icon: Icons.arrow_back,
         label: l.competitionsAll,
@@ -100,6 +102,7 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
               label: label,
               // Setting the competition up, then holding it.
               heading: i == 0 ? l.sidebarSetup : (i == firstExecution ? l.sidebarExecution : null),
+              headingLock: i == 0 && competition!.started ? l.setupLocked : null,
               selected: i == _section,
               onTap: () => setState(() => _section = i),
             ),

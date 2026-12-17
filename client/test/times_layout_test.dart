@@ -75,7 +75,7 @@ Future<void> fitsOnALaptop(WidgetTester tester, Locale locale) async {
   // 1366 x 768 without the taskbar and the window's title bar.
   await pump(
     tester,
-    AppShell(title: 'Summer meet', subtitle: '1 June 2026', entries: const [], body: page),
+    AppShell(head: const SidebarHead(title: 'Summer meet', details: ['1 June 2026']), entries: const [], body: page),
     server,
     const Size(1366, 690),
     locale,

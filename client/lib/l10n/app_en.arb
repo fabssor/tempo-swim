@@ -722,25 +722,6 @@
   "connectPortInvalid": "Enter a port between 1 and 65535",
   "connectConnect": "Connect",
   "localOnlyHere": "Only on this computer",
-  "localOthersPort": "Others connect on port {port}",
-  "@localOthersPort": {
-    "placeholders": {
-      "port": {
-        "type": "int"
-      }
-    }
-  },
-  "localOthersAddress": "Others connect to {address}:{port}",
-  "@localOthersAddress": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      },
-      "port": {
-        "type": "int"
-      }
-    }
-  },
   "localDataFolder": "Data folder: {folder}",
   "@localDataFolder": {
     "placeholders": {
@@ -749,22 +730,31 @@
       }
     }
   },
-  "localConnectWith": "Other devices on the network connect with:",
-  "localAddressPort": "{address}, port {port}",
-  "@localAddressPort": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      },
-      "port": {
-        "type": "int"
-      }
-    }
-  },
   "sidebarCloseLocal": "Close data",
   "sidebarSetup": "Setup",
   "sidebarExecution": "Execution",
   "sidebarDisconnect": "Disconnect",
+  "otherDevices": "Other devices",
+  "otherDevicesIntro": "On another computer or tablet in this network, choose “{mode}” and enter:",
+  "@otherDevicesIntro": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "otherDevicesNoAddress": "This computer has no network address. Connect it to the network that the other devices use.",
+  "footerServer": "{name}, version {version}",
+  "@footerServer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "heatsClearThis": "This discipline",
   "heatsClearEvery": "All disciplines",
   "tabHeats": "Heats",
@@ -969,6 +959,7 @@
   "timesNoSwimmers": "Nobody is registered yet. Go back to setup to add disciplines and register swimmers.",
   "setupLockedTitle": "The competition is running: the setup is locked",
   "setupLockedDetail": "Under Times you can go back to setup; entered times are kept.",
+  "setupLocked": "Locked while the competition runs.",
   "timesKeptMessage": "Swimmers with a time stay registered, in their heats and in their category: {names}.",
   "@timesKeptMessage": {
     "placeholders": {

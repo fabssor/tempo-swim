@@ -1649,35 +1649,11 @@ abstract class AppLocalizations {
   /// **'Only on this computer'**
   String get localOnlyHere;
 
-  /// No description provided for @localOthersPort.
-  ///
-  /// In en, this message translates to:
-  /// **'Others connect on port {port}'**
-  String localOthersPort(int port);
-
-  /// No description provided for @localOthersAddress.
-  ///
-  /// In en, this message translates to:
-  /// **'Others connect to {address}:{port}'**
-  String localOthersAddress(String address, int port);
-
   /// No description provided for @localDataFolder.
   ///
   /// In en, this message translates to:
   /// **'Data folder: {folder}'**
   String localDataFolder(String folder);
-
-  /// No description provided for @localConnectWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Other devices on the network connect with:'**
-  String get localConnectWith;
-
-  /// No description provided for @localAddressPort.
-  ///
-  /// In en, this message translates to:
-  /// **'{address}, port {port}'**
-  String localAddressPort(String address, int port);
 
   /// No description provided for @sidebarCloseLocal.
   ///
@@ -1702,6 +1678,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disconnect'**
   String get sidebarDisconnect;
+
+  /// No description provided for @otherDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Other devices'**
+  String get otherDevices;
+
+  /// No description provided for @otherDevicesIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'On another computer or tablet in this network, choose “{mode}” and enter:'**
+  String otherDevicesIntro(String mode);
+
+  /// No description provided for @otherDevicesNoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer has no network address. Connect it to the network that the other devices use.'**
+  String get otherDevicesNoAddress;
+
+  /// No description provided for @footerServer.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, version {version}'**
+  String footerServer(String name, String version);
 
   /// No description provided for @heatsClearThis.
   ///
@@ -2110,6 +2110,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under Times you can go back to setup; entered times are kept.'**
   String get setupLockedDetail;
+
+  /// No description provided for @setupLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked while the competition runs.'**
+  String get setupLocked;
 
   /// No description provided for @timesKeptMessage.
   ///

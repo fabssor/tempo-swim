@@ -1026,27 +1026,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get localOnlyHere => 'Nur auf diesem Computer';
 
   @override
-  String localOthersPort(int port) {
-    return 'Andere verbinden sich über Port $port';
-  }
-
-  @override
-  String localOthersAddress(String address, int port) {
-    return 'Andere verbinden sich mit $address:$port';
-  }
-
-  @override
   String localDataFolder(String folder) {
     return 'Datenordner: $folder';
-  }
-
-  @override
-  String get localConnectWith =>
-      'Andere Geräte im Netzwerk verbinden sich mit:';
-
-  @override
-  String localAddressPort(String address, int port) {
-    return '$address, Port $port';
   }
 
   @override
@@ -1060,6 +1041,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sidebarDisconnect => 'Trennen';
+
+  @override
+  String get otherDevices => 'Andere Geräte';
+
+  @override
+  String otherDevicesIntro(String mode) {
+    return 'Auf einem anderen Computer oder Tablet in diesem Netzwerk „$mode“ wählen und eingeben:';
+  }
+
+  @override
+  String get otherDevicesNoAddress =>
+      'Dieser Computer hat keine Netzwerkadresse. Verbinde ihn mit dem Netzwerk, das die anderen Geräte nutzen.';
+
+  @override
+  String footerServer(String name, String version) {
+    return '$name, Version $version';
+  }
 
   @override
   String get heatsClearThis => 'Diese Disziplin';
@@ -1325,6 +1323,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get setupLockedDetail =>
       'Unter Zeiten kommst du zur Vorbereitung zurück; erfasste Zeiten bleiben erhalten.';
+
+  @override
+  String get setupLocked => 'Gesperrt, solange der Wettkampf läuft.';
 
   @override
   String timesKeptMessage(String names) {
