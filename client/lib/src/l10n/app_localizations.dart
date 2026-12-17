@@ -395,6 +395,12 @@ abstract class AppLocalizations {
   /// **'Cannot reach the server at {address}. Check that it is running and that the address is correct.'**
   String errorUnreachable(String address);
 
+  /// No description provided for @errorNotTempo.
+  ///
+  /// In en, this message translates to:
+  /// **'Something at {address} answered, but it is not a Tempo server. Check the address and the port.'**
+  String errorNotTempo(String address);
+
   /// No description provided for @errorOutdatedServer.
   ///
   /// In en, this message translates to:

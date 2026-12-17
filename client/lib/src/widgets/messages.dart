@@ -18,6 +18,7 @@ PlainError describeError(AppLocalizations l, Object error) {
     return switch (error.code) {
       'network' => (text: l.errorUnreachable(error.address ?? '?'), details: details),
       'unknown_endpoint' => (text: l.errorOutdatedServer, details: details),
+      'invalid_response' => (text: l.errorNotTempo(error.address ?? '?'), details: details),
       'not_found' => (text: l.errorGone, details: details),
       // The server's rules speak plain English; elsewhere they are a detail.
       'invalid_argument' || 'invalid_json' =>
@@ -157,6 +158,9 @@ void showError(BuildContext context, String action, Object error) {
   final scheme = Theme.of(context).colorScheme;
   final plain = describeError(context.l10n, error);
   final details = plain.details;
+  // Taken now: by the time Details is tapped, [context] may be gone (a
+  // closed dialog, another page); the root navigator is still there.
+  final navigator = Navigator.of(context, rootNavigator: true);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -168,7 +172,9 @@ void showError(BuildContext context, String action, Object error) {
           : SnackBarAction(
               label: context.l10n.errorDetails,
               textColor: scheme.onErrorContainer,
-              onPressed: () => showErrorDetails(context, details),
+              onPressed: () {
+                if (navigator.mounted) showErrorDetails(navigator.context, details);
+              },
             ),
       content: Row(
         children: [

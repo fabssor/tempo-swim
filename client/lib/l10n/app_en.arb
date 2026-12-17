@@ -181,6 +181,14 @@
       }
     }
   },
+  "errorNotTempo": "Something at {address} answered, but it is not a Tempo server. Check the address and the port.",
+  "@errorNotTempo": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "errorOutdatedServer": "The server is older than this app. Restart or update the server.",
   "errorGone": "It no longer exists. Someone may have deleted it on another device.",
   "errorRejected": "The server did not accept the change.",

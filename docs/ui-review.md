@@ -598,19 +598,19 @@ Answered by the owner on 2026-12-17.
 
 ## 9. Wording (EN / DE)
 
-| Key | Now | Proposed |
-|---|---|---|
-| `sidebarExecution` | Execution / Durchführung | Competition day / Wettkampftag |
-| `sidebarCloseLocal` | Close data / Daten schließen | Close data folder / Datenordner schließen |
-| `scoreboardView` | View / Ansicht | The current choice as label, e.g. "Latest results ▾" / "Neueste Ergebnisse ▾" |
-| `resultsIncomplete` | incomplete / unvollständig | "2 of 3" / "2 von 3" (§4.8) |
-| `timesSubtitle` | category and input help in one line | category only; the help as a line under the table |
-| `disciplinesSubtitle` | "… in running order · drag to reorder" | the count only; the drag hint only while reordering is possible |
-| `registrationSubtitle` | "95 registrations · tick the disciplines …" | the count only; the instruction in the empty state |
-| `registrationLockInfo` | "Once the competition runs, swimmers with a lane or a time stay registered …" | remove; it is outdated since `7006c6d` (3.9) |
-| `setupLockedTitle`, `setupLockedDetail` | "The competition is running: the setup is locked" + "Under Times you can go back to setup; entered times are kept." | "Locked while the competition runs." / "Gesperrt, solange der Wettkampf läuft." with a "Back to setup" button (6.11) |
-| `heatsSubtitle` | the drag instruction, also while locked | the heat count; the instruction only while editing is possible |
-| `connectAcronym` | "Track *Times, manage *Entries, …" | remove (**Owner decides**) |
+| Key | Now | Proposed | Status |
+|---|---|---|---|
+| `sidebarExecution` | Execution / Durchführung | Competition day / Wettkampftag | kept as it is (owner, §8) |
+| `sidebarCloseLocal` | Close data / Daten schließen | Close data folder / Datenordner schließen | done |
+| `scoreboardView` | View / Ansicht | The current choice as label, e.g. "Latest results ▾" / "Neueste Ergebnisse ▾" | done |
+| `resultsIncomplete` | incomplete / unvollständig | "2 of 3" / "2 von 3" (§4.8) | done |
+| `timesSubtitle` | category and input help in one line | category only; the help as a line under the table | done |
+| `disciplinesSubtitle` | "… in running order · drag to reorder" | the count only; the drag hint only while reordering is possible | done |
+| `registrationSubtitle` | "95 registrations · tick the disciplines …" | the count only; the instruction in the empty state | done |
+| `registrationLockInfo` | "Once the competition runs, swimmers with a lane or a time stay registered …" | remove; it is outdated since `7006c6d` (3.9) | done |
+| `setupLockedTitle`, `setupLockedDetail` | "The competition is running: the setup is locked" + "Under Times you can go back to setup; entered times are kept." | "Locked while the competition runs." / "Gesperrt, solange der Wettkampf läuft." with a "Back to setup" button (6.11) | done |
+| `heatsSubtitle` | the drag instruction, also while locked | the heat count; the instruction only while editing is possible | done |
+| `connectAcronym` | "Track *Times, manage *Entries, …" | remove (**Owner decides**) | done |
 
 Every text goes into both `app_en.arb` and `app_de.arb`, with ICU plurals for counts.
 

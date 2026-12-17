@@ -229,13 +229,19 @@ void main() {
       );
     });
 
-    test('an error without a JSON body is named by its status', () async {
+    test('an answer that is not from a Tempo server says so, with the status', () async {
       final api = answering(http.Response('<html>Bad Gateway</html>', 502));
       await expectLater(
         api.listCompetitions(),
         throwsA(isA<ApiException>()
-            .having((e) => e.message, 'message', 'HTTP 502')
+            .having((e) => e.code, 'code', 'invalid_response')
+            .having((e) => e.message, 'message', contains('HTTP 502'))
             .having((e) => e.statusCode, 'statusCode', 502)),
+      );
+      // Also when it answers 200 with something else.
+      await expectLater(
+        answering(http.Response('<html>Router login</html>', 200)).getInfo(),
+        throwsA(isA<ApiException>().having((e) => e.code, 'code', 'invalid_response')),
       );
     });
 
@@ -247,7 +253,8 @@ void main() {
         throwsA(isA<ApiException>()
             .having((e) => e.code, 'code', 'network')
             .having((e) => e.statusCode, 'statusCode', isNull)
-            .having((e) => e.message, 'message', contains('Server not reachable'))),
+            .having((e) => e.message, 'message', contains('Server not reachable'))
+            .having((e) => e.address, 'address', 'tempo.test')),
       );
     });
   });

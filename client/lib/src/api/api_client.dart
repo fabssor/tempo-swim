@@ -202,13 +202,25 @@ class ApiClient {
       throw ApiException('Server not reachable ($baseUri): $e', address: baseUri.authority);
     }
 
-    final text = utf8.decode(response.bodyBytes);
+    // Something else answers at this address, e.g. another web server.
+    ApiException foreign(Object problem) => ApiException(
+        'Unexpected answer from $baseUri ($method $path, HTTP ${response.statusCode}): $problem',
+        code: 'invalid_response',
+        statusCode: response.statusCode,
+        address: baseUri.authority);
+
+    final String text;
+    try {
+      text = utf8.decode(response.bodyBytes);
+    } on FormatException catch (e) {
+      throw foreign(e);
+    }
     if (response.statusCode >= 400) {
       final error = ErrorResponse();
       try {
         error.mergeFromProto3Json(jsonDecode(text), ignoreUnknownFields: true);
-      } catch (_) {
-        error.message = 'HTTP ${response.statusCode}';
+      } catch (e) {
+        throw foreign(e);
       }
       if (response.statusCode == 404 && error.message == unknownEndpointMessage) {
         throw ApiException(
@@ -220,7 +232,11 @@ class ApiClient {
       throw ApiException(error.message, code: error.code, statusCode: response.statusCode);
     }
     if (result != null && text.isNotEmpty) {
-      result.mergeFromProto3Json(jsonDecode(text), ignoreUnknownFields: true);
+      try {
+        result.mergeFromProto3Json(jsonDecode(text), ignoreUnknownFields: true);
+      } catch (e) {
+        throw foreign(e);
+      }
     }
     return result as T;
   }

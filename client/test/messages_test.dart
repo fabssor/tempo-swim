@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tempo_client/src/api/api_client.dart';
 import 'package:tempo_client/src/l10n/app_localizations_de.dart';
 import 'package:tempo_client/src/l10n/app_localizations_en.dart';
 import 'package:tempo_client/src/widgets/messages.dart';
+
+import 'l10n.dart';
 
 void main() {
   final en = AppLocalizationsEn();
@@ -35,6 +40,22 @@ void main() {
           en.errorOutdatedServer);
     });
 
+    test('the example of requirements §5.13: a refused connection', () async {
+      final api = ApiClient(Uri.parse('http://localhost:8080'),
+          clientName: 'test',
+          httpClient: MockClient((_) async => throw http.ClientException('SocketException: Connection refused')));
+      final error = await api.getInfo().then<Object>((_) => 'answered', onError: (Object e) => e);
+      final plain = describeError(en, error);
+      expect(plain.text,
+          'Cannot reach the server at localhost:8080. Check that it is running and that the address is correct.');
+      expect(plain.details, contains('Connection refused'));
+    });
+
+    test('something else at the address', () {
+      final error = ApiException('Unexpected answer', code: 'invalid_response', address: '192.168.1.20:80');
+      expect(describeError(en, error).text, startsWith('Something at 192.168.1.20:80 answered, but it is not'));
+    });
+
     test("the client's own messages pass as they are", () {
       expect(describeError(en, 'Anna has a time.'), (text: 'Anna has a time.', details: null));
     });
@@ -43,5 +64,29 @@ void main() {
       expect(describeError(en, const FormatException('Invalid UTF-8 byte')),
           (text: en.errorUnexpected, details: 'FormatException: Invalid UTF-8 byte'));
     });
+  });
+
+  testWidgets('Details opens even after the page that showed the error is gone', (tester) async {
+    late BuildContext page;
+    Widget app(Widget body) =>
+        MaterialApp(localizationsDelegates: localizationsDelegates, home: Scaffold(body: body));
+    await tester.pumpWidget(app(Builder(builder: (context) {
+      page = context;
+      return const Text('Times');
+    })));
+    showError(page, 'Could not save', ApiException('disk I/O error', code: 'internal', statusCode: 500));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Something went wrong on the server'), findsOneWidget);
+
+    // Another section replaces the page; the snack bar stays.
+    await tester.pumpWidget(app(const Text('Results')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('disk I/O error'), findsOneWidget);
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
   });
 }

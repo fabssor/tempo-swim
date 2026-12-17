@@ -50,6 +50,7 @@
   "loading": "Wird geladen",
   "errorLoadData": "Die Daten konnten nicht geladen werden",
   "errorUnreachable": "Der Server unter {address} ist nicht erreichbar. Prüfe, ob er läuft und ob die Adresse stimmt.",
+  "errorNotTempo": "Unter {address} antwortet etwas, aber kein Tempo-Server. Prüfe Adresse und Port.",
   "errorOutdatedServer": "Der Server ist älter als diese App. Starte den Server neu oder aktualisiere ihn.",
   "errorGone": "Das gibt es nicht mehr. Vielleicht wurde es auf einem anderen Gerät gelöscht.",
   "errorRejected": "Der Server hat die Änderung nicht angenommen.",

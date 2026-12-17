@@ -191,6 +191,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String errorNotTempo(String address) {
+    return 'Something at $address answered, but it is not a Tempo server. Check the address and the port.';
+  }
+
+  @override
   String get errorOutdatedServer =>
       'The server is older than this app. Restart or update the server.';
 
