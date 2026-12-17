@@ -17,6 +17,11 @@ message Event {
   // Revision created by this change. 0 for meta events (hello, resync).
   int64 revision = 1;
 
+  // Heats that this change rewrote on the side, in full: e.g. a swimmer was
+  // deleted and lost their lanes. Apply them together with the payload.
+  // (HeatsChanged carries its heats in the payload.)
+  repeated DisciplineHeats heats = 2;
+
   oneof payload {
     // Meta events
     Hello hello = 10;

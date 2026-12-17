@@ -11,7 +11,7 @@ namespace tempo::storage {
 namespace {
 
 // Append new migrations at the end. Never change one that has been released.
-constexpr std::array<std::string_view, 5> kMigrations = {
+constexpr std::array<std::string_view, 6> kMigrations = {
     // 1: initial schema
     R"sql(
         CREATE TABLE meta (
@@ -145,6 +145,15 @@ constexpr std::array<std::string_view, 5> kMigrations = {
             PRIMARY KEY (participant_id, discipline_id)
         );
         CREATE INDEX result_discipline ON result (discipline_id);
+    )sql",
+
+    // 6: running a competition locks its setup
+    R"sql(
+        ALTER TABLE competition ADD COLUMN started INTEGER NOT NULL DEFAULT 0;
+
+        -- Times are only entered while running.
+        UPDATE competition SET started = 1
+        WHERE id IN (SELECT d.competition_id FROM result r JOIN discipline d ON d.id = r.discipline_id);
     )sql",
 };
 

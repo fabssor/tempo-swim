@@ -98,6 +98,46 @@ void main() {
     expect(removed.map((h) => h.number), [1, 2]);
   });
 
+  test('lanes lost: the same swimmers as the server takes out of the heats', () {
+    final competition = Competition(date: '2026-06-01', ageGroups: [AgeGroup(maxAge: 9), AgeGroup(minAge: 10)]);
+    final discipline = Discipline(id: Int64(10), laneCount: 4);
+    Participant swimmer(int id, int birthYear, {Gender gender = female, bool registered = true}) => Participant(
+        id: Int64(id),
+        birthYear: birthYear,
+        gender: gender,
+        disciplineIds: [if (registered) Int64(10)]);
+    final participants = [swimmer(1, 2018), swimmer(2, 2018), swimmer(3, 2014, gender: male)];
+    final heats = [
+      heat(1, {1: 1, 3: 2}),
+      heat(2, {2: 3}, ageGroup: 1, gender: male),
+    ];
+    int lost({
+      Competition? c,
+      List<Discipline>? disciplines,
+      List<Participant>? people,
+    }) =>
+        lanesLost(
+          competition: c ?? competition,
+          disciplines: disciplines ?? [discipline],
+          participants: people ?? participants,
+          heatsOf: (_) => heats,
+        );
+
+    expect(lost(), 0);
+    // Unregistered, or another category.
+    expect(lost(people: [swimmer(1, 2018, registered: false), participants[1], participants[2]]), 1);
+    expect(lost(people: [swimmer(1, 2014), participants[1], participants[2]]), 1);
+    expect(lost(people: [participants[0], participants[1]]), 1); // deleted
+    // A lane that does not exist any more.
+    expect(lost(disciplines: [Discipline(id: Int64(10), laneCount: 2)]), 1);
+    // A new year: the 2017 swimmers are 10, not 9.
+    expect(lost(c: Competition(date: '2027-06-01', ageGroups: competition.ageGroups)), 0);
+    expect(lost(c: Competition(date: '2028-06-01', ageGroups: competition.ageGroups)), 2);
+    // Another age group list: the second heat's group is gone, the first one is open.
+    expect(lost(c: Competition(date: '2026-06-01', ageGroups: [AgeGroup(maxAge: 9)])), 1);
+    expect(lost(c: Competition(date: '2026-06-01')), 1);
+  });
+
   test('validation mirrors the server', () {
     final girl = Category(0, AgeGroup(), female);
     final registered = <Int64, Category?>{

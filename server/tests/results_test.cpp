@@ -13,6 +13,14 @@ namespace {
 
 const tempo::storage::ChangeContext kCtx{"test"};
 
+// Starts the competition: the setup is locked and results can be entered.
+void startCompetition(Store& store, std::int64_t competitionId, bool started = true)
+{
+    tempo::v1::SetStartedRequest request;
+    request.set_started(started);
+    store.setStarted(competitionId, request, kCtx);
+}
+
 struct Fixture {
     Store store{":memory:"};
     std::int64_t competition = 0;
@@ -38,6 +46,7 @@ struct Fixture {
         p.set_gender(v1::GENDER_FEMALE);
         p.add_discipline_ids(discipline);
         swimmer = store.createParticipant(competition, p, kCtx).id();
+        startCompetition(store, competition);
     }
 };
 
@@ -100,6 +109,23 @@ DROGON_TEST(ResultsStore)
                     ValidationError);
     CHECK_THROWS_AS(f.store.setResult(f.discipline + 1, f.swimmer, result(v1::RESULT_STATUS_DNS), kCtx),
                     NotFoundError);
+}
+
+DROGON_TEST(ResultsAreEnteredOnceTheCompetitionStarted)
+{
+    Fixture f;
+    startCompetition(f.store, f.competition, false);
+    CHECK_THROWS_AS(f.store.setResult(f.discipline, f.swimmer, result(v1::RESULT_STATUS_DNS), kCtx),
+                    ValidationError);
+    startCompetition(f.store, f.competition);
+    f.store.setResult(f.discipline, f.swimmer, result(v1::RESULT_STATUS_OK, 30000), kCtx);
+
+    // Back to setup only without results; the revision and event follow the rules.
+    CHECK_THROWS_AS(startCompetition(f.store, f.competition, false), ValidationError);
+    CHECK(f.store.getCompetitionDetails(f.competition).competition().started());
+    f.store.deleteResult(f.discipline, f.swimmer, kCtx);
+    startCompetition(f.store, f.competition, false);
+    CHECK(!f.store.getCompetitionDetails(f.competition).competition().started());
 }
 
 DROGON_TEST(ResultsLockTheRegistration)

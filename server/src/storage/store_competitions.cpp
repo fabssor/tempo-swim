@@ -35,6 +35,7 @@ v1::Competition readCompetitionRow(Database& db, const Statement& stmt)
     c.set_date(stmt.columnText(2));
     c.set_location(stmt.columnText(3));
     c.set_revision(stmt.columnInt64(4));
+    c.set_started(stmt.columnInt64(5) != 0);
     readAgeGroups(db, c);
     return c;
 }
@@ -56,7 +57,7 @@ void applyFields(const Request& request, v1::Competition& competition)
 
 std::optional<v1::Competition> Store::findCompetition(std::int64_t competitionId)
 {
-    auto stmt = db_.prepare("SELECT id, name, date, location, revision FROM competition WHERE id = ?");
+    auto stmt = db_.prepare("SELECT id, name, date, location, revision, started FROM competition WHERE id = ?");
     stmt.bind(1, competitionId);
     if (!stmt.step()) {
         return std::nullopt;
@@ -76,7 +77,7 @@ v1::Competition Store::requireCompetition(std::int64_t competitionId)
 std::vector<v1::Competition> Store::listCompetitions()
 {
     std::lock_guard lock(mutex_);
-    auto stmt = db_.prepare("SELECT id, name, date, location, revision FROM competition ORDER BY date DESC, id DESC");
+    auto stmt = db_.prepare("SELECT id, name, date, location, revision, started FROM competition ORDER BY date DESC, id DESC");
     std::vector<v1::Competition> result;
     while (stmt.step()) {
         result.push_back(readCompetitionRow(db_, stmt));
@@ -123,12 +124,12 @@ v1::Competition Store::updateCompetition(std::int64_t competitionId, const v1::U
         auto competition = old;
         applyFields(request, competition);
         competition.set_revision(revision);
-        // Ages, and so the categories of the heats, depend on the year.
+        // Ages, and so the categories, depend on the year.
         const auto year = domain::currentYear();
-        if (domain::referenceYear(competition.date(), year) != domain::referenceYear(old.date(), year) &&
-            competitionHasHeats(competitionId)) {
-            throw ValidationError("the year of the date cannot change while heats exist (ages would change); "
-                                  "clear the heats first");
+        const bool newYear =
+            domain::referenceYear(competition.date(), year) != domain::referenceYear(old.date(), year);
+        if (newYear) {
+            detail::requireSetup(old, "the year of the date cannot change (ages would change)");
         }
         db_.prepare("UPDATE competition SET name = ?, date = ?, location = ?, revision = ? WHERE id = ?")
             .bind(1, competition.name())
@@ -137,6 +138,11 @@ v1::Competition Store::updateCompetition(std::int64_t competitionId, const v1::U
             .bind(4, revision)
             .bind(5, competitionId)
             .run();
+        if (newYear) {
+            for (const auto& discipline : listDisciplines(competitionId)) {
+                pruneHeats(competition, discipline, revision, context, event);
+            }
+        }
         writeAudit(revision, context, kEntity, competitionId, "update", &old, &competition);
         *event.mutable_competition_changed()->mutable_competition() = competition;
         return competition;
@@ -168,8 +174,8 @@ v1::Competition Store::setAgeGroups(std::int64_t competitionId, const v1::SetAge
         const auto old = requireCompetition(competitionId);
         v1::SetAgeGroupsRequest current;
         *current.mutable_age_groups() = old.age_groups();
-        if (competitionHasHeats(competitionId) && !MessageDifferencer::Equals(request, current)) {
-            throw ValidationError("age groups cannot be changed while heats exist; clear the heats first");
+        if (!MessageDifferencer::Equals(request, current)) {
+            detail::requireSetup(old, "the age groups cannot be changed");
         }
         db_.prepare("DELETE FROM age_group WHERE competition_id = ?").bind(1, competitionId).run();
         for (int i = 0; i < request.age_groups_size(); ++i) {
@@ -186,7 +192,33 @@ v1::Competition Store::setAgeGroups(std::int64_t competitionId, const v1::SetAge
         auto competition = old;
         competition.set_revision(revision);
         *competition.mutable_age_groups() = request.age_groups();
+        for (const auto& discipline : listDisciplines(competitionId)) {
+            pruneHeats(competition, discipline, revision, context, event);
+        }
         writeAudit(revision, context, kEntity, competitionId, "set_age_groups", &old, &competition);
+        *event.mutable_competition_changed()->mutable_competition() = competition;
+        return competition;
+    });
+}
+
+v1::Competition Store::setStarted(std::int64_t competitionId, const v1::SetStartedRequest& request,
+                                  const ChangeContext& context)
+{
+    return write([&](std::int64_t revision, v1::Event& event) {
+        const auto old = requireCompetition(competitionId);
+        if (!request.started() && competitionHasResults(competitionId)) {
+            throw ValidationError("results have been entered; clear them to go back to setup");
+        }
+        db_.prepare("UPDATE competition SET started = ?, revision = ? WHERE id = ?")
+            .bind(1, request.started() ? 1 : 0)
+            .bind(2, revision)
+            .bind(3, competitionId)
+            .run();
+        auto competition = old;
+        competition.set_started(request.started());
+        competition.set_revision(revision);
+        writeAudit(revision, context, kEntity, competitionId, request.started() ? "start" : "reopen_setup", &old,
+                   &competition);
         *event.mutable_competition_changed()->mutable_competition() = competition;
         return competition;
     });

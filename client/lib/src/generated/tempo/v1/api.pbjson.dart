@@ -133,6 +133,18 @@ final $typed_data.Uint8List setAgeGroupsRequestDescriptor = $convert.base64Decod
     'ChNTZXRBZ2VHcm91cHNSZXF1ZXN0EjEKCmFnZV9ncm91cHMYASADKAsyEi50ZW1wby52MS5BZ2'
     'VHcm91cFIJYWdlR3JvdXBz');
 
+@$core.Deprecated('Use setStartedRequestDescriptor instead')
+const SetStartedRequest$json = {
+  '1': 'SetStartedRequest',
+  '2': [
+    {'1': 'started', '3': 1, '4': 1, '5': 8, '10': 'started'},
+  ],
+};
+
+/// Descriptor for `SetStartedRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setStartedRequestDescriptor = $convert.base64Decode(
+    'ChFTZXRTdGFydGVkUmVxdWVzdBIYCgdzdGFydGVkGAEgASgIUgdzdGFydGVk');
+
 @$core.Deprecated('Use createDisciplineRequestDescriptor instead')
 const CreateDisciplineRequest$json = {
   '1': 'CreateDisciplineRequest',

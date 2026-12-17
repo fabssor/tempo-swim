@@ -55,6 +55,14 @@ struct SeedEntry {
 // center outwards. Heats are numbered from 1.
 std::vector<v1::Heat> seedHeats(std::vector<SeedEntry> swimmers, int laneCount, std::mt19937& rng);
 
+// The heats without what no longer fits: lanes above `laneCount`, of swimmers
+// not in `registered` or of another category, heats of an age group that does
+// not exist, and heats that lose their last swimmer this way. Numbered anew.
+// nullopt if everything still fits.
+std::optional<std::vector<v1::Heat>> pruneHeats(const google::protobuf::RepeatedPtrField<v1::Heat>& heats,
+                                                int laneCount, int ageGroupCount,
+                                                const std::map<std::int64_t, std::optional<Category>>& registered);
+
 // Checks heats given by a client (SetHeatsRequest). `registered` maps every
 // participant registered for the discipline to their category (nullopt: no
 // category). Numbers in the input are ignored.

@@ -79,6 +79,12 @@ class CompetitionNotifier extends LiveNotifier<CompetitionSetup> {
     applyLocal((s) => _withCompetition(s, updated));
   }
 
+  /// Starts the competition (locks the setup) or goes back to setup.
+  Future<void> setStarted({required bool started}) async {
+    final updated = await api.setStarted(competitionId, started: started);
+    applyLocal((s) => _withCompetition(s, updated));
+  }
+
   Future<void> addDiscipline({required int distanceM, required Stroke stroke, required int laneCount}) async {
     final created = await api.createDiscipline(competitionId,
         CreateDisciplineRequest(distanceM: distanceM, stroke: stroke, laneCount: laneCount));

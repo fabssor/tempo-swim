@@ -72,7 +72,7 @@ enum class Value { absent, present };
 // it produced the next revision, one event with that revision and one audit
 // entry for it.
 void checkWrite(TestCase TEST_CTX, Fixture& f, std::string_view entity, std::string_view action, Value oldValue,
-                Value newValue, const std::function<std::int64_t()>& write)
+                Value newValue, const std::function<std::int64_t()>& write, std::size_t entries = 1)
 {
     const auto revision = f.store.revision();
     const auto eventCount = f.log.events.size();
@@ -85,7 +85,8 @@ void checkWrite(TestCase TEST_CTX, Fixture& f, std::string_view entity, std::str
     CHECK(f.log.events.back().revision() == revision + 1);
     CHECK(f.log.events.back().payload_case() != tempo::v1::Event::PAYLOAD_NOT_SET);
     const auto audit = readAuditLog(f.reader);
-    REQUIRE(audit.size() == auditCount + 1);
+    REQUIRE(audit.size() == auditCount + entries);
+    // The change itself is logged last; what it did to other things before it.
     const auto& entry = audit.back();
     CHECK(entry.revision == revision + 1);
     CHECK(entry.client == "test");
@@ -212,6 +213,19 @@ DROGON_TEST(EveryWriteHasOneRevisionOneEventAndOneAuditEntry)
         return free50;
     });
 
+    checkWrite(TEST_CTX, f, "heats", "clear", present, present, [&] {
+        f.store.setHeats(free50, v1::SetHeatsRequest(), kCtx);
+        return free50;
+    });
+
+    // Starting locks the setup; results are entered while running.
+    v1::SetStartedRequest start;
+    start.set_started(true);
+    checkWrite(TEST_CTX, f, "competition", "start", present, present, [&] {
+        f.store.setStarted(c, start, kCtx);
+        return c;
+    });
+
     // Results (the entity id is the participant).
     checkWrite(TEST_CTX, f, "result", "create", absent, present, [&] {
         f.store.setResult(free50, anna, resultRequest(v1::RESULT_STATUS_OK, 30000), kCtx);
@@ -225,9 +239,11 @@ DROGON_TEST(EveryWriteHasOneRevisionOneEventAndOneAuditEntry)
         f.store.deleteResult(free50, anna, kCtx);
         return anna;
     });
-    checkWrite(TEST_CTX, f, "heats", "clear", present, present, [&] {
-        f.store.setHeats(free50, v1::SetHeatsRequest(), kCtx);
-        return free50;
+
+    start.set_started(false);
+    checkWrite(TEST_CTX, f, "competition", "reopen_setup", present, present, [&] {
+        f.store.setStarted(c, start, kCtx);
+        return c;
     });
 
     // Import into another competition (the entity id is the target).
@@ -244,10 +260,11 @@ DROGON_TEST(EveryWriteHasOneRevisionOneEventAndOneAuditEntry)
         f.store.deleteParticipant(ben, kCtx);
         return ben;
     });
+    // The swimmers lose their registration for it: one entry each.
     checkWrite(TEST_CTX, f, "discipline", "delete", present, absent, [&] {
         f.store.deleteDiscipline(back50, kCtx);
         return back50;
-    });
+    }, 1);
     checkWrite(TEST_CTX, f, "club", "delete", present, absent, [&] {
         f.store.deleteClub(unusedClub, kCtx);
         return unusedClub;
@@ -265,7 +282,13 @@ DROGON_TEST(RejectedWritesLeaveNoTrace)
     const auto free50 = newDiscipline(f.store, c, 50);
     const auto anna =
         f.store.createParticipant(c, personRequest("Anna", "Adler", 2018, v1::GENDER_FEMALE, 0, {free50}), kCtx).id();
+    // Not started: no results.
+    checkRejected<ValidationError>(TEST_CTX, f, [&] {
+        f.store.setResult(free50, anna, resultRequest(v1::RESULT_STATUS_OK, 30000), kCtx);
+    });
+    startCompetition(f.store, c);
     f.store.setResult(free50, anna, resultRequest(v1::RESULT_STATUS_OK, 30000), kCtx);
+    checkRejected<ValidationError>(TEST_CTX, f, [&] { startCompetition(f.store, c, false); });
 
     // Invalid input, rejected before the transaction starts...
     checkRejected<ValidationError>(TEST_CTX, f,
@@ -351,6 +374,33 @@ DROGON_TEST(DataAndRevisionSurviveARestart)
     CHECK(reopened.revision() == 3);
 }
 
+DROGON_TEST(CompetitionsWithResultsCountAsStartedAfterAnUpgrade)
+{
+    TempDatabase file;
+    std::int64_t running = 0;
+    std::int64_t planned = 0;
+    {
+        Store store(file.path());
+        running = newCompetition(store, "Running");
+        planned = newCompetition(store, "Planned");
+        const auto free50 = newDiscipline(store, running, 50);
+        const auto anna =
+            store.createParticipant(running, personRequest("Anna", "Adler", 2018, v1::GENDER_FEMALE, 0, {free50}), kCtx)
+                .id();
+        startCompetition(store, running);
+        store.setResult(free50, anna, resultRequest(v1::RESULT_STATUS_OK, 30000), kCtx);
+    }
+    {
+        // The database as the version before the flag left it.
+        Database db(file.path());
+        db.exec("ALTER TABLE competition DROP COLUMN started");
+        db.exec("PRAGMA user_version = 5");
+    }
+    Store upgraded(file.path());
+    CHECK(upgraded.getCompetitionDetails(running).competition().started());
+    CHECK(!upgraded.getCompetitionDetails(planned).competition().started());
+}
+
 DROGON_TEST(ADatabaseFromANewerServerIsRefused)
 {
     TempDatabase file;
@@ -411,6 +461,7 @@ DROGON_TEST(DeletingACompetitionLeavesNothingBehind)
             f.store.createParticipant(c, personRequest("Anna", "Adler", 2018, v1::GENDER_FEMALE, club, {free50}), kCtx)
                 .id();
         f.store.seedHeats(free50, kCtx);
+        startCompetition(f.store, c);
         f.store.setResult(free50, anna, resultRequest(v1::RESULT_STATUS_OK, 30000), kCtx);
         return c;
     };

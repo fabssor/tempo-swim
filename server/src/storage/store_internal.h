@@ -52,6 +52,14 @@ inline std::string trimmed(std::string_view s)
     return std::string(s.substr(begin, end - begin + 1));
 }
 
+// Rejects a change that is only allowed while the competition is set up.
+inline void requireSetup(const v1::Competition& competition, std::string_view what)
+{
+    if (competition.started()) {
+        throw ValidationError("the competition has started: " + std::string(what));
+    }
+}
+
 }  // namespace detail
 
 }  // namespace tempo::storage

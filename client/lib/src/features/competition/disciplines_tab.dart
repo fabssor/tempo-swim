@@ -8,6 +8,8 @@ import '../../generated/tempo/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../../domain/heats.dart';
+import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
 import 'competition_provider.dart';
 import 'discipline_dialog.dart';
@@ -43,9 +45,33 @@ class DisciplinesTab extends ConsumerWidget {
   Future<void> _edit(BuildContext context, WidgetRef ref, Discipline d, int registered) async {
     final input = await showDialog<DisciplineInput>(
       context: context,
-      builder: (_) => DisciplineDialog(initial: d, existing: setup.disciplines, registered: registered),
+      builder: (_) => DisciplineDialog(initial: d, existing: setup.disciplines),
     );
-    if (input == null) return;
+    if (input == null || !context.mounted) return;
+    final l = context.l10n;
+    // What the change does to swimmers and heats: say so first.
+    final newRace = registered > 0 && (input.distanceM != d.distanceM || input.stroke != d.stroke);
+    final lost = lanesLost(
+      competition: setup.competition,
+      disciplines: [
+        for (final x in setup.disciplines) x.id == d.id ? (x.deepCopy()..laneCount = input.laneCount) : x,
+      ],
+      participants: ref.read(rosterProvider(competitionId)).value?.participants ?? const [],
+      heatsOf: ref.read(heatsProvider(competitionId)).value?.of ?? (_) => const [],
+    );
+    if (newRace || lost > 0) {
+      final ok = await confirm(
+        context,
+        title: l.disciplineChangeTitle,
+        message: [
+          if (newRace) l.disciplineChangeRace(registered),
+          if (lost > 0) l.lanesLostMessage(lost),
+        ].join(' '),
+        action: l.actionSave,
+        icon: Icons.edit_outlined,
+      );
+      if (!ok) return;
+    }
     try {
       await _notifier(ref).updateDiscipline(d.id,
           distanceM: input.distanceM, stroke: input.stroke, laneCount: input.laneCount);
@@ -54,11 +80,13 @@ class DisciplinesTab extends ConsumerWidget {
     }
   }
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, Discipline d) async {
+  Future<void> _delete(BuildContext context, WidgetRef ref, Discipline d, int registered) async {
     final l = context.l10n;
     final ok = await confirm(context,
         title: l.disciplineDeleteTitle,
-        message: l.disciplineDeleteMessage(disciplineName(l, d)),
+        message: registered > 0
+            ? l.disciplineDeleteRegistered(disciplineName(l, d), registered)
+            : l.disciplineDeleteMessage(disciplineName(l, d)),
         action: l.disciplineDeleteAction);
     if (!ok) return;
     try {
@@ -81,33 +109,43 @@ class DisciplinesTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final disciplines = setup.disciplines;
     final l = context.l10n;
+    // Once the competition runs, the disciplines are fixed.
+    final locked = setup.competition.started;
     if (disciplines.isEmpty) {
       return EmptyState(
         icon: Icons.format_list_numbered,
         title: l.disciplinesEmptyTitle,
         message: l.disciplinesEmptyMessage,
         action: FilledButton.icon(
-          onPressed: () => _add(context, ref),
+          onPressed: locked ? null : () => _add(context, ref),
           icon: const Icon(Icons.add),
           label: Text(l.disciplineAdd),
         ),
       );
     }
 
-    // Unknown while the roster loads; the server enforces the lock anyway.
+    // Unknown while the roster loads.
     final participants = ref.watch(rosterProvider(competitionId)).value?.participants ?? const [];
     return SectionPage(
       title: l.tabDisciplines,
       subtitle: l.disciplinesSubtitle(disciplines.length),
       actions: [
         FilledButton.icon(
-          onPressed: () => _add(context, ref),
+          onPressed: locked ? null : () => _add(context, ref),
           icon: const Icon(Icons.add),
           label: Text(l.disciplineAdd),
         ),
       ],
       child: ReorderableListView.builder(
         buildDefaultDragHandles: false,
+        header: locked
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: Space.s),
+                child: ContentWidth(
+                  child: InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.disciplinesLockedDetail),
+                ),
+              )
+            : null,
         padding: pagePadding(context, top: Space.s),
         itemCount: disciplines.length,
         onReorderItem: (oldIndex, newIndex) => _move(context, ref, oldIndex, newIndex),
@@ -123,8 +161,9 @@ class DisciplinesTab extends ConsumerWidget {
                 registered: registered,
                 index: index,
                 count: disciplines.length,
+                locked: locked,
                 onEdit: () => _edit(context, ref, d, registered),
-                onDelete: registered > 0 ? null : () => _delete(context, ref, d),
+                onDelete: () => _delete(context, ref, d, registered),
                 onMove: (to) => _move(context, ref, index, to),
               ),
             ),
@@ -141,6 +180,7 @@ class _DisciplineCard extends StatelessWidget {
     required this.registered,
     required this.index,
     required this.count,
+    required this.locked,
     required this.onEdit,
     required this.onDelete,
     required this.onMove,
@@ -148,12 +188,14 @@ class _DisciplineCard extends StatelessWidget {
 
   final Discipline discipline;
 
-  /// Participants registered; > 0 locks distance, stroke and deleting.
   final int registered;
   final int index;
   final int count;
+
+  /// The competition runs: nothing can be changed.
+  final bool locked;
   final VoidCallback onEdit;
-  final VoidCallback? onDelete;
+  final VoidCallback onDelete;
   final void Function(int newIndex) onMove;
 
   @override
@@ -188,22 +230,21 @@ class _DisciplineCard extends StatelessWidget {
                 style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
             const SizedBox(width: Space.m),
             ExcludeSemantics(
-                child: Icon(registered > 0 ? Icons.lock_outline : Icons.person_outline,
-                    size: 16, color: scheme.onSurfaceVariant)),
+                child: Icon(Icons.person_outline, size: 16, color: scheme.onSurfaceVariant)),
             const SizedBox(width: Space.xs),
             Text(l.disciplineRegistered(registered),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: scheme.onSurfaceVariant, fontFeatures: tabularFigures)),
           ],
         ),
-        onTap: onEdit,
+        onTap: locked ? null : onEdit,
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
               tooltip: l.editItem(name),
               icon: const Icon(Icons.edit_outlined),
-              onPressed: onEdit,
+              onPressed: locked ? null : onEdit,
             ),
             MenuAnchor(
               builder: (context, controller, _) => IconButton(
@@ -214,23 +255,24 @@ class _DisciplineCard extends StatelessWidget {
               menuChildren: [
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.arrow_upward),
-                  onPressed: index > 0 ? () => onMove(index - 1) : null,
+                  onPressed: !locked && index > 0 ? () => onMove(index - 1) : null,
                   child: Text(l.moveUp),
                 ),
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.arrow_downward),
-                  onPressed: index < count - 1 ? () => onMove(index + 1) : null,
+                  onPressed: !locked && index < count - 1 ? () => onMove(index + 1) : null,
                   child: Text(l.moveDown),
                 ),
                 const Divider(),
                 MenuItemButton(
                   leadingIcon: Icon(Icons.delete_outline, color: scheme.error),
-                  onPressed: onDelete,
-                  child: Text(onDelete == null ? l.disciplineDeleteLocked : l.deleteEllipsis),
+                  onPressed: locked ? null : onDelete,
+                  child: Text(locked ? l.disciplineDeleteLocked : l.deleteEllipsis),
                 ),
               ],
             ),
             ReorderableDragStartListener(
+              enabled: !locked,
               index: index,
               child: Tooltip(
                 message: l.dragToReorder,

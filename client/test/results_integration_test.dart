@@ -55,6 +55,12 @@ void main() {
               gender: Gender.GENDER_FEMALE,
               disciplineIds: [free50.id]));
 
+      // Times belong to a running competition.
+      await expectLater(
+          otherDevice.setResult(free50.id, anna.id, SetResultRequest(status: ResultStatus.RESULT_STATUS_DNS)),
+          rejected('started'));
+      await otherDevice.setStarted(competition.id, started: true);
+
       final provider = resultsProvider(competition.id);
       final sub = container.listen(provider, (_, _) {});
       await container.read(provider.future);
@@ -75,6 +81,9 @@ void main() {
 
       await expectLater(otherDevice.setRegistrations(anna.id, []), rejected('result'));
       await expectLater(otherDevice.deleteParticipant(anna.id), rejected('results'));
+
+      // No way back to setup with a result.
+      await expectLater(otherDevice.setStarted(competition.id, started: false), rejected('results'));
 
       // Cleared on the other device.
       await otherDevice.deleteResult(free50.id, anna.id);

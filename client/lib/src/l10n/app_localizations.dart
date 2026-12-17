@@ -629,18 +629,6 @@ abstract class AppLocalizations {
   /// **'Enter a number from 1 to {max}'**
   String disciplineLanesError(int max);
 
-  /// No description provided for @disciplineLockedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Distance and stroke are fixed'**
-  String get disciplineLockedTitle;
-
-  /// No description provided for @disciplineLockedDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 swimmer is} other{{count} swimmers are}} registered for this discipline. Unregister them to change it.'**
-  String disciplineLockedDetail(int count);
-
   /// No description provided for @disciplineDuplicate.
   ///
   /// In en, this message translates to:
@@ -752,7 +740,7 @@ abstract class AppLocalizations {
   /// No description provided for @disciplineDeleteLocked.
   ///
   /// In en, this message translates to:
-  /// **'Delete (swimmers registered)'**
+  /// **'Locked while the competition is running'**
   String get disciplineDeleteLocked;
 
   /// No description provided for @deleteEllipsis.
@@ -1412,7 +1400,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationLockInfo.
   ///
   /// In en, this message translates to:
-  /// **'Disciplines with registrations are locked: they cannot be deleted, and their distance and stroke stay fixed.'**
+  /// **'Once the competition runs, swimmers with a lane or a time stay registered for that discipline.'**
   String get registrationLockInfo;
 
   /// No description provided for @registrationParticipant.
@@ -1667,6 +1655,18 @@ abstract class AppLocalizations {
   /// **'Close data'**
   String get sidebarCloseLocal;
 
+  /// No description provided for @sidebarSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup'**
+  String get sidebarSetup;
+
+  /// No description provided for @sidebarExecution.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution'**
+  String get sidebarExecution;
+
   /// No description provided for @sidebarDisconnect.
   ///
   /// In en, this message translates to:
@@ -1772,7 +1772,7 @@ abstract class AppLocalizations {
   /// No description provided for @heatsClearAllMessage.
   ///
   /// In en, this message translates to:
-  /// **'The heats and lanes of every discipline are removed on all connected devices. Afterwards the age groups can be changed again.'**
+  /// **'The heats and lanes of every discipline are removed on all connected devices.'**
   String get heatsClearAllMessage;
 
   /// No description provided for @heatsAddHeat.
@@ -1886,13 +1886,13 @@ abstract class AppLocalizations {
   /// No description provided for @ageGroupsLocked.
   ///
   /// In en, this message translates to:
-  /// **'Age groups are fixed while heats exist'**
+  /// **'Age groups are fixed while the competition is running'**
   String get ageGroupsLocked;
 
   /// No description provided for @ageGroupsLockedDetail.
   ///
   /// In en, this message translates to:
-  /// **'Heats are formed per category. To change the age groups, clear the heats in the Heats tab first.'**
+  /// **'Under Times you can go back to setup, as long as no time is entered.'**
   String get ageGroupsLockedDetail;
 
   /// No description provided for @registrationInHeat.
@@ -2008,6 +2008,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save anyway'**
   String get timesUnlikelySave;
+
+  /// No description provided for @startTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the competition?'**
+  String get startTitle;
+
+  /// No description provided for @startMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The setup is locked on all devices: disciplines and age groups cannot change and heats cannot be reseeded. Late swimmers can still be added and moved between lanes. You can go back to setup until the first time is entered.'**
+  String get startMessage;
+
+  /// No description provided for @startAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start competition'**
+  String get startAction;
+
+  /// No description provided for @reopenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to setup?'**
+  String get reopenTitle;
+
+  /// No description provided for @reopenMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Disciplines, age groups and heats can be changed again on all devices. Times can only be entered once the competition is started again.'**
+  String get reopenMessage;
+
+  /// No description provided for @reopenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to setup'**
+  String get reopenAction;
+
+  /// No description provided for @errorStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the competition'**
+  String get errorStart;
+
+  /// No description provided for @errorReopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not go back to setup'**
+  String get errorReopen;
+
+  /// No description provided for @timesNotStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The competition has not started'**
+  String get timesNotStartedTitle;
+
+  /// No description provided for @timesNotStartedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start it to enter times. This locks the setup.'**
+  String get timesNotStartedMessage;
+
+  /// No description provided for @setupLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The competition is running: the setup is locked'**
+  String get setupLockedTitle;
+
+  /// No description provided for @disciplinesLockedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup, as long as no time is entered.'**
+  String get disciplinesLockedDetail;
+
+  /// No description provided for @lanesLostTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take swimmers out of their heats?'**
+  String get lanesLostTitle;
+
+  /// No description provided for @lanesLostMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 swimmer loses their lane} other{{count} swimmers lose their lanes}} in the heats because of this change. Place them again afterwards, or seed anew.'**
+  String lanesLostMessage(int count);
+
+  /// No description provided for @lanesLostAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get lanesLostAction;
+
+  /// No description provided for @disciplineChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the discipline?'**
+  String get disciplineChangeTitle;
+
+  /// No description provided for @disciplineChangeRace.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 swimmer is} other{{count} swimmers are}} registered for it and will swim the changed race.'**
+  String disciplineChangeRace(int count);
+
+  /// No description provided for @disciplineDeleteRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" will be removed from the running order. {count, plural, =1{1 swimmer is} other{{count} swimmers are}} unregistered from it, and its heats are removed.'**
+  String disciplineDeleteRegistered(String name, int count);
+
+  /// No description provided for @participantDeleteLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has a lane or a time. Take them out of the heats and clear their times first.'**
+  String participantDeleteLocked(String name);
+
+  /// No description provided for @heatsRunningInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'The competition is running: heats are not reseeded, but swimmers can still be moved.'**
+  String get heatsRunningInfo;
 
   /// No description provided for @timesRegistered.
   ///

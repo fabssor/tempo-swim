@@ -17,7 +17,7 @@ class CompetitionHeats {
   /// Heats of [disciplineId] in running order; empty if not seeded.
   List<Heat> of(Int64 disciplineId) => byDiscipline[disciplineId]?.heats ?? const [];
 
-  /// True once any discipline has heats. Age groups are locked then.
+  /// True once any discipline has heats.
   bool get any => byDiscipline.values.any((d) => d.heats.isNotEmpty);
 
   /// True if [participantId] has a lane in [disciplineId]. Such a swimmer
@@ -45,17 +45,22 @@ class HeatsNotifier extends LiveNotifier<CompetitionHeats> {
 
   @override
   CompetitionHeats apply(CompetitionHeats current, Event event) {
+    // Heats that the change rewrote on the side (a swimmer was deleted, ...).
+    var heats = current;
+    for (final changed in event.heats) {
+      heats = _withHeats(heats, changed);
+    }
     switch (event.whichPayload()) {
       case Event_Payload.heatsChanged:
-        return _withHeats(current, event.heatsChanged.heats);
+        return _withHeats(heats, event.heatsChanged.heats);
       case Event_Payload.disciplineDeleted:
         final deleted = event.disciplineDeleted;
-        if (deleted.competitionId != competitionId || !current.byDiscipline.containsKey(deleted.disciplineId)) {
-          return current;
+        if (deleted.competitionId != competitionId || !heats.byDiscipline.containsKey(deleted.disciplineId)) {
+          return heats;
         }
-        return CompetitionHeats({...current.byDiscipline}..remove(deleted.disciplineId));
+        return CompetitionHeats({...heats.byDiscipline}..remove(deleted.disciplineId));
       default:
-        return current;
+        return heats;
     }
   }
 
@@ -88,8 +93,8 @@ class HeatsNotifier extends LiveNotifier<CompetitionHeats> {
 
   Future<void> clear(Int64 disciplineId) => set(disciplineId, const []);
 
-  /// Clears the heats of every discipline that has some (unlocks the age
-  /// groups). One request per discipline.
+  /// Clears the heats of every discipline that has some. One request per
+  /// discipline.
   Future<void> clearAll() async {
     final seeded = state.value?.byDiscipline.values.where((d) => d.heats.isNotEmpty).map((d) => d.disciplineId).toList();
     for (final id in seeded ?? const <Int64>[]) {

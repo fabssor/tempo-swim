@@ -15,9 +15,9 @@ import 'dart:core' as $core;
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:protobuf/protobuf.dart' as $pb;
 
-import 'competition.pb.dart' as $0;
-import 'heat.pb.dart' as $2;
-import 'participant.pb.dart' as $1;
+import 'competition.pb.dart' as $1;
+import 'heat.pb.dart' as $0;
+import 'participant.pb.dart' as $2;
 import 'result.pb.dart' as $3;
 
 export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
@@ -50,6 +50,7 @@ enum Event_Payload {
 class Event extends $pb.GeneratedMessage {
   factory Event({
     $fixnum.Int64? revision,
+    $core.Iterable<$0.DisciplineHeats>? heats,
     Hello? hello,
     ResyncRequired? resyncRequired,
     CompetitionChanged? competitionChanged,
@@ -68,6 +69,7 @@ class Event extends $pb.GeneratedMessage {
   }) {
     final result = Event._();
     if (revision != null) result.revision = revision;
+    if (heats != null) result.heats.addAll(heats);
     if (hello != null) result.hello = hello;
     if (resyncRequired != null) result.resyncRequired = resyncRequired;
     if (competitionChanged != null)
@@ -125,6 +127,8 @@ class Event extends $pb.GeneratedMessage {
       createEmptyInstance: Event.$_createMessage)
     ..oo(0, [10, 11, 20, 21, 30, 31, 32, 40, 41, 50, 51, 52, 60, 70, 71])
     ..aInt64(1, _omitFieldNames ? '' : 'revision')
+    ..pPM<$0.DisciplineHeats>(2, _omitFieldNames ? '' : 'heats',
+        subBuilder: $0.DisciplineHeats.$_createMessage)
     ..aOM<Hello>(10, _omitFieldNames ? '' : 'hello',
         subBuilder: Hello.$_createMessage)
     ..aOM<ResyncRequired>(11, _omitFieldNames ? '' : 'resyncRequired',
@@ -222,172 +226,178 @@ class Event extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearRevision() => $_clearField(1);
 
+  /// Heats that this change rewrote on the side, in full: e.g. a swimmer was
+  /// deleted and lost their lanes. Apply them together with the payload.
+  /// (HeatsChanged carries its heats in the payload.)
+  @$pb.TagNumber(2)
+  $pb.PbList<$0.DisciplineHeats> get heats => $_getList(1);
+
   /// Meta events
   @$pb.TagNumber(10)
-  Hello get hello => $_getN(1);
+  Hello get hello => $_getN(2);
   @$pb.TagNumber(10)
   set hello(Hello value) => $_setField(10, value);
   @$pb.TagNumber(10)
-  $core.bool hasHello() => $_has(1);
+  $core.bool hasHello() => $_has(2);
   @$pb.TagNumber(10)
   void clearHello() => $_clearField(10);
   @$pb.TagNumber(10)
-  Hello ensureHello() => $_ensure(1);
+  Hello ensureHello() => $_ensure(2);
 
   @$pb.TagNumber(11)
-  ResyncRequired get resyncRequired => $_getN(2);
+  ResyncRequired get resyncRequired => $_getN(3);
   @$pb.TagNumber(11)
   set resyncRequired(ResyncRequired value) => $_setField(11, value);
   @$pb.TagNumber(11)
-  $core.bool hasResyncRequired() => $_has(2);
+  $core.bool hasResyncRequired() => $_has(3);
   @$pb.TagNumber(11)
   void clearResyncRequired() => $_clearField(11);
   @$pb.TagNumber(11)
-  ResyncRequired ensureResyncRequired() => $_ensure(2);
+  ResyncRequired ensureResyncRequired() => $_ensure(3);
 
   /// Data change events
   @$pb.TagNumber(20)
-  CompetitionChanged get competitionChanged => $_getN(3);
+  CompetitionChanged get competitionChanged => $_getN(4);
   @$pb.TagNumber(20)
   set competitionChanged(CompetitionChanged value) => $_setField(20, value);
   @$pb.TagNumber(20)
-  $core.bool hasCompetitionChanged() => $_has(3);
+  $core.bool hasCompetitionChanged() => $_has(4);
   @$pb.TagNumber(20)
   void clearCompetitionChanged() => $_clearField(20);
   @$pb.TagNumber(20)
-  CompetitionChanged ensureCompetitionChanged() => $_ensure(3);
+  CompetitionChanged ensureCompetitionChanged() => $_ensure(4);
 
   @$pb.TagNumber(21)
-  CompetitionDeleted get competitionDeleted => $_getN(4);
+  CompetitionDeleted get competitionDeleted => $_getN(5);
   @$pb.TagNumber(21)
   set competitionDeleted(CompetitionDeleted value) => $_setField(21, value);
   @$pb.TagNumber(21)
-  $core.bool hasCompetitionDeleted() => $_has(4);
+  $core.bool hasCompetitionDeleted() => $_has(5);
   @$pb.TagNumber(21)
   void clearCompetitionDeleted() => $_clearField(21);
   @$pb.TagNumber(21)
-  CompetitionDeleted ensureCompetitionDeleted() => $_ensure(4);
+  CompetitionDeleted ensureCompetitionDeleted() => $_ensure(5);
 
   @$pb.TagNumber(30)
-  DisciplineChanged get disciplineChanged => $_getN(5);
+  DisciplineChanged get disciplineChanged => $_getN(6);
   @$pb.TagNumber(30)
   set disciplineChanged(DisciplineChanged value) => $_setField(30, value);
   @$pb.TagNumber(30)
-  $core.bool hasDisciplineChanged() => $_has(5);
+  $core.bool hasDisciplineChanged() => $_has(6);
   @$pb.TagNumber(30)
   void clearDisciplineChanged() => $_clearField(30);
   @$pb.TagNumber(30)
-  DisciplineChanged ensureDisciplineChanged() => $_ensure(5);
+  DisciplineChanged ensureDisciplineChanged() => $_ensure(6);
 
   @$pb.TagNumber(31)
-  DisciplineDeleted get disciplineDeleted => $_getN(6);
+  DisciplineDeleted get disciplineDeleted => $_getN(7);
   @$pb.TagNumber(31)
   set disciplineDeleted(DisciplineDeleted value) => $_setField(31, value);
   @$pb.TagNumber(31)
-  $core.bool hasDisciplineDeleted() => $_has(6);
+  $core.bool hasDisciplineDeleted() => $_has(7);
   @$pb.TagNumber(31)
   void clearDisciplineDeleted() => $_clearField(31);
   @$pb.TagNumber(31)
-  DisciplineDeleted ensureDisciplineDeleted() => $_ensure(6);
+  DisciplineDeleted ensureDisciplineDeleted() => $_ensure(7);
 
   @$pb.TagNumber(32)
-  DisciplinesReordered get disciplinesReordered => $_getN(7);
+  DisciplinesReordered get disciplinesReordered => $_getN(8);
   @$pb.TagNumber(32)
   set disciplinesReordered(DisciplinesReordered value) => $_setField(32, value);
   @$pb.TagNumber(32)
-  $core.bool hasDisciplinesReordered() => $_has(7);
+  $core.bool hasDisciplinesReordered() => $_has(8);
   @$pb.TagNumber(32)
   void clearDisciplinesReordered() => $_clearField(32);
   @$pb.TagNumber(32)
-  DisciplinesReordered ensureDisciplinesReordered() => $_ensure(7);
+  DisciplinesReordered ensureDisciplinesReordered() => $_ensure(8);
 
   @$pb.TagNumber(40)
-  ClubChanged get clubChanged => $_getN(8);
+  ClubChanged get clubChanged => $_getN(9);
   @$pb.TagNumber(40)
   set clubChanged(ClubChanged value) => $_setField(40, value);
   @$pb.TagNumber(40)
-  $core.bool hasClubChanged() => $_has(8);
+  $core.bool hasClubChanged() => $_has(9);
   @$pb.TagNumber(40)
   void clearClubChanged() => $_clearField(40);
   @$pb.TagNumber(40)
-  ClubChanged ensureClubChanged() => $_ensure(8);
+  ClubChanged ensureClubChanged() => $_ensure(9);
 
   @$pb.TagNumber(41)
-  ClubDeleted get clubDeleted => $_getN(9);
+  ClubDeleted get clubDeleted => $_getN(10);
   @$pb.TagNumber(41)
   set clubDeleted(ClubDeleted value) => $_setField(41, value);
   @$pb.TagNumber(41)
-  $core.bool hasClubDeleted() => $_has(9);
+  $core.bool hasClubDeleted() => $_has(10);
   @$pb.TagNumber(41)
   void clearClubDeleted() => $_clearField(41);
   @$pb.TagNumber(41)
-  ClubDeleted ensureClubDeleted() => $_ensure(9);
+  ClubDeleted ensureClubDeleted() => $_ensure(10);
 
   @$pb.TagNumber(50)
-  ParticipantChanged get participantChanged => $_getN(10);
+  ParticipantChanged get participantChanged => $_getN(11);
   @$pb.TagNumber(50)
   set participantChanged(ParticipantChanged value) => $_setField(50, value);
   @$pb.TagNumber(50)
-  $core.bool hasParticipantChanged() => $_has(10);
+  $core.bool hasParticipantChanged() => $_has(11);
   @$pb.TagNumber(50)
   void clearParticipantChanged() => $_clearField(50);
   @$pb.TagNumber(50)
-  ParticipantChanged ensureParticipantChanged() => $_ensure(10);
+  ParticipantChanged ensureParticipantChanged() => $_ensure(11);
 
   @$pb.TagNumber(51)
-  ParticipantDeleted get participantDeleted => $_getN(11);
+  ParticipantDeleted get participantDeleted => $_getN(12);
   @$pb.TagNumber(51)
   set participantDeleted(ParticipantDeleted value) => $_setField(51, value);
   @$pb.TagNumber(51)
-  $core.bool hasParticipantDeleted() => $_has(11);
+  $core.bool hasParticipantDeleted() => $_has(12);
   @$pb.TagNumber(51)
   void clearParticipantDeleted() => $_clearField(51);
   @$pb.TagNumber(51)
-  ParticipantDeleted ensureParticipantDeleted() => $_ensure(11);
+  ParticipantDeleted ensureParticipantDeleted() => $_ensure(12);
 
   @$pb.TagNumber(52)
-  ParticipantsImported get participantsImported => $_getN(12);
+  ParticipantsImported get participantsImported => $_getN(13);
   @$pb.TagNumber(52)
   set participantsImported(ParticipantsImported value) => $_setField(52, value);
   @$pb.TagNumber(52)
-  $core.bool hasParticipantsImported() => $_has(12);
+  $core.bool hasParticipantsImported() => $_has(13);
   @$pb.TagNumber(52)
   void clearParticipantsImported() => $_clearField(52);
   @$pb.TagNumber(52)
-  ParticipantsImported ensureParticipantsImported() => $_ensure(12);
+  ParticipantsImported ensureParticipantsImported() => $_ensure(13);
 
   @$pb.TagNumber(60)
-  HeatsChanged get heatsChanged => $_getN(13);
+  HeatsChanged get heatsChanged => $_getN(14);
   @$pb.TagNumber(60)
   set heatsChanged(HeatsChanged value) => $_setField(60, value);
   @$pb.TagNumber(60)
-  $core.bool hasHeatsChanged() => $_has(13);
+  $core.bool hasHeatsChanged() => $_has(14);
   @$pb.TagNumber(60)
   void clearHeatsChanged() => $_clearField(60);
   @$pb.TagNumber(60)
-  HeatsChanged ensureHeatsChanged() => $_ensure(13);
+  HeatsChanged ensureHeatsChanged() => $_ensure(14);
 
   @$pb.TagNumber(70)
-  ResultChanged get resultChanged => $_getN(14);
+  ResultChanged get resultChanged => $_getN(15);
   @$pb.TagNumber(70)
   set resultChanged(ResultChanged value) => $_setField(70, value);
   @$pb.TagNumber(70)
-  $core.bool hasResultChanged() => $_has(14);
+  $core.bool hasResultChanged() => $_has(15);
   @$pb.TagNumber(70)
   void clearResultChanged() => $_clearField(70);
   @$pb.TagNumber(70)
-  ResultChanged ensureResultChanged() => $_ensure(14);
+  ResultChanged ensureResultChanged() => $_ensure(15);
 
   @$pb.TagNumber(71)
-  ResultDeleted get resultDeleted => $_getN(15);
+  ResultDeleted get resultDeleted => $_getN(16);
   @$pb.TagNumber(71)
   set resultDeleted(ResultDeleted value) => $_setField(71, value);
   @$pb.TagNumber(71)
-  $core.bool hasResultDeleted() => $_has(15);
+  $core.bool hasResultDeleted() => $_has(16);
   @$pb.TagNumber(71)
   void clearResultDeleted() => $_clearField(71);
   @$pb.TagNumber(71)
-  ResultDeleted ensureResultDeleted() => $_ensure(15);
+  ResultDeleted ensureResultDeleted() => $_ensure(16);
 }
 
 /// First event on every new stream.
@@ -504,7 +514,7 @@ class ResyncRequired extends $pb.GeneratedMessage {
 /// A competition (or its age groups) was created or updated. Full new state.
 class CompetitionChanged extends $pb.GeneratedMessage {
   factory CompetitionChanged({
-    $0.Competition? competition,
+    $1.Competition? competition,
   }) {
     final result = CompetitionChanged._();
     if (competition != null) result.competition = competition;
@@ -524,8 +534,8 @@ class CompetitionChanged extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'CompetitionChanged',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: CompetitionChanged.$_createMessage)
-    ..aOM<$0.Competition>(1, _omitFieldNames ? '' : 'competition',
-        subBuilder: $0.Competition.$_createMessage)
+    ..aOM<$1.Competition>(1, _omitFieldNames ? '' : 'competition',
+        subBuilder: $1.Competition.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -551,15 +561,15 @@ class CompetitionChanged extends $pb.GeneratedMessage {
   static CompetitionChanged? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $0.Competition get competition => $_getN(0);
+  $1.Competition get competition => $_getN(0);
   @$pb.TagNumber(1)
-  set competition($0.Competition value) => $_setField(1, value);
+  set competition($1.Competition value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasCompetition() => $_has(0);
   @$pb.TagNumber(1)
   void clearCompetition() => $_clearField(1);
   @$pb.TagNumber(1)
-  $0.Competition ensureCompetition() => $_ensure(0);
+  $1.Competition ensureCompetition() => $_ensure(0);
 }
 
 /// A competition and everything in it was deleted.
@@ -623,7 +633,7 @@ class CompetitionDeleted extends $pb.GeneratedMessage {
 /// A discipline was created or updated. Full new state.
 class DisciplineChanged extends $pb.GeneratedMessage {
   factory DisciplineChanged({
-    $0.Discipline? discipline,
+    $1.Discipline? discipline,
   }) {
     final result = DisciplineChanged._();
     if (discipline != null) result.discipline = discipline;
@@ -643,8 +653,8 @@ class DisciplineChanged extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'DisciplineChanged',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: DisciplineChanged.$_createMessage)
-    ..aOM<$0.Discipline>(1, _omitFieldNames ? '' : 'discipline',
-        subBuilder: $0.Discipline.$_createMessage)
+    ..aOM<$1.Discipline>(1, _omitFieldNames ? '' : 'discipline',
+        subBuilder: $1.Discipline.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -670,15 +680,15 @@ class DisciplineChanged extends $pb.GeneratedMessage {
   static DisciplineChanged? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $0.Discipline get discipline => $_getN(0);
+  $1.Discipline get discipline => $_getN(0);
   @$pb.TagNumber(1)
-  set discipline($0.Discipline value) => $_setField(1, value);
+  set discipline($1.Discipline value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasDiscipline() => $_has(0);
   @$pb.TagNumber(1)
   void clearDiscipline() => $_clearField(1);
   @$pb.TagNumber(1)
-  $0.Discipline ensureDiscipline() => $_ensure(0);
+  $1.Discipline ensureDiscipline() => $_ensure(0);
 }
 
 class DisciplineDeleted extends $pb.GeneratedMessage {
@@ -819,7 +829,7 @@ class DisciplinesReordered extends $pb.GeneratedMessage {
 /// A club was created or renamed. Full new state.
 class ClubChanged extends $pb.GeneratedMessage {
   factory ClubChanged({
-    $1.Club? club,
+    $2.Club? club,
   }) {
     final result = ClubChanged._();
     if (club != null) result.club = club;
@@ -839,8 +849,8 @@ class ClubChanged extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'ClubChanged',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ClubChanged.$_createMessage)
-    ..aOM<$1.Club>(1, _omitFieldNames ? '' : 'club',
-        subBuilder: $1.Club.$_createMessage)
+    ..aOM<$2.Club>(1, _omitFieldNames ? '' : 'club',
+        subBuilder: $2.Club.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -866,15 +876,15 @@ class ClubChanged extends $pb.GeneratedMessage {
   static ClubChanged? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $1.Club get club => $_getN(0);
+  $2.Club get club => $_getN(0);
   @$pb.TagNumber(1)
-  set club($1.Club value) => $_setField(1, value);
+  set club($2.Club value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasClub() => $_has(0);
   @$pb.TagNumber(1)
   void clearClub() => $_clearField(1);
   @$pb.TagNumber(1)
-  $1.Club ensureClub() => $_ensure(0);
+  $2.Club ensureClub() => $_ensure(0);
 }
 
 class ClubDeleted extends $pb.GeneratedMessage {
@@ -949,7 +959,7 @@ class ClubDeleted extends $pb.GeneratedMessage {
 /// A participant was created, updated or (un)registered. Full new state.
 class ParticipantChanged extends $pb.GeneratedMessage {
   factory ParticipantChanged({
-    $1.Participant? participant,
+    $2.Participant? participant,
   }) {
     final result = ParticipantChanged._();
     if (participant != null) result.participant = participant;
@@ -969,8 +979,8 @@ class ParticipantChanged extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'ParticipantChanged',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ParticipantChanged.$_createMessage)
-    ..aOM<$1.Participant>(1, _omitFieldNames ? '' : 'participant',
-        subBuilder: $1.Participant.$_createMessage)
+    ..aOM<$2.Participant>(1, _omitFieldNames ? '' : 'participant',
+        subBuilder: $2.Participant.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -996,15 +1006,15 @@ class ParticipantChanged extends $pb.GeneratedMessage {
   static ParticipantChanged? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $1.Participant get participant => $_getN(0);
+  $2.Participant get participant => $_getN(0);
   @$pb.TagNumber(1)
-  set participant($1.Participant value) => $_setField(1, value);
+  set participant($2.Participant value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasParticipant() => $_has(0);
   @$pb.TagNumber(1)
   void clearParticipant() => $_clearField(1);
   @$pb.TagNumber(1)
-  $1.Participant ensureParticipant() => $_ensure(0);
+  $2.Participant ensureParticipant() => $_ensure(0);
 }
 
 class ParticipantDeleted extends $pb.GeneratedMessage {
@@ -1081,8 +1091,8 @@ class ParticipantDeleted extends $pb.GeneratedMessage {
 class ParticipantsImported extends $pb.GeneratedMessage {
   factory ParticipantsImported({
     $fixnum.Int64? competitionId,
-    $core.Iterable<$1.Club>? clubs,
-    $core.Iterable<$1.Participant>? participants,
+    $core.Iterable<$2.Club>? clubs,
+    $core.Iterable<$2.Participant>? participants,
   }) {
     final result = ParticipantsImported._();
     if (competitionId != null) result.competitionId = competitionId;
@@ -1105,10 +1115,10 @@ class ParticipantsImported extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: ParticipantsImported.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'competitionId')
-    ..pPM<$1.Club>(2, _omitFieldNames ? '' : 'clubs',
-        subBuilder: $1.Club.$_createMessage)
-    ..pPM<$1.Participant>(3, _omitFieldNames ? '' : 'participants',
-        subBuilder: $1.Participant.$_createMessage)
+    ..pPM<$2.Club>(2, _omitFieldNames ? '' : 'clubs',
+        subBuilder: $2.Club.$_createMessage)
+    ..pPM<$2.Participant>(3, _omitFieldNames ? '' : 'participants',
+        subBuilder: $2.Participant.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1144,16 +1154,16 @@ class ParticipantsImported extends $pb.GeneratedMessage {
   void clearCompetitionId() => $_clearField(1);
 
   @$pb.TagNumber(2)
-  $pb.PbList<$1.Club> get clubs => $_getList(1);
+  $pb.PbList<$2.Club> get clubs => $_getList(1);
 
   @$pb.TagNumber(3)
-  $pb.PbList<$1.Participant> get participants => $_getList(2);
+  $pb.PbList<$2.Participant> get participants => $_getList(2);
 }
 
 /// The heats of a discipline were seeded, edited or cleared. Full new state.
 class HeatsChanged extends $pb.GeneratedMessage {
   factory HeatsChanged({
-    $2.DisciplineHeats? heats,
+    $0.DisciplineHeats? heats,
   }) {
     final result = HeatsChanged._();
     if (heats != null) result.heats = heats;
@@ -1173,8 +1183,8 @@ class HeatsChanged extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'HeatsChanged',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
       createEmptyInstance: HeatsChanged.$_createMessage)
-    ..aOM<$2.DisciplineHeats>(1, _omitFieldNames ? '' : 'heats',
-        subBuilder: $2.DisciplineHeats.$_createMessage)
+    ..aOM<$0.DisciplineHeats>(1, _omitFieldNames ? '' : 'heats',
+        subBuilder: $0.DisciplineHeats.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1200,15 +1210,15 @@ class HeatsChanged extends $pb.GeneratedMessage {
   static HeatsChanged? _defaultInstance;
 
   @$pb.TagNumber(1)
-  $2.DisciplineHeats get heats => $_getN(0);
+  $0.DisciplineHeats get heats => $_getN(0);
   @$pb.TagNumber(1)
-  set heats($2.DisciplineHeats value) => $_setField(1, value);
+  set heats($0.DisciplineHeats value) => $_setField(1, value);
   @$pb.TagNumber(1)
   $core.bool hasHeats() => $_has(0);
   @$pb.TagNumber(1)
   void clearHeats() => $_clearField(1);
   @$pb.TagNumber(1)
-  $2.DisciplineHeats ensureHeats() => $_ensure(0);
+  $0.DisciplineHeats ensureHeats() => $_ensure(0);
 }
 
 /// A result was entered or overwritten. Full new state.

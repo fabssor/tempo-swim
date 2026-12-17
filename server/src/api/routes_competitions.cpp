@@ -65,6 +65,15 @@ void registerCompetitionRoutes(std::shared_ptr<storage::Store> store)
             });
         },
         {drogon::Put});
+
+    app.registerHandler(
+        "/api/v1/competitions/{id}/started",
+        [store](const HttpRequestPtr& request, Callback&& callback, const std::string& idText) {
+            respondToBody<v1::SetStartedRequest>(request, callback, [&](const auto& body) {
+                return jsonResponse(store->setStarted(parseId(idText), body, changeContext(request)));
+            });
+        },
+        {drogon::Put});
 }
 
 }  // namespace tempo::api

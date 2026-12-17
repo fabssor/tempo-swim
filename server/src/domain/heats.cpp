@@ -122,6 +122,42 @@ std::vector<v1::Heat> seedHeats(std::vector<SeedEntry> swimmers, int laneCount, 
     return heats;
 }
 
+std::optional<std::vector<v1::Heat>> pruneHeats(const google::protobuf::RepeatedPtrField<v1::Heat>& heats,
+                                                int laneCount, int ageGroupCount,
+                                                const std::map<std::int64_t, std::optional<Category>>& registered)
+{
+    const int groupCount = std::max(ageGroupCount, 1);
+    std::vector<v1::Heat> result;
+    bool changed = false;
+    for (const auto& heat : heats) {
+        if (heat.age_group_index() >= groupCount) {
+            changed = true;
+            continue;
+        }
+        const Category category{heat.age_group_index(), heat.gender()};
+        auto kept = heat;
+        kept.clear_lanes();
+        for (const auto& entry : heat.lanes()) {
+            const auto found = registered.find(entry.participant_id());
+            if (entry.lane() <= laneCount && found != registered.end() && found->second == category) {
+                *kept.add_lanes() = entry;
+            }
+        }
+        if (kept.lanes_size() != heat.lanes_size()) {
+            changed = true;
+            if (kept.lanes_size() == 0) {
+                continue;
+            }
+        }
+        kept.set_number(static_cast<std::int32_t>(result.size() + 1));
+        result.push_back(std::move(kept));
+    }
+    if (!changed) {
+        return std::nullopt;
+    }
+    return result;
+}
+
 void validateHeats(const google::protobuf::RepeatedPtrField<v1::Heat>& heats, int laneCount, int ageGroupCount,
                    const std::map<std::int64_t, std::optional<Category>>& registered)
 {

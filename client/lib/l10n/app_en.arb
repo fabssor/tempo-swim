@@ -258,15 +258,6 @@
       }
     }
   },
-  "disciplineLockedTitle": "Distance and stroke are fixed",
-  "disciplineLockedDetail": "{count, plural, =1{1 swimmer is} other{{count} swimmers are}} registered for this discipline. Unregister them to change it.",
-  "@disciplineLockedDetail": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "disciplineDuplicate": "{name} already exists in this competition.",
   "@disciplineDuplicate": {
     "placeholders": {
@@ -341,7 +332,7 @@
   },
   "moveUp": "Move up",
   "moveDown": "Move down",
-  "disciplineDeleteLocked": "Delete (swimmers registered)",
+  "disciplineDeleteLocked": "Locked while the competition is running",
   "deleteEllipsis": "Delete…",
   "dragToReorder": "Drag to reorder",
   "errorSaveAgeGroups": "Could not save the age groups",
@@ -675,7 +666,7 @@
     }
   },
   "registrationSearchHint": "Search by name or club",
-  "registrationLockInfo": "Disciplines with registrations are locked: they cannot be deleted, and their distance and stroke stay fixed.",
+  "registrationLockInfo": "Once the competition runs, swimmers with a lane or a time stay registered for that discipline.",
   "registrationParticipant": "Participant",
   "registrationAll": "All",
   "registrationAllFor": "All disciplines for {name}",
@@ -766,6 +757,8 @@
     }
   },
   "sidebarCloseLocal": "Close data",
+  "sidebarSetup": "Setup",
+  "sidebarExecution": "Execution",
   "sidebarDisconnect": "Disconnect",
   "heatsClearThis": "This discipline",
   "heatsClearEvery": "All disciplines",
@@ -814,7 +807,7 @@
   },
   "heatsClearMessage": "All heats and lanes of this discipline are removed on all connected devices.",
   "heatsClearAllTitle": "Clear all heats?",
-  "heatsClearAllMessage": "The heats and lanes of every discipline are removed on all connected devices. Afterwards the age groups can be changed again.",
+  "heatsClearAllMessage": "The heats and lanes of every discipline are removed on all connected devices.",
   "heatsAddHeat": "Add heat",
   "heatLabel": "Heat {number}",
   "@heatLabel": {
@@ -911,8 +904,8 @@
       }
     }
   },
-  "ageGroupsLocked": "Age groups are fixed while heats exist",
-  "ageGroupsLockedDetail": "Heats are formed per category. To change the age groups, clear the heats in the Heats tab first.",
+  "ageGroupsLocked": "Age groups are fixed while the competition is running",
+  "ageGroupsLockedDetail": "Under Times you can go back to setup, as long as no time is entered.",
   "registrationInHeat": "{name} swims in a heat of {discipline}. Remove them from the heat first.",
   "@registrationInHeat": {
     "placeholders": {
@@ -969,6 +962,57 @@
   },
   "timesUnlikelyCorrect": "Correct it",
   "timesUnlikelySave": "Save anyway",
+  "startTitle": "Start the competition?",
+  "startMessage": "The setup is locked on all devices: disciplines and age groups cannot change and heats cannot be reseeded. Late swimmers can still be added and moved between lanes. You can go back to setup until the first time is entered.",
+  "startAction": "Start competition",
+  "reopenTitle": "Go back to setup?",
+  "reopenMessage": "Disciplines, age groups and heats can be changed again on all devices. Times can only be entered once the competition is started again.",
+  "reopenAction": "Back to setup",
+  "errorStart": "Could not start the competition",
+  "errorReopen": "Could not go back to setup",
+  "timesNotStartedTitle": "The competition has not started",
+  "timesNotStartedMessage": "Start it to enter times. This locks the setup.",
+  "setupLockedTitle": "The competition is running: the setup is locked",
+  "disciplinesLockedDetail": "Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup, as long as no time is entered.",
+  "lanesLostTitle": "Take swimmers out of their heats?",
+  "lanesLostMessage": "{count, plural, =1{1 swimmer loses their lane} other{{count} swimmers lose their lanes}} in the heats because of this change. Place them again afterwards, or seed anew.",
+  "@lanesLostMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lanesLostAction": "Continue",
+  "disciplineChangeTitle": "Change the discipline?",
+  "disciplineChangeRace": "{count, plural, =1{1 swimmer is} other{{count} swimmers are}} registered for it and will swim the changed race.",
+  "@disciplineChangeRace": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "disciplineDeleteRegistered": "\"{name}\" will be removed from the running order. {count, plural, =1{1 swimmer is} other{{count} swimmers are}} unregistered from it, and its heats are removed.",
+  "@disciplineDeleteRegistered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "participantDeleteLocked": "{name} has a lane or a time. Take them out of the heats and clear their times first.",
+  "@participantDeleteLocked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heatsRunningInfo": "The competition is running: heats are not reseeded, but swimmers can still be moved.",
   "timesRegistered": "Registered swimmers",
   "timesEntered": "{done} of {total} entered",
   "@timesEntered": {

@@ -42,7 +42,7 @@ class Server {
     final path = request.url.path.replaceFirst('/api/v1/', '');
     http.Response ok(GeneratedMessage message) => http.Response(jsonEncode(message.toProto3Json()), 200);
     return switch (path) {
-      'competitions/1' => ok(CompetitionDetails(competition: competition(1), disciplines: [discipline(10, 0)])),
+      'competitions/1' => ok(CompetitionDetails(competition: competition(1, started: true), disciplines: [discipline(10, 0)])),
       'competitions/1/clubs' => ok(ClubList()),
       'competitions/1/participants' => ok(ParticipantList(participants: participants)),
       'competitions/1/heats' => ok(HeatsList(disciplines: [disciplineHeats])),

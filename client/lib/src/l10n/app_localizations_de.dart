@@ -324,20 +324,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get disciplineLockedTitle => 'Strecke und Lage sind festgelegt';
-
-  @override
-  String disciplineLockedDetail(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Schwimmer sind',
-      one: '1 Schwimmer ist',
-    );
-    return '$_temp0 für diese Disziplin gemeldet. Zum Ändern zuerst die Meldungen entfernen.';
-  }
-
-  @override
   String disciplineDuplicate(String name) {
     return '$name gibt es in diesem Wettkampf schon.';
   }
@@ -424,7 +410,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get moveDown => 'Nach unten';
 
   @override
-  String get disciplineDeleteLocked => 'Löschen (Schwimmer gemeldet)';
+  String get disciplineDeleteLocked => 'Gesperrt, solange der Wettkampf läuft';
 
   @override
   String get deleteEllipsis => 'Löschen…';
@@ -903,7 +889,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get registrationLockInfo =>
-      'Disziplinen mit Meldungen sind gesperrt: Sie können nicht gelöscht werden, und Strecke und Lage bleiben fest.';
+      'Sobald der Wettkampf läuft, bleiben Schwimmer mit Bahn oder Zeit für diese Disziplin gemeldet.';
 
   @override
   String get registrationParticipant => 'Teilnehmer';
@@ -1052,6 +1038,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sidebarCloseLocal => 'Daten schließen';
 
   @override
+  String get sidebarSetup => 'Vorbereitung';
+
+  @override
+  String get sidebarExecution => 'Durchführung';
+
+  @override
   String get sidebarDisconnect => 'Trennen';
 
   @override
@@ -1130,7 +1122,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get heatsClearAllMessage =>
-      'Die Läufe und Bahnen aller Disziplinen werden auf allen verbundenen Geräten entfernt. Danach können die Altersklassen wieder geändert werden.';
+      'Die Läufe und Bahnen aller Disziplinen werden auf allen verbundenen Geräten gelöscht.';
 
   @override
   String get heatsAddHeat => 'Lauf hinzufügen';
@@ -1207,11 +1199,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ageGroupsLocked =>
-      'Die Altersklassen stehen fest, solange es Läufe gibt';
+      'Die Altersklassen stehen fest, solange der Wettkampf läuft';
 
   @override
   String get ageGroupsLockedDetail =>
-      'Läufe werden je Kategorie gebildet. Um die Altersklassen zu ändern, lösche zuerst die Läufe im Reiter Läufe.';
+      'Unter Zeiten kommst du zur Vorbereitung zurück, solange noch keine Zeit erfasst ist.';
 
   @override
   String registrationInHeat(String name, String discipline) {
@@ -1278,6 +1270,98 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timesUnlikelySave => 'Trotzdem speichern';
+
+  @override
+  String get startTitle => 'Wettkampf starten?';
+
+  @override
+  String get startMessage =>
+      'Die Vorbereitung wird auf allen Geräten gesperrt: Disziplinen und Altersklassen lassen sich nicht mehr ändern und Läufe nicht neu auslosen. Nachmeldungen und das Verschieben zwischen Bahnen sind weiter möglich. Bis zur ersten erfassten Zeit kann man zur Vorbereitung zurückkehren.';
+
+  @override
+  String get startAction => 'Wettkampf starten';
+
+  @override
+  String get reopenTitle => 'Zurück zur Vorbereitung?';
+
+  @override
+  String get reopenMessage =>
+      'Disziplinen, Altersklassen und Läufe lassen sich auf allen Geräten wieder ändern. Zeiten können erst nach einem erneuten Start erfasst werden.';
+
+  @override
+  String get reopenAction => 'Zur Vorbereitung';
+
+  @override
+  String get errorStart => 'Der Wettkampf konnte nicht gestartet werden';
+
+  @override
+  String get errorReopen => 'Rückkehr zur Vorbereitung nicht möglich';
+
+  @override
+  String get timesNotStartedTitle => 'Der Wettkampf hat noch nicht begonnen';
+
+  @override
+  String get timesNotStartedMessage =>
+      'Starte ihn, um Zeiten zu erfassen. Dabei wird die Vorbereitung gesperrt.';
+
+  @override
+  String get setupLockedTitle =>
+      'Der Wettkampf läuft: Die Vorbereitung ist gesperrt';
+
+  @override
+  String get disciplinesLockedDetail =>
+      'Disziplinen können nicht hinzugefügt, geändert, gelöscht oder umsortiert werden. Unter Zeiten kommst du zur Vorbereitung zurück, solange noch keine Zeit erfasst ist.';
+
+  @override
+  String get lanesLostTitle => 'Schwimmer aus ihren Läufen nehmen?';
+
+  @override
+  String lanesLostMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schwimmer verlieren ihre Bahn',
+      one: '1 Schwimmer verliert seine Bahn',
+    );
+    return '$_temp0 in den Läufen. Danach neu einteilen oder neu auslosen.';
+  }
+
+  @override
+  String get lanesLostAction => 'Weiter';
+
+  @override
+  String get disciplineChangeTitle => 'Disziplin ändern?';
+
+  @override
+  String disciplineChangeRace(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schwimmer sind',
+      one: '1 Schwimmer ist',
+    );
+    return '$_temp0 dafür gemeldet und schwimmen die geänderte Strecke.';
+  }
+
+  @override
+  String disciplineDeleteRegistered(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schwimmer werden',
+      one: '1 Schwimmer wird',
+    );
+    return '„$name“ wird aus der Reihenfolge entfernt. $_temp0 abgemeldet, und die Läufe werden gelöscht.';
+  }
+
+  @override
+  String participantDeleteLocked(String name) {
+    return '$name hat eine Bahn oder eine Zeit. Zuerst aus den Läufen nehmen und die Zeiten löschen.';
+  }
+
+  @override
+  String get heatsRunningInfo =>
+      'Der Wettkampf läuft: Läufe werden nicht neu ausgelost, Schwimmer lassen sich aber weiter verschieben.';
 
   @override
   String get timesRegistered => 'Gemeldete Schwimmer';

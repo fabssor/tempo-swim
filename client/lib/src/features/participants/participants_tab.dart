@@ -2,6 +2,7 @@ import 'package:fixnum/fixnum.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/heats.dart';
 import '../../domain/participants.dart';
 import '../../generated/tempo/v1/participant.pb.dart';
 import '../../theme/app_theme.dart';
@@ -9,6 +10,8 @@ import '../../widgets/async_value_view.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../competition/competition_provider.dart';
+import '../heats/heats_provider.dart';
+import '../results/results_provider.dart';
 import 'clubs_dialog.dart';
 import 'import_dialog.dart';
 import 'participant_dialog.dart';
@@ -66,7 +69,38 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     );
   }
 
+  /// How many swimmers lose their lane if [changed] (null: deleted) replaces
+  /// [participant].
+  int _lanesLostBy(Participant participant, Participant? changed) => lanesLost(
+        competition: widget.setup.competition,
+        disciplines: widget.setup.disciplines,
+        participants: [
+          for (final x in ref.read(rosterProvider(widget.competitionId)).value?.participants ?? const <Participant>[])
+            if (x.id != participant.id) x else ?changed,
+        ],
+        heatsOf: ref.read(heatsProvider(widget.competitionId)).value?.of ?? (_) => const [],
+      );
+
   Future<bool> _save(BuildContext dialogContext, Roster roster, ParticipantInput input, Participant? initial) async {
+    if (initial != null) {
+      // Another category or fewer disciplines can take the swimmer out of their heats.
+      final lost = _lanesLostBy(
+        initial,
+        initial.deepCopy()
+          ..birthYear = input.birthYear
+          ..gender = input.gender
+          ..disciplineIds.clear()
+          ..disciplineIds.addAll(input.disciplineIds),
+      );
+      if (lost > 0 &&
+          !await confirm(dialogContext,
+              title: dialogContext.l10n.lanesLostTitle,
+              message: dialogContext.l10n.lanesLostMessage(lost),
+              action: dialogContext.l10n.actionSave,
+              icon: Icons.edit_outlined)) {
+        return false;
+      }
+    }
     try {
       final clubId = await _clubId(roster, input.clubName);
       if (initial == null) {
@@ -101,10 +135,24 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
 
   Future<void> _delete(Participant p) async {
     final l = context.l10n;
+    // Once the competition runs, a swimmer with a lane or a time stays.
+    if (widget.setup.competition.started) {
+      final heats = ref.read(heatsProvider(widget.competitionId)).value;
+      final results = ref.read(resultsProvider(widget.competitionId)).value;
+      final busy = widget.setup.disciplines.any((d) => (heats?.isAssigned(p.id, d.id) ?? false) || (results?.has(p.id, d.id) ?? false));
+      if (busy) {
+        showError(context, l.errorDeleteParticipant, l.participantDeleteLocked(fullName(p)));
+        return;
+      }
+    }
+    final lost = _lanesLostBy(p, null);
     final ok = await confirm(
       context,
       title: l.participantDeleteTitle,
-      message: l.participantDeleteMessage(fullName(p), p.disciplineIds.length),
+      message: [
+        l.participantDeleteMessage(fullName(p), p.disciplineIds.length),
+        if (lost > 0) l.lanesLostMessage(lost),
+      ].join(' '),
       action: l.participantDeleteAction,
     );
     if (!ok) return;

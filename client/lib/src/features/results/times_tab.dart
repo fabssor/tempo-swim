@@ -49,6 +49,8 @@ class _TimesTabState extends ConsumerState<TimesTab> {
   final _selectedChip = GlobalKey();
   final _selectedDiscipline = GlobalKey();
 
+  bool _noResults = false;
+
   /// All pages and the one shown, as of the last build.
   List<TimeEntryPage> _pages = const [];
   TimeEntryPage? _page;
@@ -159,14 +161,52 @@ class _TimesTabState extends ConsumerState<TimesTab> {
     await _save(d.id, p, (status: ResultStatus.RESULT_STATUS_DSQ, timeMs: 0), reason: reason);
   }
 
+  CompetitionNotifier get _competition => ref.read(competitionProvider(widget.competitionId).notifier);
+
+  Future<void> _setStarted({required bool started}) async {
+    final l = context.l10n;
+    final ok = await confirm(
+      context,
+      title: started ? l.startTitle : l.reopenTitle,
+      message: started ? l.startMessage : l.reopenMessage,
+      action: started ? l.startAction : l.reopenAction,
+      icon: started ? Icons.play_arrow_outlined : Icons.undo,
+      destructive: false,
+    );
+    if (!ok || !mounted) return;
+    try {
+      await _competition.setStarted(started: started);
+    } catch (e) {
+      if (mounted) showError(context, started ? l.errorStart : l.errorReopen, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    if (!widget.setup.competition.started) {
+      return SectionPage(
+        title: l.tabTimes,
+        child: EmptyState(
+          icon: Icons.timer_outlined,
+          title: l.timesNotStartedTitle,
+          message: l.timesNotStartedMessage,
+          action: FilledButton.icon(
+            onPressed: widget.setup.disciplines.isEmpty ? null : () => _setStarted(started: true),
+            icon: const Icon(Icons.play_arrow),
+            label: Text(l.startAction),
+          ),
+        ),
+      );
+    }
     final heats = ref.watch(heatsProvider(widget.competitionId));
     final roster = ref.watch(rosterProvider(widget.competitionId));
     // Only whether the results are there: the rows, counts and chips watch
     // them themselves, so a new time does not rebuild the whole page.
     final resultsLoaded = ref.watch(resultsProvider(widget.competitionId)
         .select((r) => r.hasValue ? const AsyncData(true) : r.whenData((_) => true)));
+    // Setup can be reopened as long as nothing is entered.
+    _noResults = ref.watch(resultsProvider(widget.competitionId).select((r) => r.value?.all.isEmpty ?? false));
     final loaded = (heats.value, roster.value, resultsLoaded.value);
     if (loaded case (final heats?, final roster?, true)) return _content(heats, roster);
     // Still loading, or failed.
@@ -229,6 +269,8 @@ class _TimesTabState extends ConsumerState<TimesTab> {
           l.timesSubtitle,
         ].join(' · '),
         actions: [
+          if (_noResults)
+            TextButton(onPressed: () => _setStarted(started: false), child: Text(l.reopenAction)),
           button(
             -1,
             l.timesPreviousKey,

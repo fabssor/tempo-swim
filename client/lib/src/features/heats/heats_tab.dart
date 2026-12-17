@@ -204,6 +204,9 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
     final l = context.l10n;
     final theme = Theme.of(context);
     final competition = widget.setup.competition;
+    // Once the competition runs, heats are not reseeded or cleared; swimmers
+    // can still be moved.
+    final started = competition.started;
     final groupCount = competition.ageGroups.isEmpty ? 1 : competition.ageGroups.length;
     final categories = [
       for (var i = 0; i < groupCount; i++)
@@ -222,6 +225,9 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
             child: Text(l.heatsSummary(heats.length, d.laneCount),
                 style: theme.textTheme.bodyMedium?.copyWith(fontFeatures: tabularFigures)),
           ),
+        if (started && heats.isNotEmpty)
+          Text(l.heatsRunningInfo,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         if (heats.isEmpty)
           FilledButton.icon(
             onPressed: _busy || registered.isEmpty ? null : () => _seed(d, reseed: false),
@@ -230,7 +236,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
           )
         else ...[
           OutlinedButton.icon(
-            onPressed: _busy ? null : () => _seed(d, reseed: true),
+            onPressed: _busy || started ? null : () => _seed(d, reseed: true),
             icon: const Icon(Icons.shuffle),
             label: BusyLabel(busy: _busy, label: l.heatsReseed),
           ),
@@ -249,9 +255,8 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
             ],
           ),
         ],
-        // Also offered on a discipline without heats: clearing all of them
-        // unlocks the setup.
-        if (all.any)
+        // Also offered on a discipline without heats: clears the others.
+        if (all.any && !started)
           MenuAnchor(
             builder: (context, controller, _) => TextButton.icon(
               onPressed: _busy ? null : () => controller.isOpen ? controller.close() : controller.open(),

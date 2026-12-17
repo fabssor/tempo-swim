@@ -49,6 +49,14 @@ std::vector<std::int64_t> Store::resultDisciplinesOf(std::int64_t participantId)
     return disciplines;
 }
 
+bool Store::competitionHasResults(std::int64_t competitionId)
+{
+    auto stmt = db_.prepare(
+        "SELECT 1 FROM result r JOIN discipline d ON d.id = r.discipline_id WHERE d.competition_id = ? LIMIT 1");
+    stmt.bind(1, competitionId);
+    return stmt.step();
+}
+
 // --- Public API ------------------------------------------------------------------
 
 v1::ResultList Store::listResults(std::int64_t competitionId)
@@ -73,6 +81,9 @@ v1::Result Store::setResult(std::int64_t disciplineId, std::int64_t participantI
 
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto discipline = requireDiscipline(disciplineId);
+        if (!requireCompetition(discipline.competition_id()).started()) {
+            throw ValidationError("results can be entered once the competition has started");
+        }
         auto registered =
             db_.prepare("SELECT 1 FROM registration WHERE participant_id = ? AND discipline_id = ?");
         registered.bind(1, participantId).bind(2, disciplineId);

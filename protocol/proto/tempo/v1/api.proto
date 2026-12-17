@@ -54,6 +54,19 @@ message SetAgeGroupsRequest {
   repeated AgeGroup age_groups = 1;
 }
 
+// PUT /api/v1/competitions/{id}/started  (returns Competition)
+// Starts the competition (locks the setup) or goes back to setup, which is
+// only possible while no result has been entered.
+//
+// While a competition is running these are rejected: creating, changing,
+// deleting or reordering disciplines; changing the age groups or the year of
+// the date; reseeding or clearing heats; and deleting, unregistering or
+// moving into another category a swimmer who has a lane or a result there.
+// Before that, such changes remove the lanes that no longer fit.
+message SetStartedRequest {
+  bool started = 1;
+}
+
 // POST /api/v1/competitions/{id}/disciplines  (returns Discipline)
 // The new discipline is appended at the end of the running order.
 message CreateDisciplineRequest {
@@ -154,12 +167,6 @@ message ImportParticipantsResponse {
 
 // --- Heats and lanes ---
 //
-// While a competition has heats, its age groups and the year of its date are
-// fixed (the categories must not change). A participant assigned to a lane
-// cannot be deleted, unregistered from that discipline or moved to another
-// category; remove them from the heat first. A discipline's lane count
-// cannot drop below a lane in use.
-
 // GET /api/v1/competitions/{id}/heats
 // Every discipline of the competition, in running order (heats empty if not
 // seeded).
@@ -185,8 +192,8 @@ message SetHeatsRequest {
 
 // --- Results ---
 //
-// One final result per participant and discipline, typed in by hand. A
-// participant with a result cannot be deleted or unregistered from that
+// One final result per participant and discipline, typed in by hand, once
+// the competition has started. A participant with a result cannot be deleted or unregistered from that
 // discipline; clear the result first.
 
 // GET /api/v1/competitions/{id}/results

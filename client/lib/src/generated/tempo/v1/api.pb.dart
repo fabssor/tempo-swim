@@ -464,6 +464,72 @@ class SetAgeGroupsRequest extends $pb.GeneratedMessage {
   $pb.PbList<$0.AgeGroup> get ageGroups => $_getList(0);
 }
 
+/// PUT /api/v1/competitions/{id}/started  (returns Competition)
+/// Starts the competition (locks the setup) or goes back to setup, which is
+/// only possible while no result has been entered.
+///
+/// While a competition is running these are rejected: creating, changing,
+/// deleting or reordering disciplines; changing the age groups or the year of
+/// the date; reseeding or clearing heats; and deleting, unregistering or
+/// moving into another category a swimmer who has a lane or a result there.
+/// Before that, such changes remove the lanes that no longer fit.
+class SetStartedRequest extends $pb.GeneratedMessage {
+  factory SetStartedRequest({
+    $core.bool? started,
+  }) {
+    final result = SetStartedRequest._();
+    if (started != null) result.started = started;
+    return result;
+  }
+
+  SetStartedRequest._();
+
+  factory SetStartedRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetStartedRequest()..mergeFromBuffer(data, registry);
+  factory SetStartedRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetStartedRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SetStartedRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: SetStartedRequest.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'started')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetStartedRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetStartedRequest copyWith(void Function(SetStartedRequest) updates) =>
+      super.copyWith((message) => updates(message as SetStartedRequest))
+          as SetStartedRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetStartedRequest() / SetStartedRequest.new instead')
+  static SetStartedRequest create() => SetStartedRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetStartedRequest._();
+  @$core.override
+  SetStartedRequest createEmptyInstance() => SetStartedRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SetStartedRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SetStartedRequest>(
+          SetStartedRequest.$_createMessage);
+  static SetStartedRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get started => $_getBF(0);
+  @$pb.TagNumber(1)
+  set started($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStarted() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStarted() => $_clearField(1);
+}
+
 /// POST /api/v1/competitions/{id}/disciplines  (returns Discipline)
 /// The new discipline is appended at the end of the running order.
 class CreateDisciplineRequest extends $pb.GeneratedMessage {
@@ -1406,6 +1472,8 @@ class ImportParticipantsResponse extends $pb.GeneratedMessage {
   void clearSkipped() => $_clearField(3);
 }
 
+/// --- Heats and lanes ---
+///
 /// GET /api/v1/competitions/{id}/heats
 /// Every discipline of the competition, in running order (heats empty if not
 /// seeded).

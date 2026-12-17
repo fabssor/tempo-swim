@@ -30,6 +30,7 @@ class Competition extends $pb.GeneratedMessage {
     $core.String? location,
     $fixnum.Int64? revision,
     $core.Iterable<AgeGroup>? ageGroups,
+    $core.bool? started,
   }) {
     final result = Competition._();
     if (id != null) result.id = id;
@@ -38,6 +39,7 @@ class Competition extends $pb.GeneratedMessage {
     if (location != null) result.location = location;
     if (revision != null) result.revision = revision;
     if (ageGroups != null) result.ageGroups.addAll(ageGroups);
+    if (started != null) result.started = started;
     return result;
   }
 
@@ -61,6 +63,7 @@ class Competition extends $pb.GeneratedMessage {
     ..aInt64(5, _omitFieldNames ? '' : 'revision')
     ..pPM<AgeGroup>(6, _omitFieldNames ? '' : 'ageGroups',
         subBuilder: AgeGroup.$_createMessage)
+    ..aOB(7, _omitFieldNames ? '' : 'started')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -138,6 +141,18 @@ class Competition extends $pb.GeneratedMessage {
   /// Empty: everybody competes in one open group.
   @$pb.TagNumber(6)
   $pb.PbList<AgeGroup> get ageGroups => $_getList(5);
+
+  /// False while the competition is set up: everything can be changed, and no
+  /// results can be entered. True once it is running: the setup is locked
+  /// (see api.proto).
+  @$pb.TagNumber(7)
+  $core.bool get started => $_getBF(6);
+  @$pb.TagNumber(7)
+  set started($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasStarted() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearStarted() => $_clearField(7);
 }
 
 /// Age range in years, both bounds inclusive. A missing bound means open.

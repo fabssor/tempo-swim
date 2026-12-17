@@ -73,17 +73,30 @@ leaderboards. Several devices on the local network share one server.
   group per gender.
 - If the competition has no date yet, the current year is used to compute ages.
 
-### 4.5 Locking the setup
-- **Disciplines are locked one by one:** a discipline with registrations cannot be deleted,
-  and its distance and stroke cannot change. Lanes and the running order stay editable, and
-  new disciplines can be added at any time. *(enforced by the server)*
-- **Age groups** stay editable until heats are seeded (heats are formed per category).
-  While any discipline has heats, the age groups and the year of the competition date are
-  fixed. A swimmer with a lane cannot be deleted, unregistered from that discipline or moved
-  to another category, and a discipline's lane count cannot drop below a lane in use.
-  Clearing the heats unlocks everything. *(enforced by the server)*
-- A swimmer with a result cannot be deleted or unregistered from that discipline; clear the
-  result first. *(enforced by the server)*
+### 4.5 Starting the competition and locking the setup
+Nothing is locked while the competition is **set up**. A button **Start competition**
+(on the Times page) starts the **execution** and locks the setup on all devices. Times can
+only be entered once it has started. **Back to setup** is possible as long as no result has
+been entered. *(all enforced by the server, in the transaction of the change)*
+
+- **Before the start:** everything can be changed: disciplines (also distance and stroke with
+  registrations, and deleting one, which unregisters its swimmers and removes its heats),
+  age groups, the year of the date, registrations, participants. A change that makes heats
+  wrong removes only what no longer fits, in the same write: the lane of an unregistered or
+  deleted swimmer, of a swimmer whose category changed (birth year, gender, age groups, year)
+  and lanes above a lowered lane count; heats that lose their last swimmer disappear. The
+  client asks for confirmation first and says how many swimmers lose their lane. The
+  changed heats travel in the event of the change.
+- **After the start, locked:** creating, changing, deleting and reordering disciplines;
+  age groups; the year of the date; reseeding and clearing heats (a discipline without heats
+  can still be seeded).
+- **After the start, still possible:** late entries (new participants, import, registrations
+  added), moving swimmers between lanes and heats, adding heats, name, club and
+  other personal data, clubs, name, location and day of the competition's date.
+- **A swimmer with a lane or a result** cannot be deleted, unregistered from that discipline
+  or moved to another category (take them out of the heat and clear the result first).
+  Without a lane or result, a swimmer (e.g. a wrong late entry) can be corrected or deleted.
+- Existing databases: a competition that already has results counts as started.
 
 ### 4.6 Heats and lanes
 - Heats are formed **separately per category**; categories are never mixed in a heat.
@@ -153,9 +166,9 @@ leaderboards. Several devices on the local network share one server.
 9. Change log view.
 10. Start page: work "On this computer" (with a data folder of choice) or connect to a
     server (IP and port). *(done)*
-11. **Navigation in two parts:** the sidebar groups the sections into **planning** the
-    competition (disciplines, participants, registration, age groups, heats) and
-    **running** it (times and results).
+11. **Navigation in two parts:** the sidebar groups the sections into **Setup**
+    (disciplines, participants, registration, age groups, heats) and **Execution**
+    (times and results). The icon-only sidebar separates them with a line. *(done)*
 12. **Form buttons:** the main button of a form or dialog (Add, Create, Save, …) stays
     disabled until everything required is filled in and valid, instead of reporting
     errors only after the click. Adding and renaming a club already work this way.

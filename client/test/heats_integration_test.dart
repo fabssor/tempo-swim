@@ -41,7 +41,7 @@ void main() {
       container.dispose();
     });
 
-    test('seeding and editing stay in sync; the setup is locked while heats exist', () async {
+    test('seeding and editing stay in sync; setup changes trim the heats and the start locks the setup', () async {
       final competition =
           await otherDevice.createCompetition(CreateCompetitionRequest(name: 'Heats test', date: '2026-06-01'));
       await otherDevice.setAgeGroups(competition.id, [AgeGroup(maxAge: 9), AgeGroup(minAge: 10)]);
@@ -92,19 +92,32 @@ void main() {
       await container.read(provider.future);
       await eventually(() => heats().of(free50.id).length == 3);
 
-      // Locks while heats exist.
+      // While setting up nothing is locked: the change trims the heats, and
+      // the heats come with its event.
+      await otherDevice.setRegistrations(boy.id, []);
+      await eventually(() => heats().of(free50.id).length == 2);
+      await eventually(() => !heats().isAssigned(boy.id, free50.id));
+      await otherDevice.deleteParticipant(girls[0].id);
+      await eventually(() => !heats().isAssigned(girls[0].id, free50.id));
+
+      // Started: the setup is locked.
+      await otherDevice.setStarted(competition.id, started: true);
       await expectLater(otherDevice.setAgeGroups(competition.id, [AgeGroup(maxAge: 12)]), rejected('age groups'));
       await expectLater(
           otherDevice.updateCompetition(competition.id, UpdateCompetitionRequest(name: 'Heats test', date: '2027-01-01')),
           rejected('year'));
-      await expectLater(otherDevice.setRegistrations(boy.id, []), rejected('heat'));
-      await expectLater(otherDevice.deleteParticipant(boy.id), rejected('heat'));
+      await expectLater(otherDevice.deleteParticipant(girls[1].id), rejected('heat'));
+      await expectLater(otherDevice.setRegistrations(girls[1].id, []), rejected('heat'));
       await expectLater(
           otherDevice.updateDiscipline(
               free50.id, UpdateDisciplineRequest(distanceM: 50, stroke: Stroke.STROKE_FREESTYLE, laneCount: 2)),
-          rejected('lane'));
+          rejected('disciplines'));
+      await expectLater(otherDevice.seedHeats(free50.id), rejected('reseeded'));
+      await expectLater(notifier.clear(free50.id), rejected('cleared'));
+      await container.read(provider.future);
 
-      // Cleared here: unlocked again.
+      // Back in setup, with nothing entered: unlocked again.
+      await otherDevice.setStarted(competition.id, started: false);
       await notifier.clearAll();
       expect(heats().any, isFalse);
       await otherDevice.setAgeGroups(competition.id, [AgeGroup(maxAge: 12)]);

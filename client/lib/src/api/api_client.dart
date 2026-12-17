@@ -80,6 +80,13 @@ class ApiClient {
         result: Competition(),
       );
 
+  Future<Competition> setStarted(Int64 competitionId, {required bool started}) => _send(
+        'PUT',
+        'competitions/$competitionId/started',
+        body: SetStartedRequest(started: started),
+        result: Competition(),
+      );
+
   // --- Disciplines ---
 
   Future<Discipline> createDiscipline(Int64 competitionId, CreateDisciplineRequest request) =>

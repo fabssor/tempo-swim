@@ -189,6 +189,25 @@ void main() {
           same(roster));
     });
 
+    test('deleting a discipline unregisters everybody from it', () {
+      final registered = Roster(clubs: [], participants: [
+        participant(1, 'Anna', 'Berg', revision: 3)..disciplineIds.addAll([Int64(10), Int64(11)]),
+        participant(2, 'Ben', 'Berg')..disciplineIds.add(Int64(11)),
+      ]);
+      final after = notifier.apply(
+          registered, Event(disciplineDeleted: DisciplineDeleted(competitionId: ours, disciplineId: Int64(10))));
+      expect(after.participant(Int64(1))!.disciplineIds, [Int64(11)]);
+      expect(after.participant(Int64(1))!.revision, Int64(3));
+      expect(after.participant(Int64(2)), same(registered.participant(Int64(2))));
+      final elsewhere =
+          Event(disciplineDeleted: DisciplineDeleted(competitionId: other, disciplineId: Int64(10)));
+      expect(notifier.apply(registered, elsewhere), same(registered));
+      expect(
+          notifier.apply(
+              registered, Event(disciplineDeleted: DisciplineDeleted(competitionId: ours, disciplineId: Int64(99)))),
+          same(registered));
+    });
+
     test('lookups', () {
       expect(roster.club(Int64(2))?.name, 'charlie');
       expect(roster.club(Int64.ZERO), isNull);
@@ -217,6 +236,18 @@ void main() {
           current, Event(disciplineDeleted: DisciplineDeleted(competitionId: ours, disciplineId: Int64(10))));
       expect(after.byDiscipline.keys, [Int64(11)]);
       expect(after.any, isFalse);
+    });
+
+    test('heats rewritten by another change come with its event', () {
+      // E.g. a swimmer was deleted: the event carries the heats that lost their lane.
+      final event = Event(participantDeleted: ParticipantDeleted(competitionId: ours, participantId: Int64(2)))
+        ..heats.add(heats(10, 8, swimmers: [1]));
+      final after = notifier.apply(current, event);
+      expect(after.of(Int64(10)).single.lanes.map((l) => l.participantId), [Int64(1)]);
+      expect(after.of(Int64(11)), isEmpty);
+      // Replayed, or older than what is there: nothing changes.
+      expect(notifier.apply(after, event), same(after));
+      expect(notifier.apply(current, Event()..heats.add(heats(10, 4, swimmers: [9]))), same(current));
     });
 
     test('deleting a discipline without heats keeps the same state', () {

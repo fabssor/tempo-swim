@@ -178,12 +178,14 @@ DROGON_TEST(UnknownIdsAreNotFound)
     CHECK_THROWS_AS(store.seedHeats(unknown, kCtx), NotFoundError);
     CHECK_THROWS_AS(store.setHeats(unknown, {}, kCtx), NotFoundError);
 
+    CHECK_THROWS_AS(startCompetition(store, unknown), NotFoundError);
     CHECK_THROWS_AS(store.listResults(unknown), NotFoundError);
     CHECK_THROWS_AS(store.setResult(unknown, p, resultRequest(v1::RESULT_STATUS_DNS), kCtx), NotFoundError);
     CHECK_THROWS_AS(store.deleteResult(unknown, p, kCtx), NotFoundError);
     CHECK_THROWS_AS(store.deleteResult(d, unknown, kCtx), NotFoundError);
 
     // References inside a request are part of the input: invalid, not "not found".
+    startCompetition(store, c);
     CHECK_THROWS_AS(store.setResult(d, unknown, resultRequest(v1::RESULT_STATUS_DNS), kCtx), ValidationError);
     import.set_source_competition_id(unknown);
     CHECK_THROWS_AS(store.importParticipants(c, import, kCtx), ValidationError);

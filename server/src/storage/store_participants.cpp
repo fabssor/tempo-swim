@@ -111,14 +111,6 @@ std::vector<v1::Participant> Store::queryParticipants(std::int64_t competitionId
     return result;
 }
 
-std::int64_t Store::countRegistrations(std::int64_t disciplineId)
-{
-    auto stmt = db_.prepare("SELECT COUNT(*) FROM registration WHERE discipline_id = ?");
-    stmt.bind(1, disciplineId);
-    stmt.step();
-    return stmt.columnInt64(0);
-}
-
 // Same person = same first name, last name and birth year (names ignoring
 // case for ASCII letters).
 void Store::checkDuplicateParticipant(std::int64_t competitionId, const v1::Participant& participant)
@@ -255,13 +247,15 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
         participant.set_revision(revision);
         checkClub(participant);
         checkDuplicateParticipant(participant.competition_id(), participant);
-        if (const auto heats = heatDisciplinesOf(participantId); !heats.empty()) {
-            const auto competition = requireCompetition(participant.competition_id());
+        const auto competition = requireCompetition(participant.competition_id());
+        const auto heats = heatDisciplinesOf(participantId);
+        if (competition.started()) {
             const auto year = domain::referenceYear(competition.date(), domain::currentYear());
-            if (domain::categoryOf(competition.age_groups(), year, old) !=
-                domain::categoryOf(competition.age_groups(), year, participant)) {
-                throw ValidationError(displayName(old) + " is assigned to " + heatCountText(heats.size()) +
-                                      "; remove them from the heats before changing the category");
+            if ((!heats.empty() || !resultDisciplinesOf(participantId).empty()) &&
+                domain::categoryOf(competition.age_groups(), year, old) !=
+                    domain::categoryOf(competition.age_groups(), year, participant)) {
+                throw ValidationError("the competition has started: " + displayName(old) +
+                                      " has a lane or a result, so the category cannot change");
             }
         }
 
@@ -274,6 +268,9 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
             .bind(4, static_cast<std::int64_t>(participant.gender()));
         bindClub(update, 5, participant.club_id());
         update.bind(6, revision).bind(7, participantId).run();
+        for (const auto disciplineId : heats) {
+            pruneHeats(competition, requireDiscipline(disciplineId), revision, context, event);
+        }
 
         writeAudit(revision, context, kEntity, participantId, "update", &old, &participant);
         *event.mutable_participant_changed()->mutable_participant() = participant;
@@ -285,14 +282,23 @@ void Store::deleteParticipant(std::int64_t participantId, const ChangeContext& c
 {
     write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireParticipant(participantId);
-        if (const auto heats = heatDisciplinesOf(participantId); !heats.empty()) {
-            throw ValidationError(displayName(old) + " is assigned to " + heatCountText(heats.size()) +
-                                  "; remove them from the heats first");
+        const auto competition = requireCompetition(old.competition_id());
+        const auto heats = heatDisciplinesOf(participantId);
+        if (competition.started()) {
+            if (!heats.empty()) {
+                throw ValidationError("the competition has started: " + displayName(old) + " is assigned to " +
+                                      heatCountText(heats.size()) + "; remove them from the heats first");
+            }
+            if (!resultDisciplinesOf(participantId).empty()) {
+                throw ValidationError(displayName(old) + " has results; clear them first");
+            }
         }
-        if (!resultDisciplinesOf(participantId).empty()) {
-            throw ValidationError(displayName(old) + " has results; clear them first");
+        // Unregistered first, so that the lanes go with an event and a log entry.
+        db_.prepare("DELETE FROM registration WHERE participant_id = ?").bind(1, participantId).run();
+        for (const auto disciplineId : heats) {
+            pruneHeats(competition, requireDiscipline(disciplineId), revision, context, event);
         }
-        // Registrations are removed by ON DELETE CASCADE; the audit entry keeps them.
+        // The audit entry keeps the registrations.
         db_.prepare("DELETE FROM participant WHERE id = ?").bind(1, participantId).run();
         writeAudit(revision, context, kEntity, participantId, "delete", &old, nullptr);
         auto* deleted = event.mutable_participant_deleted();
@@ -308,16 +314,20 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireParticipant(participantId);
         const std::set<std::int64_t> kept(request.discipline_ids().begin(), request.discipline_ids().end());
-        for (const auto disciplineId : heatDisciplinesOf(participantId)) {
-            if (!kept.contains(disciplineId)) {
-                throw ValidationError(displayName(old) +
-                                      " is assigned to a heat of the discipline; remove them from the heat first");
+        const auto competition = requireCompetition(old.competition_id());
+        const auto heats = heatDisciplinesOf(participantId);
+        if (competition.started()) {
+            for (const auto disciplineId : heats) {
+                if (!kept.contains(disciplineId)) {
+                    throw ValidationError("the competition has started: " + displayName(old) +
+                                          " is assigned to a heat of the discipline; remove them from the heat first");
+                }
             }
-        }
-        for (const auto disciplineId : resultDisciplinesOf(participantId)) {
-            if (!kept.contains(disciplineId)) {
-                throw ValidationError(displayName(old) +
-                                      " has a result in the discipline; clear the result first");
+            for (const auto disciplineId : resultDisciplinesOf(participantId)) {
+                if (!kept.contains(disciplineId)) {
+                    throw ValidationError(displayName(old) +
+                                          " has a result in the discipline; clear the result first");
+                }
             }
         }
         auto participant = old;
@@ -327,6 +337,9 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
             .bind(1, revision)
             .bind(2, participantId)
             .run();
+        for (const auto disciplineId : heats) {
+            pruneHeats(competition, requireDiscipline(disciplineId), revision, context, event);
+        }
 
         writeAudit(revision, context, kEntity, participantId, "set_registrations", &old, &participant);
         *event.mutable_participant_changed()->mutable_participant() = participant;

@@ -101,12 +101,18 @@ v1::DisciplineHeats Store::writeHeats(const v1::Discipline& discipline, const st
     return readHeats(discipline);
 }
 
-bool Store::competitionHasHeats(std::int64_t competitionId)
+void Store::pruneHeats(const v1::Competition& competition, const v1::Discipline& discipline, std::int64_t revision,
+                       const ChangeContext& context, v1::Event& event)
 {
-    auto stmt = db_.prepare(
-        "SELECT 1 FROM heat h JOIN discipline d ON d.id = h.discipline_id WHERE d.competition_id = ? LIMIT 1");
-    stmt.bind(1, competitionId);
-    return stmt.step();
+    const auto old = readHeats(discipline);
+    const auto pruned = domain::pruneHeats(old.heats(), discipline.lane_count(), competition.age_groups_size(),
+                                           registeredCategories(db_, competition, discipline.id()));
+    if (!pruned) {
+        return;
+    }
+    const auto result = writeHeats(discipline, *pruned, revision);
+    writeAudit(revision, context, kEntity, discipline.id(), "prune", &old, &result);
+    *event.add_heats() = result;
 }
 
 std::vector<std::int64_t> Store::heatDisciplinesOf(std::int64_t participantId)
@@ -118,14 +124,6 @@ std::vector<std::int64_t> Store::heatDisciplinesOf(std::int64_t participantId)
         result.push_back(stmt.columnInt64(0));
     }
     return result;
-}
-
-std::int32_t Store::highestLaneInUse(std::int64_t disciplineId)
-{
-    auto stmt = db_.prepare("SELECT COALESCE(MAX(lane), 0) FROM heat_lane WHERE discipline_id = ?");
-    stmt.bind(1, disciplineId);
-    stmt.step();
-    return static_cast<std::int32_t>(stmt.columnInt64(0));
 }
 
 // --- Public API ------------------------------------------------------------------
@@ -146,6 +144,10 @@ v1::DisciplineHeats Store::seedHeats(std::int64_t disciplineId, const ChangeCont
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto discipline = requireDiscipline(disciplineId);
         const auto competition = requireCompetition(discipline.competition_id());
+        const auto old = readHeats(discipline);
+        if (old.heats_size() > 0) {
+            detail::requireSetup(competition, "the heats cannot be reseeded");
+        }
 
         std::vector<domain::SeedEntry> swimmers;
         for (const auto& [participantId, category] : registeredCategories(db_, competition, disciplineId)) {
@@ -156,7 +158,6 @@ v1::DisciplineHeats Store::seedHeats(std::int64_t disciplineId, const ChangeCont
         std::mt19937 rng(std::random_device{}());
         const auto heats = domain::seedHeats(std::move(swimmers), discipline.lane_count(), rng);
 
-        const auto old = readHeats(discipline);
         auto result = writeHeats(discipline, heats, revision);
         writeAudit(revision, context, kEntity, disciplineId, "seed", &old, &result);
         *event.mutable_heats_changed()->mutable_heats() = result;
@@ -182,6 +183,9 @@ v1::DisciplineHeats Store::setHeats(std::int64_t disciplineId, const v1::SetHeat
         }
 
         const auto old = readHeats(discipline);
+        if (heats.empty() && old.heats_size() > 0) {
+            detail::requireSetup(competition, "the heats cannot be cleared");
+        }
         auto result = writeHeats(discipline, heats, revision);
         writeAudit(revision, context, kEntity, disciplineId, heats.empty() ? "clear" : "set", &old, &result);
         *event.mutable_heats_changed()->mutable_heats() = result;

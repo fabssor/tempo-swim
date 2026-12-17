@@ -11,6 +11,7 @@ import 'package:tempo_client/src/api/api_client.dart';
 import 'package:tempo_client/src/api/event_stream.dart';
 import 'package:tempo_client/src/connection/server_connection.dart';
 import 'package:tempo_client/src/features/competition/competition_provider.dart';
+import 'package:tempo_client/src/features/competition/disciplines_tab.dart';
 import 'package:tempo_client/src/features/results/full_screen.dart';
 import 'package:tempo_client/src/features/results/results_tab.dart';
 import 'package:tempo_client/src/features/results/scoreboard_page.dart';
@@ -26,7 +27,8 @@ import 'l10n.dart';
 
 final competitionId = Int64(1);
 final disciplineId = Int64(10);
-final competition = Competition(id: competitionId, name: 'Summer meet', date: '2026-06-01');
+final competition = Competition(id: competitionId, name: 'Summer meet', date: '2026-06-01', started: true);
+final _competition = competition;
 final discipline = Discipline(
     id: disciplineId, competitionId: competitionId, distanceM: 50, stroke: Stroke.STROKE_FREESTYLE, laneCount: 3);
 final setup = CompetitionSetup(competition: competition, disciplines: [discipline]);
@@ -55,6 +57,7 @@ class FakeServer {
   final writes = <String>[];
   var revision = 100;
   var fail = false;
+  var competition = _competition;
   var swimmers = participants;
   var seeded = heats;
   var disciplines = [discipline];
@@ -70,6 +73,14 @@ class FakeServer {
       }
       if (path.endsWith('/results')) return http.Response(json(ResultList(results: results.values)), 200);
       return http.Response(json(CompetitionDetails(competition: competition, disciplines: disciplines)), 200);
+    }
+    if (path.endsWith('/started')) {
+      final body = SetStartedRequest()..mergeFromProto3Json(jsonDecode(request.body));
+      writes.add('started ${body.started}');
+      competition = competition.deepCopy()
+        ..started = body.started
+        ..revision = Int64(++revision);
+      return http.Response(json(competition), 200);
     }
     final id = Int64.parseInt(request.url.pathSegments.last);
     if (fail) return http.Response('{"code":"invalid_argument","message":"rejected"}', 400);
@@ -101,6 +112,15 @@ class FakeFullScreen implements FullScreen {
 }
 
 final window = FakeFullScreen();
+
+/// The time entry of the competition as the server has it now, like the competition page.
+class _Live extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final setup = ref.watch(competitionProvider(competitionId)).value;
+    return setup == null ? const SizedBox() : TimesTab(competitionId: competitionId, setup: setup);
+  }
+}
 
 Future<FakeServer> pump(WidgetTester tester, Widget page, [FakeServer? fake, Size size = const Size(1400, 1000), Locale? locale]) async {
   tester.view.physicalSize = size;
@@ -301,6 +321,64 @@ void main() {
     expect(server.writes, ['set 1 OK 192250']);
     expect(text(tester, 0), '3:12.25');
     expect(focused(tester, 1), isTrue);
+  });
+
+  testWidgets('times are entered once the competition is started; setup can be reopened until then', (tester) async {
+    final server = FakeServer()..competition = (competition.deepCopy()..started = false);
+    await pump(tester, _Live(), server);
+    expect(find.text('The competition has not started'), findsOneWidget);
+    expect(fields, findsNothing);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Start competition'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start the competition?'), findsOneWidget);
+    // Cancel has the focus: nothing is sent.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(server.writes, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Start competition'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Start competition')));
+    await tester.pumpAndSettle();
+    expect(server.writes, ['started true']);
+    expect(fields, findsNWidgets(2));
+
+    // Back to setup while nothing is entered; not after the first time.
+    expect(find.text('Back to setup'), findsOneWidget);
+    await tester.tap(fields.at(0));
+    await tester.enterText(fields.at(0), '30.00');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('Back to setup'), findsNothing);
+
+    await tester.enterText(fields.at(0), '');
+    await tester.tap(fields.at(1));
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'clear 1');
+    await tester.tap(find.text('Back to setup'));
+    await tester.pumpAndSettle();
+    expect(find.text('Go back to setup?'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Back to setup')));
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'started false');
+    expect(find.text('The competition has not started'), findsOneWidget);
+  });
+
+  testWidgets('the disciplines are locked while the competition runs', (tester) async {
+    DisciplinesTab tab({required bool started}) => DisciplinesTab(
+        competitionId: competitionId,
+        setup: CompetitionSetup(
+            competition: competition.deepCopy()..started = started, disciplines: [discipline]));
+
+    await pump(tester, tab(started: false));
+    expect(find.text('The competition is running: the setup is locked'), findsNothing);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Add discipline')).onPressed, isNotNull);
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.edit_outlined)).onPressed, isNotNull);
+
+    await pump(tester, tab(started: true));
+    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Add discipline')).onPressed, isNull);
+    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.edit_outlined)).onPressed, isNull);
   });
 
   testWidgets('leaderboard, overall ranking and scoreboard', (tester) async {

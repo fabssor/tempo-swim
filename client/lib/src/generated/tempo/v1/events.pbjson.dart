@@ -21,6 +21,14 @@ const Event$json = {
   '2': [
     {'1': 'revision', '3': 1, '4': 1, '5': 3, '10': 'revision'},
     {
+      '1': 'heats',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.tempo.v1.DisciplineHeats',
+      '10': 'heats'
+    },
+    {
       '1': 'hello',
       '3': 10,
       '4': 1,
@@ -163,27 +171,28 @@ const Event$json = {
 
 /// Descriptor for `Event`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List eventDescriptor = $convert.base64Decode(
-    'CgVFdmVudBIaCghyZXZpc2lvbhgBIAEoA1IIcmV2aXNpb24SJwoFaGVsbG8YCiABKAsyDy50ZW'
-    '1wby52MS5IZWxsb0gAUgVoZWxsbxJDCg9yZXN5bmNfcmVxdWlyZWQYCyABKAsyGC50ZW1wby52'
-    'MS5SZXN5bmNSZXF1aXJlZEgAUg5yZXN5bmNSZXF1aXJlZBJPChNjb21wZXRpdGlvbl9jaGFuZ2'
-    'VkGBQgASgLMhwudGVtcG8udjEuQ29tcGV0aXRpb25DaGFuZ2VkSABSEmNvbXBldGl0aW9uQ2hh'
-    'bmdlZBJPChNjb21wZXRpdGlvbl9kZWxldGVkGBUgASgLMhwudGVtcG8udjEuQ29tcGV0aXRpb2'
-    '5EZWxldGVkSABSEmNvbXBldGl0aW9uRGVsZXRlZBJMChJkaXNjaXBsaW5lX2NoYW5nZWQYHiAB'
-    'KAsyGy50ZW1wby52MS5EaXNjaXBsaW5lQ2hhbmdlZEgAUhFkaXNjaXBsaW5lQ2hhbmdlZBJMCh'
-    'JkaXNjaXBsaW5lX2RlbGV0ZWQYHyABKAsyGy50ZW1wby52MS5EaXNjaXBsaW5lRGVsZXRlZEgA'
-    'UhFkaXNjaXBsaW5lRGVsZXRlZBJVChVkaXNjaXBsaW5lc19yZW9yZGVyZWQYICABKAsyHi50ZW'
-    '1wby52MS5EaXNjaXBsaW5lc1Jlb3JkZXJlZEgAUhRkaXNjaXBsaW5lc1Jlb3JkZXJlZBI6Cgxj'
-    'bHViX2NoYW5nZWQYKCABKAsyFS50ZW1wby52MS5DbHViQ2hhbmdlZEgAUgtjbHViQ2hhbmdlZB'
-    'I6CgxjbHViX2RlbGV0ZWQYKSABKAsyFS50ZW1wby52MS5DbHViRGVsZXRlZEgAUgtjbHViRGVs'
-    'ZXRlZBJPChNwYXJ0aWNpcGFudF9jaGFuZ2VkGDIgASgLMhwudGVtcG8udjEuUGFydGljaXBhbn'
-    'RDaGFuZ2VkSABSEnBhcnRpY2lwYW50Q2hhbmdlZBJPChNwYXJ0aWNpcGFudF9kZWxldGVkGDMg'
-    'ASgLMhwudGVtcG8udjEuUGFydGljaXBhbnREZWxldGVkSABSEnBhcnRpY2lwYW50RGVsZXRlZB'
-    'JVChVwYXJ0aWNpcGFudHNfaW1wb3J0ZWQYNCABKAsyHi50ZW1wby52MS5QYXJ0aWNpcGFudHNJ'
-    'bXBvcnRlZEgAUhRwYXJ0aWNpcGFudHNJbXBvcnRlZBI9Cg1oZWF0c19jaGFuZ2VkGDwgASgLMh'
-    'YudGVtcG8udjEuSGVhdHNDaGFuZ2VkSABSDGhlYXRzQ2hhbmdlZBJACg5yZXN1bHRfY2hhbmdl'
-    'ZBhGIAEoCzIXLnRlbXBvLnYxLlJlc3VsdENoYW5nZWRIAFINcmVzdWx0Q2hhbmdlZBJACg5yZX'
-    'N1bHRfZGVsZXRlZBhHIAEoCzIXLnRlbXBvLnYxLlJlc3VsdERlbGV0ZWRIAFINcmVzdWx0RGVs'
-    'ZXRlZEIJCgdwYXlsb2Fk');
+    'CgVFdmVudBIaCghyZXZpc2lvbhgBIAEoA1IIcmV2aXNpb24SLwoFaGVhdHMYAiADKAsyGS50ZW'
+    '1wby52MS5EaXNjaXBsaW5lSGVhdHNSBWhlYXRzEicKBWhlbGxvGAogASgLMg8udGVtcG8udjEu'
+    'SGVsbG9IAFIFaGVsbG8SQwoPcmVzeW5jX3JlcXVpcmVkGAsgASgLMhgudGVtcG8udjEuUmVzeW'
+    '5jUmVxdWlyZWRIAFIOcmVzeW5jUmVxdWlyZWQSTwoTY29tcGV0aXRpb25fY2hhbmdlZBgUIAEo'
+    'CzIcLnRlbXBvLnYxLkNvbXBldGl0aW9uQ2hhbmdlZEgAUhJjb21wZXRpdGlvbkNoYW5nZWQSTw'
+    'oTY29tcGV0aXRpb25fZGVsZXRlZBgVIAEoCzIcLnRlbXBvLnYxLkNvbXBldGl0aW9uRGVsZXRl'
+    'ZEgAUhJjb21wZXRpdGlvbkRlbGV0ZWQSTAoSZGlzY2lwbGluZV9jaGFuZ2VkGB4gASgLMhsudG'
+    'VtcG8udjEuRGlzY2lwbGluZUNoYW5nZWRIAFIRZGlzY2lwbGluZUNoYW5nZWQSTAoSZGlzY2lw'
+    'bGluZV9kZWxldGVkGB8gASgLMhsudGVtcG8udjEuRGlzY2lwbGluZURlbGV0ZWRIAFIRZGlzY2'
+    'lwbGluZURlbGV0ZWQSVQoVZGlzY2lwbGluZXNfcmVvcmRlcmVkGCAgASgLMh4udGVtcG8udjEu'
+    'RGlzY2lwbGluZXNSZW9yZGVyZWRIAFIUZGlzY2lwbGluZXNSZW9yZGVyZWQSOgoMY2x1Yl9jaG'
+    'FuZ2VkGCggASgLMhUudGVtcG8udjEuQ2x1YkNoYW5nZWRIAFILY2x1YkNoYW5nZWQSOgoMY2x1'
+    'Yl9kZWxldGVkGCkgASgLMhUudGVtcG8udjEuQ2x1YkRlbGV0ZWRIAFILY2x1YkRlbGV0ZWQSTw'
+    'oTcGFydGljaXBhbnRfY2hhbmdlZBgyIAEoCzIcLnRlbXBvLnYxLlBhcnRpY2lwYW50Q2hhbmdl'
+    'ZEgAUhJwYXJ0aWNpcGFudENoYW5nZWQSTwoTcGFydGljaXBhbnRfZGVsZXRlZBgzIAEoCzIcLn'
+    'RlbXBvLnYxLlBhcnRpY2lwYW50RGVsZXRlZEgAUhJwYXJ0aWNpcGFudERlbGV0ZWQSVQoVcGFy'
+    'dGljaXBhbnRzX2ltcG9ydGVkGDQgASgLMh4udGVtcG8udjEuUGFydGljaXBhbnRzSW1wb3J0ZW'
+    'RIAFIUcGFydGljaXBhbnRzSW1wb3J0ZWQSPQoNaGVhdHNfY2hhbmdlZBg8IAEoCzIWLnRlbXBv'
+    'LnYxLkhlYXRzQ2hhbmdlZEgAUgxoZWF0c0NoYW5nZWQSQAoOcmVzdWx0X2NoYW5nZWQYRiABKA'
+    'syFy50ZW1wby52MS5SZXN1bHRDaGFuZ2VkSABSDXJlc3VsdENoYW5nZWQSQAoOcmVzdWx0X2Rl'
+    'bGV0ZWQYRyABKAsyFy50ZW1wby52MS5SZXN1bHREZWxldGVkSABSDXJlc3VsdERlbGV0ZWRCCQ'
+    'oHcGF5bG9hZA==');
 
 @$core.Deprecated('Use helloDescriptor instead')
 const Hello$json = {

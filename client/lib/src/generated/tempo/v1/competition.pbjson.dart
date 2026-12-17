@@ -51,6 +51,7 @@ const Competition$json = {
       '6': '.tempo.v1.AgeGroup',
       '10': 'ageGroups'
     },
+    {'1': 'started', '3': 7, '4': 1, '5': 8, '10': 'started'},
   ],
 };
 
@@ -59,7 +60,7 @@ final $typed_data.Uint8List competitionDescriptor = $convert.base64Decode(
     'CgtDb21wZXRpdGlvbhIOCgJpZBgBIAEoA1ICaWQSEgoEbmFtZRgCIAEoCVIEbmFtZRISCgRkYX'
     'RlGAMgASgJUgRkYXRlEhoKCGxvY2F0aW9uGAQgASgJUghsb2NhdGlvbhIaCghyZXZpc2lvbhgF'
     'IAEoA1IIcmV2aXNpb24SMQoKYWdlX2dyb3VwcxgGIAMoCzISLnRlbXBvLnYxLkFnZUdyb3VwUg'
-    'lhZ2VHcm91cHM=');
+    'lhZ2VHcm91cHMSGAoHc3RhcnRlZBgHIAEoCFIHc3RhcnRlZA==');
 
 @$core.Deprecated('Use ageGroupDescriptor instead')
 const AgeGroup$json = {

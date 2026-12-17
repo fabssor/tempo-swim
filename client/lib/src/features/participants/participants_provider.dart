@@ -73,6 +73,10 @@ class RosterNotifier extends LiveNotifier<Roster> {
         final deleted = event.participantDeleted;
         if (deleted.competitionId != competitionId) return current;
         return _withoutParticipant(current, deleted.participantId);
+      case Event_Payload.disciplineDeleted:
+        final deleted = event.disciplineDeleted;
+        if (deleted.competitionId != competitionId) return current;
+        return _withoutDiscipline(current, deleted.disciplineId);
       case Event_Payload.participantsImported:
         final imported = event.participantsImported;
         if (imported.competitionId != competitionId) return current;
@@ -194,6 +198,18 @@ class RosterNotifier extends LiveNotifier<Roster> {
     final existing = r.participant(p.id);
     if (existing != null && existing.revision >= p.revision) return r;
     return r.copyWith(participants: [...r.participants.where((x) => x.id != p.id), p]..sort(compareParticipants));
+  }
+
+  /// Its registrations go with a deleted discipline (the participants keep
+  /// their revision: the server does not touch them).
+  Roster _withoutDiscipline(Roster r, Int64 disciplineId) {
+    if (!r.participants.any((p) => p.disciplineIds.contains(disciplineId))) return r;
+    return r.copyWith(participants: [
+      for (final p in r.participants)
+        p.disciplineIds.contains(disciplineId)
+            ? (p.deepCopy()..disciplineIds.removeWhere((id) => id == disciplineId))
+            : p,
+    ]);
   }
 
   Roster _withoutClub(Roster r, Int64 clubId) {

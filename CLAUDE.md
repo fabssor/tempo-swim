@@ -7,11 +7,12 @@ Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) a
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
 age groups) end to end; competitions are edited and deleted from the list of competitions. Clubs, participants, registrations and import from a previous
-competition end to end (incl. the per-discipline lock, requirements §4.5). Navigation is a dark
+competition end to end. Navigation is a dark
 indigo sidebar (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
-new sections are sidebar entries). Competition sections: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
+new sections are sidebar entries). Competition sections, in the sidebar groups Setup: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
 group) → Heats (random seeding per category, manual editing by drag and drop or tap; the
-setup is locked while heats exist, requirements §4.5). Then Times (one heat per
+setup is locked once the competition is started, requirements §4.5). Execution: "Start competition" on the Times page locks the
+setup; setup changes trim heats (`pruneHeats`, mirrored by `lanesLost` on the client; trimmed heats travel in `Event.heats`). Times (one heat per
 page, `domain/time_entry.dart`, also for swimmers without a lane; unlikely times need a
 confirmation) → Results (leaderboards per discipline and overall,
 ranked on the client in `domain/results.dart`; scoreboard view). A swimmer with a result
@@ -22,7 +23,7 @@ Next, in this order (see requirements §5):
 1. Usability, the open points in requirements 4.8 and §5:
    - time gaps and running totals in the rankings (Results page and scoreboard), next
      heats on the scoreboard
-   - navigation in two parts (planning, running); form buttons disabled until the form
+   - form buttons disabled until the form
      is valid; plain error messages
    - closing the hosting app asks first while other devices are connected
    - language dropdown with flags, also on the start page

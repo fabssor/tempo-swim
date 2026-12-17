@@ -120,13 +120,17 @@ void showError(BuildContext context, String action, Object error) {
 /// Asks for confirmation of a destructive action. The destructive button is
 /// labeled with the action itself, and Cancel gets the initial focus.
 Future<bool> confirm(BuildContext context,
-    {required String title, required String message, String? action}) async {
+    {required String title,
+    required String message,
+    String? action,
+    IconData icon = Icons.delete_forever_outlined,
+    bool destructive = true}) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) {
       final scheme = Theme.of(context).colorScheme;
       return AlertDialog(
-        icon: Icon(Icons.delete_forever_outlined, color: scheme.error),
+        icon: Icon(icon, color: destructive ? scheme.error : scheme.primary),
         title: Text(title),
         content: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420), child: Text(message)),
         actions: [
@@ -136,7 +140,9 @@ Future<bool> confirm(BuildContext context,
             child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
+            style: destructive
+                ? FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError)
+                : null,
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(action ?? context.l10n.actionDelete),
           ),

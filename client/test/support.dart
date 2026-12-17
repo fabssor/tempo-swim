@@ -39,8 +39,9 @@ class FakeEventStream extends EventStream {
 final ours = Int64(1);
 final other = Int64(2);
 
-Competition competition(int id, {String date = '', int revision = 1, String name = 'Meet'}) =>
-    Competition(id: Int64(id), name: name, date: date, revision: Int64(revision));
+Competition competition(int id,
+        {String date = '', int revision = 1, String name = 'Meet', bool started = false}) =>
+    Competition(id: Int64(id), name: name, date: date, revision: Int64(revision), started: started);
 
 Discipline discipline(int id, int position, {int revision = 1, int distance = 50, Int64? competitionId}) =>
     Discipline(

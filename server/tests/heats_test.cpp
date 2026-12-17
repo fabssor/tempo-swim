@@ -19,6 +19,14 @@ namespace {
 
 const tempo::storage::ChangeContext kCtx{"test"};
 
+// Starts the competition: the setup is locked and results can be entered.
+void startCompetition(Store& store, std::int64_t competitionId, bool started = true)
+{
+    tempo::v1::SetStartedRequest request;
+    request.set_started(started);
+    store.setStarted(competitionId, request, kCtx);
+}
+
 std::vector<domain::SeedEntry> entries(int count, domain::Category category, std::int64_t firstId = 1)
 {
     std::vector<domain::SeedEntry> result;
@@ -334,18 +342,113 @@ DROGON_TEST(StoreHeats)
     CHECK(cleared.revision() == events.back().revision());
 }
 
-DROGON_TEST(StoreHeatsLocks)
+DROGON_TEST(StoreSetupChangesTrimTheHeats)
+{
+    Fixture f;
+    std::vector<v1::Event> events;
+    f.store.setCommitListener([&](const v1::Event& e) { events.push_back(e); });
+    const auto anna = f.swimmer("Anna", 2018, v1::GENDER_FEMALE);
+    const auto bea = f.swimmer("Bea", 2018, v1::GENDER_FEMALE);
+    const auto carl = f.swimmer("Carl", 2014, v1::GENDER_MALE);
+    const auto heatsOf = [&] { return f.store.listHeats(f.competition).disciplines(0); };
+    const auto seed = [&] {
+        v1::SetHeatsRequest manual;
+        *manual.add_heats() = heat(0, v1::GENDER_FEMALE, {{3, anna}, {2, bea}});
+        *manual.add_heats() = heat(1, v1::GENDER_MALE, {{1, carl}});
+        f.store.setHeats(f.discipline, manual, kCtx);
+    };
+    // The change and the heats it rewrote share one event.
+    const auto checkEvent = [&](int heatCount) {
+        REQUIRE(events.back().heats_size() == 1);
+        CHECK(events.back().heats(0).SerializeAsString() == heatsOf().SerializeAsString());
+        CHECK(events.back().heats(0).revision() == events.back().revision());
+        CHECK(events.back().heats(0).heats_size() == heatCount);
+    };
+
+    // Unregistering removes the lane.
+    seed();
+    f.store.setRegistrations(bea, v1::SetRegistrationsRequest(), kCtx);
+    checkEvent(2);
+    CHECK(heatsOf().heats(0).lanes_size() == 1);
+
+    // Deleting a swimmer removes their lane, and their heat once it is empty.
+    f.store.deleteParticipant(carl, kCtx);
+    CHECK(events.back().has_participant_deleted());
+    checkEvent(1);
+
+    // Another category (birth year) takes the lane, and the heat, away.
+    v1::UpdateParticipantRequest person;
+    person.set_first_name("Anna");
+    person.set_last_name("Test");
+    person.set_birth_year(2014);
+    person.set_gender(v1::GENDER_FEMALE);
+    f.store.updateParticipant(anna, person, kCtx);
+    checkEvent(0);
+
+    // Changes that touch no heat publish no heats.
+    f.store.setRegistrations(bea, [&] {
+        v1::SetRegistrationsRequest r;
+        r.add_discipline_ids(f.discipline);
+        return r;
+    }(), kCtx);
+    CHECK(events.back().heats_size() == 0);
+
+    // Fewer lanes, new age groups, a new year.
+    const auto dora = f.swimmer("Dora", 2018, v1::GENDER_FEMALE);
+    const auto emma = f.swimmer("Emma", 2017, v1::GENDER_FEMALE);  // 9 in 2026, 10 in 2027
+    f.store.setHeats(f.discipline, v1::SetHeatsRequest(), kCtx);
+    v1::SetHeatsRequest again;
+    *again.add_heats() = heat(0, v1::GENDER_FEMALE, {{4, dora}, {1, bea}, {2, emma}});
+    f.store.setHeats(f.discipline, again, kCtx);
+
+    v1::UpdateDisciplineRequest lanes;
+    lanes.set_distance_m(50);
+    lanes.set_stroke(v1::STROKE_FREESTYLE);
+    lanes.set_lane_count(3);
+    f.store.updateDiscipline(f.discipline, lanes, kCtx);
+    CHECK(events.back().has_discipline_changed());
+    checkEvent(1);
+    CHECK(heatsOf().heats(0).lanes_size() == 2);
+
+    v1::UpdateCompetitionRequest update;
+    update.set_name("Meet");
+    update.set_date("2027-06-01");
+    f.store.updateCompetition(f.competition, update, kCtx);
+    CHECK(events.back().has_competition_changed());
+    checkEvent(1);
+    CHECK(heatsOf().heats(0).lanes_size() == 1);
+
+    v1::SetAgeGroupsRequest other;
+    other.add_age_groups()->set_min_age(12);
+    f.store.setAgeGroups(f.competition, other, kCtx);  // Bea is 9 now: in a gap
+    checkEvent(0);
+
+    // Deleting the discipline unregisters everybody and publishes only that.
+    f.store.deleteDiscipline(f.discipline, kCtx);
+    CHECK(events.back().has_discipline_deleted());
+    for (const auto& p : f.store.listParticipants(f.competition)) {
+        CHECK(p.discipline_ids_size() == 0);
+    }
+}
+
+DROGON_TEST(StoreStartedCompetitionLocksTheSetup)
 {
     Fixture f;
     const auto anna = f.swimmer("Anna", 2018, v1::GENDER_FEMALE);
     const auto bea = f.swimmer("Bea", 2018, v1::GENDER_FEMALE);
+    v1::CreateDisciplineRequest later;
+    later.set_distance_m(100);
+    later.set_stroke(v1::STROKE_FREESTYLE);
+    later.set_lane_count(4);
+    const auto unseeded = f.store.createDiscipline(f.competition, later, kCtx).id();
 
-    // Put only Anna into a heat.
+    // Put only Anna into a heat, then start.
     v1::SetHeatsRequest heats;
     *heats.add_heats() = heat(0, v1::GENDER_FEMALE, {{3, anna}});
     f.store.setHeats(f.discipline, heats, kCtx);
+    startCompetition(f.store, f.competition);
 
-    // Age groups are fixed (the same groups again are fine).
+    // Age groups and the year are fixed (the same groups again are fine).
     v1::SetAgeGroupsRequest same;
     same.add_age_groups()->set_max_age(9);
     same.add_age_groups()->set_min_age(10);
@@ -353,25 +456,22 @@ DROGON_TEST(StoreHeatsLocks)
     v1::SetAgeGroupsRequest other;
     other.add_age_groups()->set_max_age(10);
     CHECK_THROWS_AS(f.store.setAgeGroups(f.competition, other, kCtx), ValidationError);
-
-    // The year of the date is fixed; the rest of the date is not.
     v1::UpdateCompetitionRequest update;
     update.set_name("Meet");
     update.set_date("2026-07-01");
-    f.store.updateCompetition(f.competition, update, kCtx);
+    f.store.updateCompetition(f.competition, update, kCtx);  // the rest of the date is not
     update.set_date("2027-07-01");
     CHECK_THROWS_AS(f.store.updateCompetition(f.competition, update, kCtx), ValidationError);
 
-    // Lane count must cover lane 3.
-    v1::UpdateDisciplineRequest lanes;
-    lanes.set_distance_m(50);
-    lanes.set_stroke(v1::STROKE_FREESTYLE);
-    lanes.set_lane_count(2);
-    CHECK_THROWS_AS(f.store.updateDiscipline(f.discipline, lanes, kCtx), ValidationError);
-    lanes.set_lane_count(3);
-    f.store.updateDiscipline(f.discipline, lanes, kCtx);
+    // Heats: no reseeding or clearing; moving swimmers is fine, so is a first seeding.
+    CHECK_THROWS_AS(f.store.seedHeats(f.discipline, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.setHeats(f.discipline, v1::SetHeatsRequest(), kCtx), ValidationError);
+    v1::SetHeatsRequest moved;
+    *moved.add_heats() = heat(0, v1::GENDER_FEMALE, {{2, bea}, {3, anna}});
+    f.store.setHeats(f.discipline, moved, kCtx);
+    f.store.seedHeats(unseeded, kCtx);
 
-    // Anna: no unregistering, deleting or category change; other edits are fine.
+    // Anna has a lane: no unregistering, deleting or category change; other edits are fine.
     CHECK_THROWS_AS(f.store.setRegistrations(anna, v1::SetRegistrationsRequest(), kCtx), ValidationError);
     CHECK_THROWS_AS(f.store.deleteParticipant(anna, kCtx), ValidationError);
     v1::UpdateParticipantRequest person;
@@ -386,11 +486,17 @@ DROGON_TEST(StoreHeatsLocks)
     person.set_birth_year(2014);
     CHECK_THROWS_AS(f.store.updateParticipant(anna, person, kCtx), ValidationError);
 
-    // Swimmers without a lane are not locked.
-    f.store.setRegistrations(bea, v1::SetRegistrationsRequest(), kCtx);
-    f.store.deleteParticipant(bea, kCtx);
+    // Late entries: a new swimmer, who can be corrected and removed again
+    // while they have no lane.
+    const auto late = f.swimmer("Late", 2018, v1::GENDER_FEMALE);
+    person.set_first_name("Late");
+    person.set_birth_year(2014);
+    f.store.updateParticipant(late, person, kCtx);
+    f.store.setRegistrations(late, v1::SetRegistrationsRequest(), kCtx);
+    f.store.deleteParticipant(late, kCtx);
 
-    // After clearing the heats everything is editable again.
+    // Back in setup, with nothing entered, everything is editable and trims the heats.
+    startCompetition(f.store, f.competition, false);
     f.store.setHeats(f.discipline, v1::SetHeatsRequest(), kCtx);
     f.store.setAgeGroups(f.competition, other, kCtx);
     f.store.deleteParticipant(anna, kCtx);
@@ -469,6 +575,50 @@ DROGON_TEST(HeatsSeedingDependsOnlyOnTheRandomNumbers)
 
     std::mt19937 rng(1);
     CHECK_THROWS_AS(domain::seedHeats(swimmers, 0, rng), ValidationError);
+}
+
+DROGON_TEST(HeatsPruning)
+{
+    using domain::Category;
+    const std::map<std::int64_t, std::optional<Category>> registered = {
+        {1, Category{0, v1::GENDER_FEMALE}},
+        {2, Category{0, v1::GENDER_FEMALE}},
+        {3, Category{1, v1::GENDER_MALE}},
+        {4, std::nullopt},
+    };
+    google::protobuf::RepeatedPtrField<v1::Heat> heats;
+    *heats.Add() = heat(0, v1::GENDER_FEMALE, {{1, 1}, {4, 2}});
+    *heats.Add() = heat(1, v1::GENDER_MALE, {{2, 3}});
+    *heats.Add() = heat(0, v1::GENDER_FEMALE, {});
+
+    // Everything fits: nothing to do.
+    CHECK(!domain::pruneHeats(heats, 4, 2, registered).has_value());
+
+    // Lane 4 does not exist any more; empty heats made by hand stay.
+    auto pruned = domain::pruneHeats(heats, 3, 2, registered);
+    REQUIRE(pruned.has_value());
+    REQUIRE(pruned->size() == 3);
+    CHECK(pruned->at(0).lanes_size() == 1);
+
+    // A heat that loses its last swimmer goes; the others are renumbered.
+    auto unregistered = registered;
+    unregistered.erase(3);
+    pruned = domain::pruneHeats(heats, 4, 2, unregistered);
+    REQUIRE(pruned.has_value());
+    REQUIRE(pruned->size() == 2);
+    CHECK(pruned->at(1).number() == 2);
+    CHECK(pruned->at(1).lanes_size() == 0);
+
+    // Another category, or a gap, or an age group that is gone.
+    auto moved = registered;
+    moved[1] = Category{1, v1::GENDER_FEMALE};
+    moved[2] = std::nullopt;
+    pruned = domain::pruneHeats(heats, 4, 2, moved);
+    REQUIRE(pruned.has_value());
+    CHECK(pruned->size() == 2);
+    pruned = domain::pruneHeats(heats, 4, 1, registered);
+    REQUIRE(pruned.has_value());
+    CHECK(pruned->size() == 2);
 }
 
 DROGON_TEST(HeatsValidationWithoutAgeGroups)

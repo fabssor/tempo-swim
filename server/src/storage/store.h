@@ -54,6 +54,9 @@ public:
     void deleteCompetition(std::int64_t competitionId, const ChangeContext& context);
     v1::Competition setAgeGroups(std::int64_t competitionId, const v1::SetAgeGroupsRequest& request,
                                  const ChangeContext& context);
+    // Starts the competition or goes back to setup (see SetStartedRequest).
+    v1::Competition setStarted(std::int64_t competitionId, const v1::SetStartedRequest& request,
+                               const ChangeContext& context);
 
     // --- Disciplines (store_disciplines.cpp) ---
     v1::Discipline createDiscipline(std::int64_t competitionId, const v1::CreateDisciplineRequest& request,
@@ -116,7 +119,6 @@ private:
     std::vector<v1::Discipline> listDisciplines(std::int64_t competitionId);
     void checkDuplicateDiscipline(std::int64_t competitionId, std::int32_t distance, v1::Stroke stroke,
                                   std::int64_t exceptId);
-    std::int64_t countRegistrations(std::int64_t disciplineId);
     std::optional<v1::Club> findClub(std::int64_t clubId);
     v1::Club requireClub(std::int64_t clubId);
     std::vector<v1::Club> queryClubs(std::int64_t competitionId);
@@ -135,10 +137,13 @@ private:
     v1::DisciplineHeats readHeats(const v1::Discipline& discipline);
     v1::DisciplineHeats writeHeats(const v1::Discipline& discipline, const std::vector<v1::Heat>& heats,
                                    std::int64_t revision);
-    bool competitionHasHeats(std::int64_t competitionId);
+    // After a change to the data: removes from the discipline's heats what no
+    // longer fits, logs it and adds the new heats to the event.
+    void pruneHeats(const v1::Competition& competition, const v1::Discipline& discipline, std::int64_t revision,
+                    const ChangeContext& context, v1::Event& event);
     // Disciplines in which the participant has a lane.
     std::vector<std::int64_t> heatDisciplinesOf(std::int64_t participantId);
-    std::int32_t highestLaneInUse(std::int64_t disciplineId);
+    bool competitionHasResults(std::int64_t competitionId);
     std::optional<v1::Result> findResult(std::int64_t disciplineId, std::int64_t participantId);
     // Disciplines in which the participant has a result.
     std::vector<std::int64_t> resultDisciplinesOf(std::int64_t participantId);

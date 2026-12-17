@@ -22,7 +22,6 @@ class DisciplineDialog extends StatefulWidget {
     this.initial,
     this.initialLaneCount = defaultLaneCount,
     this.existing = const [],
-    this.registered = 0,
   });
 
   final Discipline? initial;
@@ -30,10 +29,6 @@ class DisciplineDialog extends StatefulWidget {
 
   /// Disciplines already in the competition, to catch duplicates early.
   final List<Discipline> existing;
-
-  /// Participants registered for [initial]. While > 0, distance and stroke
-  /// are fixed (the server rejects changing them); lanes stay editable.
-  final int registered;
 
   @override
   State<DisciplineDialog> createState() => _DisciplineDialogState();
@@ -51,8 +46,6 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
     _lanes.dispose();
     super.dispose();
   }
-
-  bool get _locked => widget.registered > 0;
 
   bool get _isDuplicate => widget.existing.any((d) =>
       d.id != widget.initial?.id && d.distanceM == _distance && d.stroke == _stroke);
@@ -83,7 +76,7 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
                 items: [
                   for (final d in distances) DropdownMenuItem(value: d, child: Text(l.disciplineDistanceItem(d))),
                 ],
-                onChanged: _locked ? null : (v) => setState(() => _distance = v!),
+                onChanged: (v) => setState(() => _distance = v!),
               ),
               const SizedBox(height: Space.m),
               DropdownButtonFormField<Stroke>(
@@ -93,7 +86,7 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
                   for (final s in selectableStrokes)
                     DropdownMenuItem(value: s, child: Text(strokeLabel(l, s))),
                 ],
-                onChanged: _locked ? null : (v) => setState(() => _stroke = v!),
+                onChanged: (v) => setState(() => _stroke = v!),
               ),
               const SizedBox(height: Space.m),
               TextFormField(
@@ -110,14 +103,6 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
                 },
                 onFieldSubmitted: (_) => _submit(),
               ),
-              if (_locked) ...[
-                const SizedBox(height: Space.m),
-                InlineMessage(
-                  l.disciplineLockedTitle,
-                  kind: MessageKind.info,
-                  detail: l.disciplineLockedDetail(widget.registered),
-                ),
-              ],
               if (_isDuplicate) ...[
                 const SizedBox(height: Space.m),
                 InlineMessage(

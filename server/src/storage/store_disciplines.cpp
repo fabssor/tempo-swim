@@ -1,6 +1,7 @@
 #include "domain/rules.h"
 #include "storage/store_internal.h"
 
+#include <algorithm>
 #include <set>
 
 namespace tempo::storage {
@@ -73,7 +74,7 @@ v1::Discipline Store::createDiscipline(std::int64_t competitionId, const v1::Cre
     domain::validateDiscipline(request.distance_m(), request.stroke(), request.lane_count());
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        requireCompetition(competitionId);
+        detail::requireSetup(requireCompetition(competitionId), "no discipline can be added");
         checkDuplicateDiscipline(competitionId, request.distance_m(), request.stroke(), 0);
 
         auto next = db_.prepare("SELECT COALESCE(MAX(position) + 1, 0) FROM discipline WHERE competition_id = ?");
@@ -113,18 +114,9 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
 
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireDiscipline(disciplineId);
+        const auto competition = requireCompetition(old.competition_id());
+        detail::requireSetup(competition, "the disciplines cannot be changed");
         checkDuplicateDiscipline(old.competition_id(), request.distance_m(), request.stroke(), disciplineId);
-        // Swimmers registered for "50 m freestyle" must not silently end up in
-        // another race. Lanes may change.
-        if ((request.distance_m() != old.distance_m() || request.stroke() != old.stroke()) &&
-            countRegistrations(disciplineId) > 0) {
-            throw ValidationError("distance and stroke cannot be changed while participants are registered");
-        }
-
-        if (const auto highest = highestLaneInUse(disciplineId); request.lane_count() < highest) {
-            throw ValidationError("lane " + std::to_string(highest) +
-                                  " is used in a heat; the lane count cannot be lower");
-        }
 
         auto discipline = old;
         discipline.set_distance_m(request.distance_m());
@@ -138,6 +130,7 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
             .bind(4, revision)
             .bind(5, disciplineId)
             .run();
+        pruneHeats(competition, discipline, revision, context, event);
 
         writeAudit(revision, context, kEntity, disciplineId, "update", &old, &discipline);
         *event.mutable_discipline_changed()->mutable_discipline() = discipline;
@@ -149,9 +142,20 @@ void Store::deleteDiscipline(std::int64_t disciplineId, const ChangeContext& con
 {
     write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireDiscipline(disciplineId);
-        if (const auto count = countRegistrations(disciplineId); count > 0) {
-            throw ValidationError("the discipline cannot be deleted: " + std::to_string(count) +
-                                  " participant(s) are registered");
+        detail::requireSetup(requireCompetition(old.competition_id()), "no discipline can be deleted");
+        // Registrations and heats go with it (ON DELETE CASCADE); the audit
+        // log keeps what they were.
+        for (const auto& participant : queryParticipants(old.competition_id())) {
+            auto remaining = participant;
+            auto* ids = remaining.mutable_discipline_ids();
+            ids->erase(std::remove(ids->begin(), ids->end(), disciplineId), ids->end());
+            if (ids->size() != participant.discipline_ids_size()) {
+                writeAudit(revision, context, "participant", participant.id(), "set_registrations", &participant,
+                           &remaining);
+            }
+        }
+        if (const auto heats = readHeats(old); heats.heats_size() > 0) {
+            writeAudit(revision, context, "heats", disciplineId, "clear", &heats, nullptr);
         }
         db_.prepare("DELETE FROM discipline WHERE id = ?").bind(1, disciplineId).run();
         // Close the gap in the running order.
@@ -173,7 +177,7 @@ std::vector<v1::Discipline> Store::setDisciplineOrder(std::int64_t competitionId
                                                       const ChangeContext& context)
 {
     return write([&](std::int64_t revision, v1::Event& event) {
-        requireCompetition(competitionId);
+        detail::requireSetup(requireCompetition(competitionId), "the running order cannot be changed");
         const auto current = listDisciplines(competitionId);
 
         std::set<std::int64_t> expected;

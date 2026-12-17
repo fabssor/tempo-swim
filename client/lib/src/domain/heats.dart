@@ -115,6 +115,38 @@ List<Heat> _renumbered(List<Heat> heats) => [
       for (var i = 0; i < heats.length; i++) heats[i].number == i + 1 ? heats[i] : (heats[i].deepCopy()..number = i + 1),
     ];
 
+/// How many swimmers would lose their lane if the setup were as given: the
+/// competition's age groups and date, the disciplines' lane counts, the
+/// participants' registrations and categories. The same rule as the server's
+/// `pruneHeats`, which removes these lanes. [heatsOf] are the heats as they
+/// are now.
+int lanesLost({
+  required Competition competition,
+  required List<Discipline> disciplines,
+  required Iterable<Participant> participants,
+  required List<Heat> Function(Int64 disciplineId) heatsOf,
+}) {
+  final groupCount = competition.ageGroups.isEmpty ? 1 : competition.ageGroups.length;
+  var lost = 0;
+  for (final discipline in disciplines) {
+    final categories = {
+      for (final p in participants)
+        if (p.disciplineIds.contains(discipline.id)) p.id: categoryOf(competition, p),
+    };
+    for (final heat in heatsOf(discipline.id)) {
+      for (final entry in heat.lanes) {
+        final category = categories[entry.participantId];
+        final fits = heat.ageGroupIndex < groupCount &&
+            entry.lane <= discipline.laneCount &&
+            category != null &&
+            heatHasCategory(heat, category);
+        if (!fits) lost++;
+      }
+    }
+  }
+  return lost;
+}
+
 /// Checks heats before they are sent (SetHeatsRequest). [registered] maps
 /// every participant registered for the discipline to their category (null:
 /// no category). Returns an error message or null.

@@ -173,15 +173,14 @@ void main() {
       expect((input.distanceM, input.stroke, input.laneCount), (50, Stroke.STROKE_BACKSTROKE, 10));
     });
 
-    testWidgets('with registered swimmers only the lanes can change', (tester) async {
+    testWidgets('editing a discipline offers distance, stroke and lanes', (tester) async {
       final breast = Discipline(id: Int64(10), distanceM: 100, stroke: Stroke.STROKE_BREASTSTROKE, laneCount: 6);
-      final (_, results) = await open<DisciplineInput>(
-          tester, () => DisciplineDialog(initial: breast, existing: [breast], registered: 3));
+      final (_, results) =
+          await open<DisciplineInput>(tester, () => DisciplineDialog(initial: breast, existing: [breast]));
 
       expect(find.text('Edit discipline'), findsOneWidget);
-      expect(find.text('Distance and stroke are fixed'), findsOneWidget);
-      expect(tester.widget<DropdownButton<int>>(find.byType(DropdownButton<int>)).onChanged, isNull);
-      expect(tester.widget<DropdownButton<Stroke>>(find.byType(DropdownButton<Stroke>)).onChanged, isNull);
+      expect(tester.widget<DropdownButton<int>>(find.byType(DropdownButton<int>)).onChanged, isNotNull);
+      expect(tester.widget<DropdownButton<Stroke>>(find.byType(DropdownButton<Stroke>)).onChanged, isNotNull);
       expect(find.textContaining('already exists'), findsNothing); // not a duplicate of itself
 
       await tester.enterText(lanes, '8');

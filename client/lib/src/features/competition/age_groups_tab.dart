@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/age_groups.dart';
+import '../../domain/heats.dart';
 import '../../domain/participants.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
@@ -29,6 +30,21 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
   bool _editing = false;
 
   Future<void> _save(List<AgeGroup> groups) async {
+    final l = context.l10n;
+    // New age groups can take swimmers out of their heats: say so first.
+    final lost = lanesLost(
+      competition: widget.competition.deepCopy()
+        ..ageGroups.clear()
+        ..ageGroups.addAll(groups),
+      disciplines: ref.read(competitionProvider(widget.competitionId)).value?.disciplines ?? const [],
+      participants: ref.read(rosterProvider(widget.competitionId)).value?.participants ?? const [],
+      heatsOf: ref.read(heatsProvider(widget.competitionId)).value?.of ?? (_) => const [],
+    );
+    if (lost > 0 &&
+        !await confirm(context,
+            title: l.lanesLostTitle, message: l.lanesLostMessage(lost), action: l.actionSave, icon: Icons.edit_outlined)) {
+      return;
+    }
     try {
       await ref.read(competitionProvider(widget.competitionId).notifier).setAgeGroups(groups);
       if (mounted) setState(() => _editing = false);
@@ -41,8 +57,8 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
   Widget build(BuildContext context) {
     final year = referenceYear(widget.competition);
     final participants = ref.watch(rosterProvider(widget.competitionId)).value?.participants ?? const [];
-    // Heats are formed per category: the age groups are fixed while any exist.
-    final locked = ref.watch(heatsProvider(widget.competitionId)).value?.any ?? false;
+    // Fixed once the competition runs.
+    final locked = widget.competition.started;
     if (_editing && !locked) {
       return AgeGroupEditor(
         initial: widget.competition.ageGroups,

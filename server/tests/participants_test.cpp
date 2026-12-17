@@ -11,6 +11,14 @@ namespace {
 
 const tempo::storage::ChangeContext kCtx{"test"};
 
+// Starts the competition: the setup is locked and results can be entered.
+void startCompetition(Store& store, std::int64_t competitionId, bool started = true)
+{
+    tempo::v1::SetStartedRequest request;
+    request.set_started(started);
+    store.setStarted(competitionId, request, kCtx);
+}
+
 std::int64_t newCompetition(Store& store, const std::string& name = "Meet")
 {
     v1::CreateCompetitionRequest r;
@@ -205,9 +213,11 @@ DROGON_TEST(StoreRegistrations)
     CHECK_THROWS_AS(store.listParticipants(c), NotFoundError);
 }
 
-DROGON_TEST(StoreDisciplineLockedByRegistrations)
+DROGON_TEST(StoreDisciplineWithRegistrationsIsEditableWhileSettingUp)
 {
     Store store(":memory:");
+    std::vector<v1::Event> events;
+    store.setCommitListener([&](const v1::Event& e) { events.push_back(e); });
     const auto c = newCompetition(store);
     const auto free50 = newDiscipline(store, c, 50);
     const auto back50 = newDiscipline(store, c, 50, v1::STROKE_BACKSTROKE);
@@ -215,25 +225,49 @@ DROGON_TEST(StoreDisciplineLockedByRegistrations)
     request.add_discipline_ids(free50);
     const auto anna = store.createParticipant(c, request, kCtx);
 
+    // Distance and stroke can change; the registration stays.
     v1::UpdateDisciplineRequest update;
     update.set_distance_m(100);
     update.set_stroke(v1::STROKE_FREESTYLE);
     update.set_lane_count(8);
-    CHECK_THROWS_AS(store.updateDiscipline(free50, update, kCtx), ValidationError);
-    update.set_distance_m(50);
-    CHECK(store.updateDiscipline(free50, update, kCtx).lane_count() == 8);  // lanes may change
-    CHECK_THROWS_AS(store.deleteDiscipline(free50, kCtx), ValidationError);
+    CHECK(store.updateDiscipline(free50, update, kCtx).distance_m() == 100);
+    CHECK((disciplineIds(store.listParticipants(c)[0]) == std::vector<std::int64_t>{free50}));
 
-    // Disciplines without registrations stay fully editable; new ones can be added.
-    update.set_stroke(v1::STROKE_BUTTERFLY);
-    store.updateDiscipline(back50, update, kCtx);
-    store.deleteDiscipline(back50, kCtx);
-    newDiscipline(store, c, 200);
-
-    // Without registrations the discipline is free again.
-    store.setRegistrations(anna.id(), registrations({}), kCtx);
+    // Deleting it unregisters the swimmers.
     store.deleteDiscipline(free50, kCtx);
+    CHECK(events.back().has_discipline_deleted());
+    CHECK(store.listParticipants(c)[0].discipline_ids_size() == 0);
     CHECK(store.getCompetitionDetails(c).disciplines_size() == 1);
+    CHECK(store.getCompetitionDetails(c).disciplines(0).id() == back50);
+    CHECK(anna.id() == store.listParticipants(c)[0].id());
+}
+
+DROGON_TEST(StoreDisciplinesAreLockedOnceTheCompetitionStarted)
+{
+    Store store(":memory:");
+    const auto c = newCompetition(store);
+    const auto free50 = newDiscipline(store, c, 50);
+    const auto back50 = newDiscipline(store, c, 50, v1::STROKE_BACKSTROKE);
+    startCompetition(store, c);
+
+    v1::UpdateDisciplineRequest update;
+    update.set_distance_m(50);
+    update.set_stroke(v1::STROKE_FREESTYLE);
+    update.set_lane_count(8);
+    v1::SetDisciplineOrderRequest order;
+    order.add_discipline_ids(back50);
+    order.add_discipline_ids(free50);
+    CHECK_THROWS_AS(newDiscipline(store, c, 200), ValidationError);
+    CHECK_THROWS_AS(store.updateDiscipline(free50, update, kCtx), ValidationError);
+    CHECK_THROWS_AS(store.deleteDiscipline(free50, kCtx), ValidationError);
+    CHECK_THROWS_AS(store.setDisciplineOrder(c, order, kCtx), ValidationError);
+
+    // Back in setup everything works again.
+    startCompetition(store, c, false);
+    store.updateDiscipline(free50, update, kCtx);
+    store.setDisciplineOrder(c, order, kCtx);
+    store.deleteDiscipline(free50, kCtx);
+    newDiscipline(store, c, 200);
 }
 
 DROGON_TEST(StoreImportParticipants)

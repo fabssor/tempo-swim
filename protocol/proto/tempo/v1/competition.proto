@@ -16,6 +16,10 @@ message Competition {
   // separately per gender, i.e. a category is (age group, gender).
   // Empty: everybody competes in one open group.
   repeated AgeGroup age_groups = 6;
+  // False while the competition is set up: everything can be changed, and no
+  // results can be entered. True once it is running: the setup is locked
+  // (see api.proto).
+  bool started = 7;
 }
 
 // Age range in years, both bounds inclusive. A missing bound means open.

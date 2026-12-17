@@ -57,11 +57,19 @@ void main() {
       expect(roster().participant(anna.id)!.disciplineIds, [free50.id]);
       expect(roster().hasRegistrations, isTrue);
 
-      // Rejected by the server: duplicate person, discipline with registrations.
+      // Rejected by the server: a duplicate person.
       await expectLater(
           notifier.addParticipant(firstName: 'anna', lastName: 'ADLER', birthYear: 2015, gender: Gender.GENDER_FEMALE),
           throwsA(isA<ApiException>().having((e) => e.code, 'code', 'invalid_argument')));
-      await expectLater(otherDevice.deleteDiscipline(free50.id), throwsA(isA<ApiException>()));
+
+      // Deleting a discipline unregisters its swimmers, on every device.
+      final breast = await otherDevice.createDiscipline(
+          competition.id, CreateDisciplineRequest(distanceM: 50, stroke: Stroke.STROKE_BREASTSTROKE, laneCount: 4));
+      await notifier.setRegistered(anna.id, breast.id, registered: true);
+      expect(roster().participant(anna.id)!.disciplineIds, [free50.id, breast.id]);
+      await otherDevice.deleteDiscipline(breast.id);
+      await eventually(() => roster().participant(anna.id)!.disciplineIds.length == 1);
+      expect(roster().participant(anna.id)!.disciplineIds, [free50.id]);
 
       // From another device, arriving live.
       final ben = await otherDevice.createParticipant(

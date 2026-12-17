@@ -145,6 +145,14 @@ inline std::int64_t newCompetition(storage::Store& store, const std::string& nam
     return store.createCompetition(competitionRequest(name, date), kCtx).id();
 }
 
+// Starts the competition: the setup is locked and results can be entered.
+inline void startCompetition(storage::Store& store, std::int64_t competitionId, bool started = true)
+{
+    v1::SetStartedRequest request;
+    request.set_started(started);
+    store.setStarted(competitionId, request, kCtx);
+}
+
 inline std::int64_t newDiscipline(storage::Store& store, std::int64_t competitionId, int distance,
                                   v1::Stroke stroke = v1::STROKE_FREESTYLE, int lanes = 6)
 {

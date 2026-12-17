@@ -76,6 +76,7 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
       (Icons.timer_outlined, l.tabTimes),
       (Icons.emoji_events_outlined, l.tabResults),
     ];
+    final firstExecution = sections.indexWhere((s) => s.$2 == l.tabTimes);
     final competition = data?.competition;
 
     return AppShell(
@@ -97,6 +98,8 @@ class _CompetitionPageState extends ConsumerState<CompetitionPage> {
             SidebarEntry(
               icon: icon,
               label: label,
+              // Setting the competition up, then holding it.
+              heading: i == 0 ? l.sidebarSetup : (i == firstExecution ? l.sidebarExecution : null),
               selected: i == _section,
               onTap: () => setState(() => _section = i),
             ),

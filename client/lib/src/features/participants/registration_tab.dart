@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/disciplines.dart';
+import '../../domain/heats.dart';
 import '../../domain/participants.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
 import '../../generated/tempo/v1/participant.pb.dart';
@@ -52,6 +53,26 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
   }
 
   Future<void> _set(Participant p, List<Int64> disciplineIds) async {
+    final l = context.l10n;
+    // While setting up, unregistering a swimmer takes them out of the heat.
+    final lost = lanesLost(
+      competition: widget.setup.competition,
+      disciplines: widget.setup.disciplines,
+      participants: [
+        for (final x in ref.read(rosterProvider(widget.competitionId)).value?.participants ?? const <Participant>[])
+          x.id == p.id ? (x.deepCopy()..disciplineIds.clear()..disciplineIds.addAll(disciplineIds)) : x,
+      ],
+      heatsOf: _heats?.of ?? (_) => const [],
+    );
+    if (lost > 0 &&
+        !await confirm(context,
+            title: l.lanesLostTitle,
+            message: l.lanesLostMessage(lost),
+            action: l.lanesLostAction,
+            icon: Icons.how_to_reg_outlined)) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _pending.add(p.id));
     try {
       await _notifier.setRegistrations(p.id, disciplineIds);
@@ -64,9 +85,10 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
 
   bool _hasResult(Participant p, Discipline d) => _results?.has(p.id, d.id) ?? false;
 
-  /// The server refuses to unregister such a swimmer.
+  /// The server refuses to unregister such a swimmer once the competition
+  /// runs; while setting up, it takes them out of the heat.
   bool _isLocked(Participant p, Discipline d) =>
-      (_heats?.isAssigned(p.id, d.id) ?? false) || _hasResult(p, d);
+      ((_heats?.isAssigned(p.id, d.id) ?? false) && widget.setup.competition.started) || _hasResult(p, d);
 
   @override
   Widget build(BuildContext context) {

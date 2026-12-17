@@ -10,12 +10,16 @@ import 'connection_status_chip.dart';
 
 /// One entry of the navigation sidebar.
 class SidebarEntry {
-  const SidebarEntry({required this.icon, required this.label, this.selected = false, required this.onTap});
+  const SidebarEntry({required this.icon, required this.label, this.selected = false, this.heading, required this.onTap});
 
   final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Set on the first entry of a group: the group's name, shown above it. The
+  /// icon-only sidebar draws a line between groups instead.
+  final String? heading;
 }
 
 /// The frame of every page that works on data: navigation sidebar on the
@@ -137,7 +141,18 @@ class _Sidebar extends StatelessWidget {
                           child: Divider(color: colors.divider),
                         ),
                       ],
-                      for (final entry in entries) _SidebarButton(entry: entry, compact: compact),
+                      for (final (i, entry) in entries.indexed) ...[
+                        if (entry.heading case final heading?)
+                          if (!compact)
+                            _SidebarHeading(heading, first: i == 0)
+                          // Above the first group there is a line already.
+                          else if (i > 0)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Space.xs),
+                              child: Divider(color: colors.divider),
+                            ),
+                        _SidebarButton(entry: entry, compact: compact),
+                      ],
                     ],
                   ),
                 ),
@@ -160,6 +175,27 @@ class _Sidebar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SidebarHeading extends StatelessWidget {
+  const _SidebarHeading(this.text, {required this.first});
+
+  final String text;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      // In line with the icons of the entries.
+      padding: EdgeInsets.fromLTRB(Space.m - Space.xs, first ? 0 : Space.m, Space.s, Space.s),
+      child: Semantics(
+        header: true,
+        child: Text(text,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: context.sidebarColors.muted)),
       ),
     );
   }
