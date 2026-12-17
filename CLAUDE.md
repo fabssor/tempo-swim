@@ -41,6 +41,9 @@ Next, in this order (see requirements §5):
      devices enter when they connect; only the host sees and changes the setup, other devices
      enter times; a screen of connected devices with their metadata, where the host can
      give a device setup rights (and take them back). Server-enforced; changes §3.
+   - Heats: make the drop targets of drag and drop visible (§5.23, `frontend-design`);
+     allow mixing age groups in a heat after a confirmation (§5.24, changes §4.6)
+   - Times: replace the scrolling running-order strip, e.g. badges again (§5.25)
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).

@@ -173,6 +173,10 @@ Settled in phases 1 and 4: letter spacing 0 on Barlow, every time in `TimeText`,
 
 Settled in phase 4: one running-order strip, the heat in the title, the category as subtitle, the input help under the table, and the field states of 6.2.
 
+Reopened (2026-12-18, §5.25): the owner finds the strip inconvenient because it scrolls and
+liked the earlier badges better. Rethink the heat navigation: badges again, or a better way
+that shows every heat without scrolling.
+
 ### 3.8 Start page
 
 - An icon in a circle, "Welcome to TEMPO", the acronym sentence with coloured initials
@@ -514,6 +518,10 @@ the left edge marks the current row; ▐n▌ is a lane tile.
 - The unassigned panel shrinks to one line while it is empty and opens when swimmers need a
   lane.
 - The remove-from-lane button stays visible (tablets have no hover), but muted.
+
+- Open (2026-12-18, §5.23): while dragging, it is hard to guess where a swimmer can be
+  dropped. Mark every possible target, highlight the one under the pointer, set apart places
+  it cannot go.
 
 ### 6.9 Start page
 

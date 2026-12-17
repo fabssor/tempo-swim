@@ -105,6 +105,8 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
 
 ### 4.6 Heats and lanes
 - Heats are formed **separately per category**; categories are never mixed in a heat.
+  **Planned change (2026-12-18, §5.24):** seeding stays per category, but the host may move
+  a swimmer by hand into a heat of another age group after a confirmation.
 - Default seeding is **random**. The host can reseed whenever needed.
 - The host can **adjust the assignment by hand**: move or swap swimmers, and put late
   registrations into free lanes.
@@ -217,6 +219,17 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
     its metadata (name, address, connected since, last activity, rights).
 22. **Setup rights for other devices:** on that screen the host can allow a device to
     change the setup too, and take that right back.
+23. **Visible drop targets in the heats:** drag and drop stays, but while a swimmer is
+    dragged, every place it can go to (free lane, occupied lane = swap, the unassigned
+    panel) is marked, the place under the pointer stands out, and places it cannot go to
+    look different. Designed with the `frontend-design` skill and ui-review §6.8.
+24. **Mixed age groups in a heat:** a swimmer can be moved by hand into a heat of another
+    age group, after a confirmation that names both age groups. Today a heat carries one
+    category (`age_group_index`, `gender`), and the server, the trimming of heats
+    (`pruneHeats`/`lanesLost`), the Times subtitle and the scoreboard rely on it.
+25. **Heat navigation on the Times page:** the owner finds the running-order strip
+    (scrolling) inconvenient and liked the earlier heat badges better. Rethink it: badges
+    again, or something better that shows every heat without scrolling.
 
 All connected clients see changes **live**.
 
