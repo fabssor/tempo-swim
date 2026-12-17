@@ -1,0 +1,77 @@
+# Development
+
+How to build, run and check Tempo. For how the pieces fit together, see
+[architecture.md](architecture.md).
+
+## Scripts (Linux)
+
+| Script | What it does |
+|---|---|
+| `scripts/build.sh` | Debug build of server and client (`server` / `client` to build only one) |
+| `scripts/build.sh --release` | Release builds, packaged into `dist/linux/` (`tempo_server` and `client/TEMPO`) |
+| `scripts/run.sh` | Builds the server and starts the client, which starts the server itself for "On this computer" (via `--dart-define=TEMPO_SERVER_BINARY`). `--release` builds and runs release builds. `--server-only [--port N] [--db file]` runs a standalone server instead |
+| `scripts/check.sh` | Every check before finishing work: server build without warnings, `tempo_tests`, `flutter analyze`, `flutter test`, and the integration tests against a temporary server. `--quick` skips the integration tests |
+| `scripts/clean.sh` | Removes build output: server build folders, Flutter build and `dist/` (`server` / `client` to clean only one). `--data` also deletes the local `tempo.db` after asking |
+| `protocol/generate_dart.sh` | Regenerates the Dart protobuf code |
+
+The scripts expect Flutter in `~/flutter/bin` or on the `PATH`. If the project folder
+was moved or renamed, they recreate the stale CMake build folder automatically.
+
+## Building on Linux
+
+Prerequisites (Ubuntu):
+
+```bash
+sudo apt install build-essential clang cmake ninja-build pkg-config git \
+  libgtk-3-dev libx11-dev libxi-dev liblzma-dev protobuf-compiler libprotobuf-dev \
+  libsqlite3-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev
+```
+
+Flutter: <https://docs.flutter.dev/get-started/install/linux>
+
+### Server
+
+Drogon is downloaded and built automatically on the first configure.
+
+```bash
+cd server
+cmake -S . -B build -G Ninja
+cmake --build build
+./build/tempo_tests                    # unit tests
+./build/tempo_server --port 8080 --db tempo.db
+```
+
+`tempo_server --help` lists all options.
+
+### Client
+
+```bash
+cd client
+flutter run -d linux                  # or: flutter build linux
+flutter test                          # unit and widget tests
+```
+
+Integration tests against a running server:
+
+```bash
+TEMPO_SERVER=localhost:8080 flutter test test/server_integration_test.dart
+```
+
+## Changing the protocol
+
+1. Edit the `.proto` files in `protocol/proto/tempo/v1/`.
+2. The server regenerates its C++ code automatically on the next build.
+3. Regenerate the Dart code (checked in, so client builds don't need `protoc`):
+
+   ```bash
+   dart pub global activate protoc_plugin   # once
+   ./protocol/generate_dart.sh
+   ```
+
+Only add fields with new numbers; never reuse or renumber existing ones.
+
+## Building on Windows
+
+Not set up yet. The client builds with `flutter build windows`. For the server the
+plan is CMake with protobuf and SQLite from vcpkg; Drogon is fetched by CMake as on
+Linux.

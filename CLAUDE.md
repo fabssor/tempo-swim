@@ -1,7 +1,8 @@
 # Tempo (swim competition software)
 
 Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) and
-[README.md](README.md) (build, run, API overview) first.
+[docs/development.md](docs/development.md) (build, run, scripts) and
+[docs/architecture.md](docs/architecture.md) (layout, API overview) first.
 
 ## Status (2026-12-18)
 
