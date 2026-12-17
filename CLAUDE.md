@@ -35,7 +35,7 @@ Next, in this order (see requirements §5):
 
 ```bash
 scripts/check.sh          # all checks below in one go (--quick: without integration tests)
-scripts/run.sh            # client (starts the server itself); scripts/build.sh [--release] to build only
+scripts/run.sh [--release] # client (starts the server itself); scripts/build.sh [--release] to build only
 
 # Server (from repo root). First configure downloads and builds Drogon (~2 min).
 cmake -S server -B server/build -G Ninja && cmake --build server/build

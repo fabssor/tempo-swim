@@ -82,7 +82,7 @@ crashes.
 |---|---|
 | `scripts/build.sh` | Debug build of server and client (`server` / `client` to build only one) |
 | `scripts/build.sh --release` | Release builds, packaged into `dist/linux/` (`tempo_server` and `client/TEMPO`) |
-| `scripts/run.sh` | Builds the server and starts the client, which starts the server itself for "On this computer" (via `--dart-define=TEMPO_SERVER_BINARY`). `--server-only [--port N] [--db file]` runs a standalone server instead |
+| `scripts/run.sh` | Builds the server and starts the client, which starts the server itself for "On this computer" (via `--dart-define=TEMPO_SERVER_BINARY`). `--release` builds and runs release builds. `--server-only [--port N] [--db file]` runs a standalone server instead |
 | `scripts/check.sh` | Every check before finishing work: server build without warnings, `tempo_tests`, `flutter analyze`, `flutter test`, and the integration tests against a temporary server. `--quick` skips the integration tests |
 | `scripts/clean.sh` | Removes build output: server build folders, Flutter build and `dist/` (`server` / `client` to clean only one). `--data` also deletes the local `tempo.db` after asking |
 | `protocol/generate_dart.sh` | Regenerates the Dart protobuf code |
