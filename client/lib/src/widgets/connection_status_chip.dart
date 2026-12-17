@@ -7,16 +7,28 @@ import '../l10n/l10n.dart';
 
 /// Shows whether live updates are flowing: a distinct icon and text per
 /// state, color only as an extra cue.
-class ConnectionStatusChip extends ConsumerWidget {
+class ConnectionStatusChip extends ConsumerStatefulWidget {
   const ConnectionStatusChip({super.key, this.compact = false});
 
   /// Icon only, with the state as tooltip.
   final bool compact;
 
+  @override
+  ConsumerState<ConnectionStatusChip> createState() => _ConnectionStatusChipState();
+}
+
+class _ConnectionStatusChipState extends ConsumerState<ConnectionStatusChip> {
+  ConnectionStatus? _last;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final status = ref.watch(connectionProvider.select((c) => c.status));
+  Widget build(BuildContext context) {
+    // Without a connection the page around the chip is closing (the data was
+    // closed or the server left): keep the last state for the moment it takes
+    // instead of flashing "Offline". "Offline" is for a lost event stream.
+    final current = ref.watch(connectionProvider.select((c) => c.isConnected ? c.status : null));
+    final status = current ?? _last ?? ConnectionStatus.disconnected;
+    _last = status;
+    final compact = widget.compact;
     final scheme = Theme.of(context).colorScheme;
     final colors = context.statusColors;
     final l = context.l10n;
