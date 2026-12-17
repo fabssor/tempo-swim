@@ -202,9 +202,11 @@ void main() {
 
   testWidgets('while the competition runs, the heats are fixed', (tester) async {
     final server = await pumpTab(tester, server: FakeServer()..heats = seeded(1), started: true);
-    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    expect(find.text('Locked while the competition runs.'), findsOneWidget);
+    // The actions stay in place, disabled.
     for (final label in ['Reseed', 'Add heat', 'Clear heats']) {
-      expect(find.text(label), findsNothing, reason: label);
+      final button = find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      expect(tester.widget<ButtonStyleButton>(button.first).onPressed, isNull, reason: label);
     }
     expect(find.byTooltip('Remove from heat'), findsNothing);
     expect(find.byType(Draggable<Int64>), findsNothing);

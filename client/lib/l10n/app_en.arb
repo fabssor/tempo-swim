@@ -663,7 +663,7 @@
   "registrationEmptyTitle": "Nothing to register yet",
   "registrationNeedDisciplines": "Add disciplines first, then register participants for them here.",
   "registrationNeedParticipants": "Add participants first, then register them for disciplines here.",
-  "registrationSubtitle": "{count, plural, =1{1 registration} other{{count} registrations}} · tick the disciplines each swimmer takes part in",
+  "registrationSubtitle": "{count, plural, =1{1 registration} other{{count} registrations}}",
   "@registrationSubtitle": {
     "placeholders": {
       "count": {
@@ -672,7 +672,6 @@
     }
   },
   "registrationSearchHint": "Search by name or club",
-  "registrationLockInfo": "Once the competition runs, swimmers with a lane or a time stay registered for that discipline.",
   "registrationParticipant": "Participant",
   "registrationAll": "All",
   "registrationAllFor": "All disciplines for {name}",
@@ -770,7 +769,7 @@
       }
     }
   },
-  "heatsSummary": "{count, plural, =1{1 heat} other{{count} heats}} · {lanes} lanes",
+  "heatsSummary": "{count, plural, =1{1 heat} other{{count} heats}} with {lanes} lanes",
   "@heatsSummary": {
     "placeholders": {
       "count": {

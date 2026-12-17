@@ -886,15 +886,11 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count registrations',
       one: '1 registration',
     );
-    return '$_temp0 · tick the disciplines each swimmer takes part in';
+    return '$_temp0';
   }
 
   @override
   String get registrationSearchHint => 'Search by name or club';
-
-  @override
-  String get registrationLockInfo =>
-      'Once the competition runs, swimmers with a lane or a time stay registered for that discipline.';
 
   @override
   String get registrationParticipant => 'Participant';
@@ -1087,7 +1083,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count heats',
       one: '1 heat',
     );
-    return '$_temp0 · $lanes lanes';
+    return '$_temp0 with $lanes lanes';
   }
 
   @override

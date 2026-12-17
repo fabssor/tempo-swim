@@ -899,15 +899,11 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Meldungen',
       one: '1 Meldung',
     );
-    return '$_temp0 · die Disziplinen ankreuzen, in denen jeder Schwimmer startet';
+    return '$_temp0';
   }
 
   @override
   String get registrationSearchHint => 'Nach Name oder Verein suchen';
-
-  @override
-  String get registrationLockInfo =>
-      'Sobald der Wettkampf läuft, bleiben Schwimmer mit Bahn oder Zeit für diese Disziplin gemeldet.';
 
   @override
   String get registrationParticipant => 'Teilnehmer';
@@ -1103,7 +1099,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Läufe',
       one: '1 Lauf',
     );
-    return '$_temp0 · $lanes Bahnen';
+    return '$_temp0 mit $lanes Bahnen';
   }
 
   @override

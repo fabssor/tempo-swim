@@ -1424,7 +1424,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 registration} other{{count} registrations}} · tick the disciplines each swimmer takes part in'**
+  /// **'{count, plural, =1{1 registration} other{{count} registrations}}'**
   String registrationSubtitle(int count);
 
   /// No description provided for @registrationSearchHint.
@@ -1432,12 +1432,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search by name or club'**
   String get registrationSearchHint;
-
-  /// No description provided for @registrationLockInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Once the competition runs, swimmers with a lane or a time stay registered for that discipline.'**
-  String get registrationLockInfo;
 
   /// No description provided for @registrationParticipant.
   ///
@@ -1754,7 +1748,7 @@ abstract class AppLocalizations {
   /// No description provided for @heatsSummary.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 heat} other{{count} heats}} · {lanes} lanes'**
+  /// **'{count, plural, =1{1 heat} other{{count} heats}} with {lanes} lanes'**
   String heatsSummary(int count, int lanes);
 
   /// No description provided for @heatsSeed.

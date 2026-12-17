@@ -17,6 +17,7 @@ import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../../widgets/swimmer_label.dart';
 import '../competition/competition_provider.dart';
+import '../competition/start_flow.dart';
 import '../participants/participants_provider.dart';
 import '../results/results_provider.dart';
 import 'heats_provider.dart';
@@ -38,6 +39,7 @@ class HeatsTab extends ConsumerStatefulWidget {
 class _HeatsTabState extends ConsumerState<HeatsTab> {
   static const _sidePanelWidth = 320.0;
   static const _wideLayout = 1000.0;
+  static const _twoHeats = 840.0;
 
   Int64? _disciplineId;
 
@@ -176,73 +178,85 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
     final selected = _selected;
     final selectedSwimmer = selected == null ? null : roster.participant(selected);
 
-    return Padding(
-      padding: pagePadding(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeader(l.tabHeats, subtitle: l.heatsSubtitle),
-          const SizedBox(height: Space.s),
-          DisciplineChips(
-            disciplines: widget.setup.disciplines,
-            selected: discipline.id,
-            // Checked: swimmers are assigned.
-            checked: (d) => all.of(d.id).any((h) => h.lanes.isNotEmpty),
-            onSelected: (id) => setState(() {
-              _disciplineId = id;
-              _selected = null;
-            }),
-          ),
-          const SizedBox(height: Space.m),
-          if (_locked) ...[
-            InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.setupLockedDetail),
-            const SizedBox(height: Space.s),
+    final theme = Theme.of(context);
+    final unassignedSwimmers_ = unassignedSwimmers(heats, registered);
+    final unassigned = _UnassignedPanel(
+      swimmers: unassignedSwimmers_,
+      competition: widget.setup.competition,
+      roster: roster,
+      selected: _selected,
+      onTap: _locked ? null : (id) => setState(() => _selected = _selected == id ? null : id),
+    );
+    return SectionPage(
+      title: l.tabHeats,
+      subtitle: heats.isEmpty ? null : l.heatsSummary(heats.length, discipline.laneCount),
+      actions: _actions(all, discipline, heats, registered, roster),
+      notice: _locked ? SetupLockLine(competitionId: widget.competitionId) : null,
+      child: Padding(
+        padding: pagePadding(context, top: Space.s),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DisciplineChips(
+              disciplines: widget.setup.disciplines,
+              selected: discipline.id,
+              // Checked: swimmers are assigned.
+              checked: (d) => all.of(d.id).any((h) => h.lanes.isNotEmpty),
+              onSelected: (id) => setState(() {
+                _disciplineId = id;
+                _selected = null;
+              }),
+            ),
+            // Instructions only while they can be followed.
+            if (!_locked && heats.isNotEmpty) ...[
+              const SizedBox(height: Space.s),
+              Text(l.heatsSubtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            ],
+            if (selectedSwimmer != null) ...[
+              const SizedBox(height: Space.s),
+              _selectionBanner(selectedSwimmer),
+            ],
+            const SizedBox(height: Space.m),
+            Expanded(
+              child: LayoutBuilder(builder: (context, constraints) {
+                final heatList = heats.isEmpty
+                    ? EmptyState(
+                        icon: Icons.shuffle,
+                        title: l.heatsEmptyTitle,
+                        message: l.heatsNotSeeded(registered.length),
+                      )
+                    : null;
+                // Empty, the panel is one line above the heats; with swimmers
+                // to place, it opens at the side.
+                if (unassignedSwimmers_.isNotEmpty && constraints.maxWidth >= _wideLayout) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: heatList ?? _heatList(discipline, heats, registered, roster)),
+                      const SizedBox(width: Space.m),
+                      SizedBox(width: _sidePanelWidth, child: SingleChildScrollView(child: unassigned)),
+                    ],
+                  );
+                }
+                if (unassignedSwimmers_.isEmpty) {
+                  return heatList ?? _heatList(discipline, heats, registered, roster, header: [unassigned, const SizedBox(height: Space.m)]);
+                }
+                return heatList ??
+                    _heatList(discipline, heats, registered, roster,
+                        footer: [const SizedBox(height: Space.m), unassigned]);
+              }),
+            ),
           ],
-          _toolbar(all, discipline, heats, registered, roster),
-          if (selectedSwimmer != null) ...[
-            const SizedBox(height: Space.s),
-            _selectionBanner(selectedSwimmer),
-          ],
-          const SizedBox(height: Space.m),
-          Expanded(
-            child: LayoutBuilder(builder: (context, constraints) {
-              final heatList = heats.isEmpty
-                  ? EmptyState(
-                      icon: Icons.shuffle,
-                      title: l.heatsEmptyTitle,
-                      message: l.heatsNotSeeded(registered.length),
-                    )
-                  : null;
-              final unassigned = _UnassignedPanel(
-                swimmers: unassignedSwimmers(heats, registered),
-                competition: widget.setup.competition,
-                roster: roster,
-                selected: _selected,
-                onTap: _locked ? null : (id) => setState(() => _selected = _selected == id ? null : id),
-              );
-              if (constraints.maxWidth >= _wideLayout) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: heatList ?? _heatList(discipline, heats, registered, roster)),
-                    const SizedBox(width: Space.m),
-                    SizedBox(width: _sidePanelWidth, child: SingleChildScrollView(child: unassigned)),
-                  ],
-                );
-              }
-              return heatList ??
-                  _heatList(discipline, heats, registered, roster,
-                      footer: [const SizedBox(height: Space.m), unassigned]);
-            }),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _toolbar(CompetitionHeats all, Discipline d, List<Heat> heats, List<Participant> registered, Roster roster) {
+  /// The page's actions: seeding first, then changing the heats. While
+  /// locked they stay where they are, disabled (ui-review 6.11).
+  List<Widget> _actions(CompetitionHeats all, Discipline d, List<Heat> heats, List<Participant> registered, Roster roster) {
     final l = context.l10n;
-    final theme = Theme.of(context);
     final competition = widget.setup.competition;
     final groupCount = competition.ageGroups.isEmpty ? 1 : competition.ageGroups.length;
     final categories = [
@@ -250,64 +264,59 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
         for (final gender in const [Gender.GENDER_FEMALE, Gender.GENDER_MALE])
           Category(i, competition.ageGroups.isEmpty ? AgeGroup() : competition.ageGroups[i], gender),
     ];
-
-    return Wrap(
-      spacing: Space.s,
-      runSpacing: Space.s,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (heats.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(right: Space.s),
-            child: Text(l.heatsSummary(heats.length, d.laneCount),
-                style: theme.textTheme.bodyMedium?.copyWith(fontFeatures: tabularFigures)),
-          ),
-        if (!_locked && heats.isEmpty)
-          FilledButton.icon(
-            onPressed: _busy || registered.isEmpty ? null : () => _seed(d, reseed: false),
-            icon: const Icon(Icons.shuffle),
-            label: BusyLabel(busy: _busy, label: l.heatsSeed),
-          )
-        else if (!_locked) ...[
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _seed(d, reseed: true),
-            icon: const Icon(Icons.shuffle),
-            label: BusyLabel(busy: _busy, label: l.heatsReseed),
-          ),
-          MenuAnchor(
-            builder: (context, controller, _) => OutlinedButton.icon(
-              onPressed: _busy ? null : () => controller.isOpen ? controller.close() : controller.open(),
-              icon: const Icon(Icons.add),
-              label: Text(l.heatsAddHeat),
-            ),
-            menuChildren: [
-              for (final c in categories)
-                MenuItemButton(
-                  onPressed: () => _save(d, addHeat(heats, c), registered),
-                  child: Text(c.label(l)),
-                ),
-            ],
-          ),
-        ],
+    final enabled = !_busy && !_locked;
+    if (heats.isEmpty) {
+      return [
         // Also offered on a discipline without heats: clears the others.
-        if (all.any && !_locked)
-          MenuAnchor(
-            builder: (context, controller, _) => TextButton.icon(
-              onPressed: _busy ? null : () => controller.isOpen ? controller.close() : controller.open(),
-              icon: const Icon(Icons.delete_outline),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [Text(l.heatsClear), const Icon(Icons.arrow_drop_down)],
-              ),
+        if (all.any) _clearMenu(all, d, heats, roster, enabled: enabled),
+        FilledButton.icon(
+          onPressed: !enabled || registered.isEmpty ? null : () => _seed(d, reseed: false),
+          icon: const Icon(Icons.shuffle),
+          label: BusyLabel(busy: _busy, label: l.heatsSeed),
+        ),
+      ];
+    }
+    return [
+      _clearMenu(all, d, heats, roster, enabled: enabled),
+      OutlinedButton.icon(
+        onPressed: enabled ? () => _seed(d, reseed: true) : null,
+        icon: const Icon(Icons.shuffle),
+        label: BusyLabel(busy: _busy, label: l.heatsReseed),
+      ),
+      MenuAnchor(
+        builder: (context, controller, _) => FilledButton.icon(
+          onPressed: enabled ? () => controller.isOpen ? controller.close() : controller.open() : null,
+          icon: const Icon(Icons.add),
+          label: Text(l.heatsAddHeat),
+        ),
+        menuChildren: [
+          for (final c in categories)
+            MenuItemButton(
+              onPressed: () => _save(d, addHeat(heats, c), registered),
+              child: Text(c.label(l)),
             ),
-            menuChildren: [
-              MenuItemButton(
-                onPressed: heats.isEmpty ? null : () => _clear(roster, d, heats),
-                child: Text(l.heatsClearThis),
-              ),
-              MenuItemButton(onPressed: () => _clearAll(roster, all), child: Text(l.heatsClearEvery)),
-            ],
-          ),
+        ],
+      ),
+    ];
+  }
+
+  Widget _clearMenu(CompetitionHeats all, Discipline d, List<Heat> heats, Roster roster, {required bool enabled}) {
+    final l = context.l10n;
+    return MenuAnchor(
+      builder: (context, controller, _) => TextButton.icon(
+        onPressed: enabled ? () => controller.isOpen ? controller.close() : controller.open() : null,
+        icon: const Icon(Icons.delete_outline),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [Text(l.heatsClear), const Icon(Icons.arrow_drop_down)],
+        ),
+      ),
+      menuChildren: [
+        MenuItemButton(
+          onPressed: heats.isEmpty ? null : () => _clear(roster, d, heats),
+          child: Text(l.heatsClearThis),
+        ),
+        MenuItemButton(onPressed: () => _clearAll(roster, all), child: Text(l.heatsClearEvery)),
       ],
     );
   }
@@ -333,7 +342,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
   }
 
   Widget _heatList(Discipline d, List<Heat> heats, List<Participant> registered, Roster roster,
-      {List<Widget> footer = const []}) {
+      {List<Widget> header = const [], List<Widget> footer = const []}) {
     final competition = widget.setup.competition;
     final selected = _selected;
     final selectedCategory = selected == null
@@ -351,42 +360,57 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
       return category != null && heatHasCategory(heat, category);
     }
 
-    return ListView(
-      children: [
-        for (var h = 0; h < heats.length; h++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.m),
-            child: _HeatCard(
-              heat: heats[h],
-              category: heatCategory(competition, heats[h]),
-              laneCount: d.laneCount,
-              roster: roster,
-              selected: selected,
-              isTarget: selectedCategory != null && heatHasCategory(heats[h], selectedCategory),
-              locked: _locked,
-              hasTime: (id) => _results?.has(id, d.id) ?? false,
-              accepts: (id) => fits(id, heats[h]),
-              onTapLane: (lane) {
-                final occupant = swimmerInLane(heats[h], lane);
-                if (selected != null && selected == occupant) {
-                  setState(() => _selected = null);
-                } else if (selected != null && fits(selected, heats[h])) {
-                  place(selected, h, lane);
-                } else if (occupant != null) {
-                  setState(() => _selected = occupant);
-                }
-              },
-              onDrop: (id, lane) => place(id, h, lane),
-              onRemove: (id) {
-                setState(() => _selected = null);
-                _save(d, removeSwimmer(heats, id), registered);
-              },
-              onDelete: heats[h].lanes.isEmpty && !_locked ? () => _save(d, removeHeat(heats, h), registered) : null,
+    Widget card(int h) => _HeatCard(
+          heat: heats[h],
+          category: heatCategory(competition, heats[h]),
+          laneCount: d.laneCount,
+          roster: roster,
+          selected: selected,
+          isTarget: selectedCategory != null && heatHasCategory(heats[h], selectedCategory),
+          locked: _locked,
+          hasTime: (id) => _results?.has(id, d.id) ?? false,
+          accepts: (id) => fits(id, heats[h]),
+          onTapLane: (lane) {
+            final occupant = swimmerInLane(heats[h], lane);
+            if (selected != null && selected == occupant) {
+              setState(() => _selected = null);
+            } else if (selected != null && fits(selected, heats[h])) {
+              place(selected, h, lane);
+            } else if (occupant != null) {
+              setState(() => _selected = occupant);
+            }
+          },
+          onDrop: (id, lane) => place(id, h, lane),
+          onRemove: (id) {
+            setState(() => _selected = null);
+            _save(d, removeSwimmer(heats, id), registered);
+          },
+          onDelete: heats[h].lanes.isEmpty && !_locked ? () => _save(d, removeHeat(heats, h), registered) : null,
+        );
+
+    // Two heats side by side where there is room.
+    return LayoutBuilder(builder: (context, box) {
+      final perRow = box.maxWidth >= _twoHeats ? 2 : 1;
+      return ListView(
+        children: [
+          ...header,
+          for (var h = 0; h < heats.length; h += perRow)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.m),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = h; i < h + perRow; i++) ...[
+                    if (i > h) const SizedBox(width: Space.m),
+                    Expanded(child: i < heats.length ? card(i) : const SizedBox()),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ...footer,
-      ],
-    );
+          ...footer,
+        ],
+      );
+    });
   }
 }
 
@@ -445,11 +469,11 @@ class _HeatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            color: scheme.surfaceContainerHigh,
-            padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.s, Space.s),
+            padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.s, Space.xs),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outlineVariant))),
             child: Row(
               children: [
-                Text(l.heatLabel(heat.number), style: theme.textTheme.titleMedium),
+                Text(l.heatLabel(heat.number), style: theme.textTheme.titleLarge),
                 const SizedBox(width: Space.m),
                 Expanded(
                   child: Text(category.label(l),
@@ -505,7 +529,7 @@ class _HeatCard extends StatelessWidget {
                 height: 48,
                 child: Row(
                   children: [
-                    SizedBox(width: 56, child: Center(child: LaneTile(lane))),
+                    SizedBox(width: 52, child: Center(child: LaneTile(lane, size: 28))),
                     Expanded(
                       child: occupant == null
                           ? Text(occupantId == null ? l.laneFree : '#$occupantId', style: muted)
@@ -519,8 +543,11 @@ class _HeatCard extends StatelessWidget {
                             ),
                     ),
                     if (occupantId != null && !locked && !hasTime(occupantId))
+                      // Visible (tablets have no hover), but quiet.
                       IconButton(
                         tooltip: l.heatsRemoveSwimmer,
+                        color: scheme.onSurfaceVariant,
+                        iconSize: 20,
                         icon: const Icon(Icons.remove_circle_outline),
                         onPressed: () => onRemove(occupantId),
                       ),
@@ -561,22 +588,36 @@ class _UnassignedPanel extends StatelessWidget {
     final l = context.l10n;
 
     final byCategory = groupByCategory(competition, swimmers);
+    final title = Text('${l.heatsUnassignedTitle} (${swimmers.length})', style: theme.textTheme.titleMedium);
 
+    // Nobody to place: one quiet line.
+    if (swimmers.isEmpty) {
+      return Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s + Space.xs),
+          child: Wrap(
+            spacing: Space.m,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              title,
+              Text(l.heatsUnassignedNone, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+            ],
+          ),
+        ),
+      );
+    }
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            color: scheme.surfaceContainerHigh,
             padding: const EdgeInsets.all(Space.m),
-            child: Text('${l.heatsUnassignedTitle} (${swimmers.length})', style: theme.textTheme.titleMedium),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: scheme.outlineVariant))),
+            child: title,
           ),
-          if (swimmers.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(Space.m),
-              child: Text(l.heatsUnassignedNone, style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            ),
           for (final MapEntry(key: category, value: group) in byCategory.entries) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.m, Space.xs),
