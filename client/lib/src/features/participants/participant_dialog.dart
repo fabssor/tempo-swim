@@ -189,6 +189,8 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
         width: 520,
         child: Form(
           key: _formKey,
+          // The buttons wait for a valid form, so say what is wrong while typing.
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

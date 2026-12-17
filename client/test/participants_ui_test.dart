@@ -56,6 +56,12 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
+    // An impossible birth year is named while typing; Add stays disabled.
+    await tester.enterText(field('Birth year'), '1890');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Birth year must be between'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Add')).onPressed, isNull);
+
     // Missing gender blocks saving: Add stays disabled, the hint says why.
     await tester.enterText(field('First name'), 'Ben');
     await tester.enterText(field('Last name'), 'Berg');
