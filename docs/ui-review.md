@@ -1,9 +1,11 @@
 # UI review and redesign plan
 
 Status: first review at the commit "Add --release to run.sh" (2026-12-17); second pass at
-`7006c6d` "Lock the whole setup once the competition is started" (2026-12-17). Nothing in this
-plan is implemented yet. Items marked **Owner decides** reverse a recorded decision: ask before
-building them.
+`7006c6d` "Lock the whole setup once the competition is started" (2026-12-17). Items marked
+**Owner decides** reverse a recorded decision: ask before building them (the owner's answers are
+in §8).
+
+Progress (section 10): phase 1 (colours and type) is built.
 
 Second pass, in short: the setup locking (§5.17) is done, so every setup page now has a locked
 state, and the age groups show swimmers per group. The lock is consistent in what it blocks but
@@ -549,14 +551,16 @@ What changed after checking the first ideas against the skill's list of generic 
 
 ## 8. Owner decides
 
-| Proposal | Reverses |
-|---|---|
-| Sidebar in Lane line blue | CLAUDE.md status: "dark indigo sidebar" |
-| Remove the acronym sentence from the start page, or move it to settings | commit 679e314 "Brand the app as TEMPO" |
-| Remove the top bar; competition name in the sidebar | current AppShell layout |
-| Rename "Execution" / "Durchführung" to "Competition day" / "Wettkampftag" | requirements §5.11 |
-| Delete a participant from the edit dialog instead of a bin on each row | current participants page |
-| Scoreboard alternates between latest results and next heats | new |
+Answered by the owner on 2026-12-17.
+
+| Proposal | Reverses | Decision |
+|---|---|---|
+| Sidebar in Lane line blue | CLAUDE.md status: "dark indigo sidebar" | yes |
+| Remove the acronym sentence from the start page, or move it to settings | commit 679e314 "Brand the app as TEMPO" | yes, removed |
+| Remove the top bar; competition name in the sidebar | current AppShell layout | yes |
+| Rename "Execution" / "Durchführung" to "Competition day" / "Wettkampftag" | requirements §5.11 | no: "Execution" stays |
+| Delete a participant from the edit dialog instead of a bin on each row | current participants page | yes |
+| Scoreboard alternates between latest results and next heats | new | yes |
 
 ## 9. Wording (EN / DE)
 

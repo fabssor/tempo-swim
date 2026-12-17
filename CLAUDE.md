@@ -7,8 +7,8 @@ Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) a
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
 age groups) end to end; competitions are edited and deleted from the list of competitions. Clubs, participants, registrations and import from a previous
-competition end to end. Navigation is a dark
-indigo sidebar (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
+competition end to end. Navigation is a sidebar in
+Lane line blue (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
 new sections are sidebar entries). Competition sections, in the sidebar groups Setup: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
 group) → Heats (random seeding per category, manual editing by drag and drop or tap; the
 setup is locked once the competition is started, requirements §4.5). Execution: "Start competition" on the Times page locks the

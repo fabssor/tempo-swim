@@ -12,6 +12,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/discipline_chips.dart';
+import '../../widgets/lane_tile.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../../widgets/swimmer_label.dart';
@@ -504,12 +505,7 @@ class _HeatCard extends StatelessWidget {
                 height: 48,
                 child: Row(
                   children: [
-                    SizedBox(
-                      width: 56,
-                      child: Text('$lane',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
-                    ),
+                    SizedBox(width: 56, child: Center(child: LaneTile(lane))),
                     Expanded(
                       child: occupant == null
                           ? Text(occupantId == null ? l.laneFree : '#$occupantId', style: muted)

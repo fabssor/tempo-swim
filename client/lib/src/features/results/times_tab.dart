@@ -16,6 +16,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/discipline_chips.dart';
+import '../../widgets/lane_tile.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../competition/competition_provider.dart';
@@ -474,9 +475,7 @@ class _TimesTabState extends ConsumerState<TimesTab> {
             children: [
               SizedBox(
                 width: 56,
-                child: Text(row.lane?.toString() ?? '',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
+                child: Center(child: row.lane == null ? null : LaneTile(row.lane!)),
               ),
               Expanded(
                 child: swimmer == null

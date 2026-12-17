@@ -120,7 +120,7 @@ class _Sidebar extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
                   children: [
-                    ExcludeSemantics(child: Icon(Icons.pool, size: 28, color: colors.accent)),
+                    ExcludeSemantics(child: Icon(Icons.pool, size: 28, color: colors.strong)),
                     if (!compact) ...[
                       const SizedBox(width: Space.s + Space.xs),
                       Text(context.l10n.appTitle, style: title),
@@ -218,14 +218,18 @@ class _SidebarButton extends StatelessWidget {
       label: compact ? entry.label : null,
       child: Material(
         color: highlighted ? colors.selected : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: entry.onTap,
           hoverColor: colors.hover,
           focusColor: colors.focus,
-          child: ConstrainedBox(
+          child: Container(
             constraints: const BoxConstraints(minHeight: 44),
+            // The yellow marker of "now": where this window is.
+            decoration: highlighted
+                ? BoxDecoration(border: Border(left: BorderSide(color: colors.marker, width: 4)))
+                : null,
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: compact ? 0 : Space.m - Space.xs),
               child: Row(

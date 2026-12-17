@@ -4,6 +4,7 @@ import '../../domain/results.dart';
 import '../../generated/tempo/v1/result.pb.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/time_text.dart';
 
 /// Input for one result. Saves on Enter and when the field loses focus; an
 /// emptied field clears the result. Call [ResultFieldState.commit] before the
@@ -151,7 +152,7 @@ class ResultFieldState extends State<ResultField> {
         controller: _controller,
         focusNode: _focusNode,
         textAlign: TextAlign.end,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures),
+        style: TimeText.style(context),
         decoration: InputDecoration(
           isDense: true,
           // A heat of 10 lanes has to fit on a laptop screen.

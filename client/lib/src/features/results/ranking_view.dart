@@ -6,6 +6,7 @@ import '../../domain/results.dart';
 import '../../generated/tempo/v1/participant.pb.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/time_text.dart';
 import '../competition/competition_provider.dart';
 import '../participants/participants_provider.dart';
 import 'results_provider.dart';
@@ -159,8 +160,7 @@ class RankingView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Space.m),
-            Text(value,
-                style: theme.textTheme.titleLarge?.copyWith(color: valueColor, fontFeatures: tabularFigures)),
+            TimeText(value, size: theme.textTheme.titleLarge!.fontSize!, color: valueColor),
             const SizedBox(width: Space.m),
           ],
         ),
