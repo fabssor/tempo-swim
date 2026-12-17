@@ -282,6 +282,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get competitionDeleteMenu => 'Delete competition…';
 
   @override
+  String get participantDeleteMenu => 'Delete swimmer…';
+
+  @override
   String get competitionFallbackTitle => 'Competition';
 
   @override
@@ -379,7 +382,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count disciplines',
       one: '1 discipline',
     );
-    return '$_temp0 in running order · drag to reorder';
+    return '$_temp0 in running order';
   }
 
   @override
@@ -1454,6 +1457,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get columnPlace => 'Place';
 
   @override
+  String get columnOrder => 'No.';
+
+  @override
   String get columnName => 'Name';
 
   @override
@@ -1470,6 +1476,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get columnTotal => 'Total';
+
+  @override
+  String get columnCategory => 'Category';
+
+  @override
+  String get columnDiscipline => 'Discipline';
+
+  @override
+  String get columnDisciplines => 'Disciplines';
+
+  @override
+  String get columnLanes => 'Lanes';
+
+  @override
+  String get columnRegistered => 'Registered';
+
+  @override
+  String get columnAgeGroup => 'Age group';
+
+  @override
+  String get columnFemale => 'Female';
+
+  @override
+  String get columnMale => 'Male';
+
+  @override
+  String get columnDate => 'Date';
+
+  @override
+  String get columnLocation => 'Location';
 
   @override
   String get scoreboardOpen => 'Scoreboard';

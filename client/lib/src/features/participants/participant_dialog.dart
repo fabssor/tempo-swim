@@ -44,6 +44,7 @@ class ParticipantDialog extends StatefulWidget {
     required this.clubs,
     required this.participants,
     required this.onSave,
+    this.onDelete,
   });
 
   final Participant? initial;
@@ -55,6 +56,9 @@ class ParticipantDialog extends StatefulWidget {
   final List<Participant> participants;
 
   final Future<bool> Function(ParticipantInput input) onSave;
+
+  /// Offers to delete the swimmer; called after the dialog has closed.
+  final VoidCallback? onDelete;
 
   @override
   State<ParticipantDialog> createState() => _ParticipantDialogState();
@@ -159,6 +163,14 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
     final refYear = referenceYear(widget.competition);
     final l = context.l10n;
 
+    final cancel = TextButton(
+      onPressed: _saving ? null : () => Navigator.of(context).pop(),
+      child: Text(_added.isEmpty ? l.actionCancel : l.actionDone),
+    );
+    final submit = FilledButton(
+      onPressed: _saving || _isDuplicate ? null : _submit,
+      child: BusyLabel(busy: _saving, label: _isNew ? l.actionAdd : l.actionSave),
+    );
     return AlertDialog(
       title: Text(_isNew ? l.participantAdd : l.participantEdit),
       scrollable: true,
@@ -294,19 +306,36 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: _saving ? null : () => Navigator.of(context).pop(),
-          child: Text(_added.isEmpty ? l.actionCancel : l.actionDone),
-        ),
-        if (_isNew)
-          OutlinedButton(
-            onPressed: _saving || _isDuplicate ? null : () => _submit(addAnother: true),
-            child: Text(l.participantSaveAndAdd),
-          ),
-        FilledButton(
-          onPressed: _saving || _isDuplicate ? null : _submit,
-          child: BusyLabel(busy: _saving, label: _isNew ? l.actionAdd : l.actionSave),
-        ),
+        if (widget.onDelete case final onDelete?)
+          // Destructive and rare: apart from the everyday buttons.
+          Row(
+            children: [
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                onPressed: _saving
+                    ? null
+                    : () {
+                        Navigator.of(context).pop();
+                        onDelete();
+                      },
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l.participantDeleteMenu),
+              ),
+              const Spacer(),
+              cancel,
+              const SizedBox(width: Space.s),
+              submit,
+            ],
+          )
+        else ...[
+          cancel,
+          if (_isNew)
+            OutlinedButton(
+              onPressed: _saving || _isDuplicate ? null : () => _submit(addAnother: true),
+              child: Text(l.participantSaveAndAdd),
+            ),
+          submit,
+        ],
       ],
     );
   }

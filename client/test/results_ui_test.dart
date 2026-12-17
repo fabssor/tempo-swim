@@ -378,14 +378,20 @@ void main() {
             competition: competition.deepCopy()..started = started, disciplines: [discipline]));
 
     await pump(tester, tab(started: false));
-    expect(find.text('The competition is running: the setup is locked'), findsNothing);
+    expect(find.text('Locked while the competition runs.'), findsNothing);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Add discipline')).onPressed, isNotNull);
-    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.edit_outlined)).onPressed, isNotNull);
+    expect(find.byTooltip('Drag to reorder'), findsOneWidget);
+    expect(find.byTooltip('More actions for 50 m Freestyle'), findsOneWidget);
 
+    // Locked: the add button stays where it is, the row controls are gone.
     await pump(tester, tab(started: true));
-    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    expect(find.text('Locked while the competition runs.'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Add discipline')).onPressed, isNull);
-    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.edit_outlined)).onPressed, isNull);
+    expect(find.byTooltip('Drag to reorder'), findsNothing);
+    expect(find.byTooltip('More actions for 50 m Freestyle'), findsNothing);
+    await tester.tap(find.text('50 m Freestyle'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('leaderboard, overall ranking and scoreboard', (tester) async {

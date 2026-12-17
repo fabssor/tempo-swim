@@ -563,6 +563,12 @@ abstract class AppLocalizations {
   /// **'Delete competition…'**
   String get competitionDeleteMenu;
 
+  /// No description provided for @participantDeleteMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete swimmer…'**
+  String get participantDeleteMenu;
+
   /// No description provided for @competitionFallbackTitle.
   ///
   /// In en, this message translates to:
@@ -722,7 +728,7 @@ abstract class AppLocalizations {
   /// No description provided for @disciplinesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 discipline} other{{count} disciplines}} in running order · drag to reorder'**
+  /// **'{count, plural, =1{1 discipline} other{{count} disciplines}} in running order'**
   String disciplinesSubtitle(int count);
 
   /// No description provided for @disciplinePosition.
@@ -2303,6 +2309,12 @@ abstract class AppLocalizations {
   /// **'Place'**
   String get columnPlace;
 
+  /// No description provided for @columnOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'No.'**
+  String get columnOrder;
+
   /// No description provided for @columnName.
   ///
   /// In en, this message translates to:
@@ -2338,6 +2350,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total'**
   String get columnTotal;
+
+  /// No description provided for @columnCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get columnCategory;
+
+  /// No description provided for @columnDiscipline.
+  ///
+  /// In en, this message translates to:
+  /// **'Discipline'**
+  String get columnDiscipline;
+
+  /// No description provided for @columnDisciplines.
+  ///
+  /// In en, this message translates to:
+  /// **'Disciplines'**
+  String get columnDisciplines;
+
+  /// No description provided for @columnLanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Lanes'**
+  String get columnLanes;
+
+  /// No description provided for @columnRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered'**
+  String get columnRegistered;
+
+  /// No description provided for @columnAgeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Age group'**
+  String get columnAgeGroup;
+
+  /// No description provided for @columnFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get columnFemale;
+
+  /// No description provided for @columnMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get columnMale;
+
+  /// No description provided for @columnDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get columnDate;
+
+  /// No description provided for @columnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get columnLocation;
 
   /// No description provided for @scoreboardOpen.
   ///

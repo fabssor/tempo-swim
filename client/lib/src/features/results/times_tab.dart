@@ -20,6 +20,7 @@ import '../../widgets/lane_tile.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../competition/competition_provider.dart';
+import '../competition/start_flow.dart';
 import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
 import 'result_field.dart';
@@ -160,25 +161,9 @@ class _TimesTabState extends ConsumerState<TimesTab> {
     await _save(d.id, p, (status: ResultStatus.RESULT_STATUS_DSQ, timeMs: 0), reason: reason);
   }
 
-  CompetitionNotifier get _competition => ref.read(competitionProvider(widget.competitionId).notifier);
 
-  Future<void> _setStarted({required bool started}) async {
-    final l = context.l10n;
-    final ok = await confirm(
-      context,
-      title: started ? l.startTitle : l.reopenTitle,
-      message: started ? l.startMessage : l.reopenMessage,
-      action: started ? l.startAction : l.reopenAction,
-      icon: started ? Icons.play_arrow_outlined : Icons.undo,
-      destructive: false,
-    );
-    if (!ok || !mounted) return;
-    try {
-      await _competition.setStarted(started: started);
-    } catch (e) {
-      if (mounted) showError(context, started ? l.errorStart : l.errorReopen, e);
-    }
-  }
+  Future<void> _setStarted({required bool started}) =>
+      setCompetitionStarted(context, ref, widget.competitionId, started: started);
 
   @override
   Widget build(BuildContext context) {

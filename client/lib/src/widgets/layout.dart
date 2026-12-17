@@ -73,11 +73,21 @@ class SectionHeader extends StatelessWidget {
 /// and the page's actions (the main one last, as a [FilledButton]), above the
 /// scrolling [child].
 class SectionPage extends StatelessWidget {
-  const SectionPage({super.key, required this.title, this.subtitle, this.actions = const [], required this.child});
+  const SectionPage({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actions = const [],
+    this.notice,
+    required this.child,
+  });
 
   final String title;
   final String? subtitle;
   final List<Widget> actions;
+
+  /// A line under the header, e.g. that the setup is locked.
+  final Widget? notice;
   final Widget child;
 
   @override
@@ -95,6 +105,11 @@ class SectionPage extends StatelessWidget {
             ),
           ),
         ),
+        if (notice != null)
+          Padding(
+            padding: pagePadding(context, top: Space.xs, bottom: Space.s),
+            child: ContentWidth(child: notice!),
+          ),
         Expanded(child: child),
       ],
     );

@@ -284,6 +284,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get competitionDeleteMenu => 'Wettkampf löschen…';
 
   @override
+  String get participantDeleteMenu => 'Schwimmer löschen…';
+
+  @override
   String get competitionFallbackTitle => 'Wettkampf';
 
   @override
@@ -384,7 +387,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Disziplinen',
       one: '1 Disziplin',
     );
-    return '$_temp0 in Wettkampffolge · zum Umsortieren ziehen';
+    return '$_temp0 in Wettkampffolge';
   }
 
   @override
@@ -1471,6 +1474,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get columnPlace => 'Platz';
 
   @override
+  String get columnOrder => 'Nr.';
+
+  @override
   String get columnName => 'Name';
 
   @override
@@ -1487,6 +1493,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get columnTotal => 'Gesamt';
+
+  @override
+  String get columnCategory => 'Wertungsklasse';
+
+  @override
+  String get columnDiscipline => 'Disziplin';
+
+  @override
+  String get columnDisciplines => 'Disziplinen';
+
+  @override
+  String get columnLanes => 'Bahnen';
+
+  @override
+  String get columnRegistered => 'Gemeldet';
+
+  @override
+  String get columnAgeGroup => 'Altersklasse';
+
+  @override
+  String get columnFemale => 'Weiblich';
+
+  @override
+  String get columnMale => 'Männlich';
+
+  @override
+  String get columnDate => 'Datum';
+
+  @override
+  String get columnLocation => 'Ort';
 
   @override
   String get scoreboardOpen => 'Anzeigetafel';

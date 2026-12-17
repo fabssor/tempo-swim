@@ -147,10 +147,18 @@ Future<RosterServer> pumpTab(WidgetTester tester,
 }
 
 /// Names of the participants listed, in order.
-List<String> listed(WidgetTester tester) => tester
-    .widgetList<ListTile>(find.byType(ListTile))
-    .map((tile) => (tile.title as Text).data!)
-    .toList();
+List<String> listed(WidgetTester tester) => [
+      for (final text in tester.widgetList<Text>(find.byType(Text)))
+        if (text.data case final name? when RegExp(r'^[A-Z][a-z]+, [A-Z][a-z]+$').hasMatch(name)) name,
+    ];
+
+/// Delete is in the edit dialog: opened with a click on the row.
+Future<void> askToDelete(WidgetTester tester, String name) async {
+  await tester.tap(find.text(name));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Delete swimmer…'));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   testWidgets('lists every swimmer with category, club and registrations', (tester) async {
@@ -161,7 +169,8 @@ void main() {
     expect(find.text('Female 10–11'), findsOneWidget);
     expect(find.text('Male, no age group'), findsOneWidget);
     expect(find.text('Sharks'), findsOneWidget);
-    expect(find.text('1 discipline'), findsOneWidget);
+    // The number of disciplines each is registered for.
+    expect(find.text('1'), findsOneWidget);
     expect(find.text('not registered'), findsNWidgets(2));
   });
 
@@ -208,7 +217,7 @@ void main() {
     ]);
     expect(server.writes[1], contains('"clubId":"${server.clubs.last.id}"'));
     expect(find.text('Dolphins'), findsOneWidget);
-    expect(find.text('2 disciplines'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
 
     // Without a change of registrations only the person is saved.
     server.writes.clear();
@@ -223,8 +232,7 @@ void main() {
 
   testWidgets('deleting asks first', (tester) async {
     final server = await pumpTab(tester);
-    await tester.tap(find.byTooltip('Delete Anna Adler'));
-    await tester.pumpAndSettle();
+    await askToDelete(tester, 'Adler, Anna');
     expect(find.text('Anna Adler will be removed from this competition together with one registration.'),
         findsOneWidget);
 
@@ -232,8 +240,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(server.writes, isEmpty);
 
-    await tester.tap(find.byTooltip('Delete Anna Adler'));
-    await tester.pumpAndSettle();
+    await askToDelete(tester, 'Adler, Anna');
     await tester.tap(find.text('Delete participant'));
     await tester.pumpAndSettle();
     expect(server.writes, ['DELETE participants/1']);
@@ -249,19 +256,19 @@ void main() {
 
   testWidgets('an empty, running competition says why nothing can be added', (tester) async {
     await pumpTab(tester, empty: true, started: true);
-    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    expect(find.text('Locked while the competition runs.'), findsWidgets);
+    expect(find.text('Back to setup'), findsOneWidget);
     expect(find.text('Add participant'), findsNothing);
   });
 
   testWidgets('while the competition runs, nothing can be changed', (tester) async {
     final server = await pumpTab(tester, started: true);
-    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    expect(find.text('Locked while the competition runs.'), findsOneWidget);
+    expect(find.text('Back to setup'), findsOneWidget);
     for (final label in ['Add participant', 'Import…', 'Clubs']) {
       final button = find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
       expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull, reason: label);
     }
-    final delete = find.ancestor(of: find.byTooltip('Delete Anna Adler'), matching: find.byType(IconButton));
-    expect(tester.widget<IconButton>(delete).onPressed, isNull);
     await tester.tap(find.text('Adler, Anna'));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
@@ -272,8 +279,7 @@ void main() {
     final server = await pumpTab(tester, results: [
       Result(competitionId: competitionId, disciplineId: Int64(10), participantId: Int64(1), timeMs: 30000),
     ]);
-    await tester.tap(find.byTooltip('Delete Anna Adler'));
-    await tester.pumpAndSettle();
+    await askToDelete(tester, 'Adler, Anna');
     expect(find.textContaining('Anna Adler has a time and cannot be deleted'), findsOneWidget);
     expect(server.writes, isEmpty);
 

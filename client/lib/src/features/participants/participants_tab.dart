@@ -9,7 +9,9 @@ import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/plain_table.dart';
 import '../competition/competition_provider.dart';
+import '../competition/start_flow.dart';
 import '../heats/heats_provider.dart';
 import '../results/results_provider.dart';
 import 'clubs_dialog.dart';
@@ -63,6 +65,7 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
             clubs: current.clubs,
             participants: current.participants,
             onSave: (input) => _save(context, current, input, initial),
+            onDelete: initial == null ? null : () => _delete(initial),
           );
         },
       ),
@@ -211,7 +214,11 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
     final locked = widget.setup.competition.started;
     if (roster.participants.isEmpty) {
       if (locked) {
-        return EmptyState(icon: Icons.person_add_alt, title: l.setupLockedTitle, message: l.setupLockedDetail);
+        return SectionPage(
+          title: l.tabParticipants,
+          notice: SetupLockLine(competitionId: widget.competitionId),
+          child: EmptyState(icon: Icons.person_add_alt, title: l.participantsEmptyTitle, message: l.setupLocked),
+        );
       }
       return EmptyState(
         icon: Icons.person_add_alt,
@@ -266,16 +273,10 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
           label: Text(l.participantAdd),
         ),
       ],
+      notice: locked ? SetupLockLine(competitionId: widget.competitionId) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (locked)
-            Padding(
-              padding: pagePadding(context, top: Space.s, bottom: 0),
-              child: ContentWidth(
-                child: InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.setupLockedDetail),
-              ),
-            ),
           Padding(
             padding: pagePadding(context, top: Space.s, bottom: Space.m),
             child: ContentWidth(
@@ -300,107 +301,67 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
             Padding(
               padding: const EdgeInsets.all(Space.l),
               child: Text(l.searchNoMatch(_search.text.trim()), textAlign: TextAlign.center),
-            ),
-          Expanded(
-            child: ListView.builder(
-              padding: pagePadding(context, top: 0),
-              itemCount: shown.length,
-              itemBuilder: (context, index) {
-                final p = shown[index];
-                return ContentWidth(
-                  key: ValueKey(p.id),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: Space.s),
-                    child: _ParticipantCard(
-                      participant: p,
-                      clubName: roster.club(p.clubId)?.name,
-                      category: categoryOf(widget.setup.competition, p),
-                      onEdit: locked ? null : () => _openDialog(roster, initial: p),
-                      onDelete: locked ? null : () => _delete(p),
-                    ),
+            )
+          else
+            Expanded(
+              child: SingleChildScrollView(
+                padding: pagePadding(context, top: 0),
+                child: ContentWidth(
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    clipBehavior: Clip.antiAlias,
+                    child: _table(roster, shown, locked),
                   ),
-                );
-              },
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
   }
-}
 
-class _ParticipantCard extends StatelessWidget {
-  const _ParticipantCard({
-    required this.participant,
-    required this.clubName,
-    required this.category,
-    required this.onEdit,
-    required this.onDelete,
-  });
-
-  final Participant participant;
-  final String? clubName;
-  final Category? category;
-  /// Null while the setup is locked.
-  final VoidCallback? onEdit;
-  final VoidCallback? onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
-    final p = participant;
-    final name = fullName(p);
-    final registered = p.disciplineIds.length;
+  /// Name, Born, Category, Club, Disciplines (ui-review 6.6). A click on a
+  /// row edits the swimmer; nothing reacts while the setup is locked.
+  Widget _table(Roster roster, List<Participant> shown, bool locked) {
     final l = context.l10n;
-
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        shape: const RoundedRectangleBorder(),
-        contentPadding: const EdgeInsets.only(left: Space.m, right: Space.s),
-        title: Text(participantName(p), style: theme.textTheme.titleMedium),
-        subtitle: Wrap(
-          spacing: Space.m,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text('${p.birthYear}', style: muted?.copyWith(fontFeatures: tabularFigures)),
-            if (category != null)
-              Text(category!.label(l), style: muted)
-            else
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.warning_amber_rounded, size: 16, color: context.statusColors.onWarningContainer),
-                  const SizedBox(width: Space.xs),
-                  Text(l.noAgeGroup(genderLabel(l, p.gender)), style: muted),
-                ],
-              ),
-            if (clubName != null)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ExcludeSemantics(child: Icon(Icons.shield_outlined, size: 16, color: scheme.onSurfaceVariant)),
-                  const SizedBox(width: Space.xs),
-                  Text(clubName!, style: muted),
-                ],
-              ),
-            Text(
-              registered == 0 ? l.notRegistered : l.disciplineCount(registered),
-              style: muted,
-            ),
-          ],
-        ),
-        onTap: onEdit,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(tooltip: l.editItem(name), icon: const Icon(Icons.edit_outlined), onPressed: onEdit),
-            IconButton(tooltip: l.deleteItem(name), icon: const Icon(Icons.delete_outline), onPressed: onDelete),
-          ],
-        ),
-      ),
+    final theme = Theme.of(context);
+    final detail = theme.textTheme.bodyMedium!.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabularFigures);
+    return PlainTable(
+      columns: [
+        PlainColumn(l.columnName, flex: 3, minWidth: 180),
+        PlainColumn(l.columnBorn, width: 72, end: true),
+        PlainColumn(l.columnCategory, flex: 2, minWidth: 140),
+        PlainColumn(l.columnClub, flex: 3, minWidth: 160),
+        PlainColumn(l.columnDisciplines, width: 96, end: true),
+      ],
+      rows: [
+        for (final p in shown)
+          PlainRow(
+            onTap: locked ? null : () => _openDialog(roster, initial: p),
+            [
+              Text(participantName(p),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge!.copyWith(fontWeight: FontWeight.w500)),
+              Text('${p.birthYear}', style: detail),
+              if (categoryOf(widget.setup.competition, p) case final category?)
+                Text(category.label(l), maxLines: 1, overflow: TextOverflow.ellipsis, style: detail)
+              else
+                Row(
+                  children: [
+                    Icon(Icons.warning_amber_rounded, size: 16, color: context.statusColors.onWarningContainer),
+                    const SizedBox(width: Space.xs),
+                    Flexible(
+                      child: Text(l.noAgeGroup(genderLabel(l, p.gender)),
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: detail),
+                    ),
+                  ],
+                ),
+              Text(roster.club(p.clubId)?.name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: detail),
+              Text(p.disciplineIds.isEmpty ? l.notRegistered : '${p.disciplineIds.length}', style: detail),
+            ],
+          ),
+      ],
     );
   }
 }

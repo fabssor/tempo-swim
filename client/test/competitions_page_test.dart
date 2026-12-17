@@ -100,11 +100,9 @@ void main() {
           Competition(id: Int64(3), name: 'Autumn meet', date: '2026-10-03'),
         ]));
     expect(find.text('3 on this server, newest first'), findsOneWidget);
-    final names = tester
-        .widgetList<ListTile>(find.byType(ListTile))
-        .map((tile) => (tile.title as Text).data)
-        .toList();
-    expect(names, ['Spring meet', 'Autumn meet', 'Undated meet']);
+    double y(String name) => tester.getTopLeft(find.text(name)).dy;
+    expect(y('Spring meet'), lessThan(y('Autumn meet')));
+    expect(y('Autumn meet'), lessThan(y('Undated meet')));
     expect(find.text('14 Mar 2027'), findsOneWidget);
     expect(find.text('City pool'), findsOneWidget);
     expect(find.text('No date'), findsOneWidget);
@@ -158,8 +156,11 @@ void main() {
     await pumpPage(tester, server);
 
     Future<void> askToDelete() async {
-      await tester.tap(find.descendant(
-          of: find.widgetWithText(ListTile, 'Spring meet'), matching: find.text('Edit competition')));
+      // The button in Spring meet's row.
+      final row = tester.getCenter(find.text('Spring meet')).dy;
+      final buttons = find.text('Edit competition').evaluate().toList();
+      await tester.tap(find.byElementPredicate((e) =>
+          buttons.contains(e) && (tester.getCenter(find.byElementPredicate((x) => x == e)).dy - row).abs() < 10));
       await tester.pumpAndSettle();
       await tester.tap(find.textContaining('Delete competition'));
       await tester.pumpAndSettle();

@@ -10,11 +10,13 @@ import '../../generated/tempo/v1/heat.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/plain_table.dart';
 import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
 import '../results/results_provider.dart';
 import 'age_group_editor.dart';
 import 'competition_provider.dart';
+import 'start_flow.dart';
 import '../../l10n/l10n.dart';
 
 /// Shows the age groups of a competition and switches to the editor.
@@ -100,6 +102,7 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
     final l = context.l10n;
     final gaps = ageGroupGaps(l, groups);
     final counts = participants.isEmpty ? null : countByAgeGroup(groups, participants, year);
+    final detail = theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant, fontFeatures: tabularFigures);
     final editButton = FilledButton.icon(
       onPressed: locked ? null : () => setState(() => _editing = true),
       icon: Icon(groups.isEmpty ? Icons.auto_awesome : Icons.edit_outlined),
@@ -110,6 +113,7 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
       title: l.ageGroupsTitle,
       subtitle: l.ageGroupsSubtitle,
       actions: [if (groups.isNotEmpty) editButton],
+      notice: locked ? SetupLockLine(competitionId: widget.competitionId) : null,
       child: ListView(
         padding: pagePadding(context, top: Space.s),
         children: [
@@ -117,10 +121,6 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (locked) ...[
-                  InlineMessage(l.ageGroupsLocked, kind: MessageKind.info, detail: l.ageGroupsLockedDetail),
-                  const SizedBox(height: Space.m),
-                ],
                 if (groups.isEmpty)
                   Card(
                     child: Padding(
@@ -141,23 +141,27 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
                   )
                 else
                   Card(
+                    margin: EdgeInsets.zero,
                     clipBehavior: Clip.antiAlias,
-                    child: Column(children: [
-                      for (var i = 0; i < groups.length; i++) ...[
-                        if (i > 0) const Divider(),
-                        ListTile(
-                          shape: const RoundedRectangleBorder(),
-                          leading: ExcludeSemantics(child: Icon(Icons.groups_outlined, color: scheme.primary)),
-                          title: Text(ageGroupLabel(l, groups[i]),
-                              style: theme.textTheme.titleMedium?.copyWith(fontFeatures: tabularFigures)),
-                          subtitle: Text(birthYearsLabel(l, groups[i], year),
-                              style: TextStyle(fontFeatures: tabularFigures, color: scheme.onSurfaceVariant)),
-                          trailing: counts == null
-                              ? null
-                              : AgeGroupCountLabel(female: counts.female[i], male: counts.male[i]),
-                        ),
+                    // Group, Born, Female, Male (ui-review 6.6).
+                    child: PlainTable(
+                      columns: [
+                        PlainColumn(l.columnAgeGroup, flex: 2, minWidth: 120),
+                        PlainColumn(l.columnBorn, flex: 3, minWidth: 180),
+                        PlainColumn(l.columnFemale, width: 88, end: true),
+                        PlainColumn(l.columnMale, width: 88, end: true),
                       ],
-                    ]),
+                      rows: [
+                        for (var i = 0; i < groups.length; i++)
+                          PlainRow([
+                            Text(ageGroupLabel(l, groups[i]),
+                                style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500, fontFeatures: tabularFigures)),
+                            Text(birthYearsLabel(l, groups[i], year), style: detail),
+                            Text(counts == null ? '' : '${counts.female[i]}', style: detail),
+                            Text(counts == null ? '' : '${counts.male[i]}', style: detail),
+                          ]),
+                      ],
+                    ),
                   ),
                 if (counts != null && counts.unassigned > 0) ...[
                   const SizedBox(height: Space.m),

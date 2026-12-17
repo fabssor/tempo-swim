@@ -10,12 +10,15 @@ import '../../generated/tempo/v1/participant.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/plain_table.dart';
+import '../../widgets/time_text.dart';
 import '../../domain/heats.dart';
 import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
 import '../results/results_provider.dart';
 import 'competition_provider.dart';
 import 'discipline_dialog.dart';
+import 'start_flow.dart';
 import '../../l10n/l10n.dart';
 
 /// Disciplines of a competition in running order; drag to reorder.
@@ -163,6 +166,14 @@ class DisciplinesTab extends ConsumerWidget {
     // Loaded for the checks before a change, without rebuilding the list.
     ref.listen(heatsProvider(competitionId), (_, _) {});
     ref.listen(resultsProvider(competitionId), (_, _) {});
+    final columns = [
+      PlainColumn(l.columnOrder, width: 40, end: true),
+      PlainColumn(l.columnDiscipline, flex: 3, minWidth: 180),
+      PlainColumn(l.columnLanes, width: 72, end: true),
+      PlainColumn(l.columnRegistered, width: 96, end: true),
+      // The menu and the drag handle; nothing while locked.
+      if (!locked) const PlainColumn('', width: 96, end: true),
+    ];
     return SectionPage(
       title: l.tabDisciplines,
       subtitle: l.disciplinesSubtitle(disciplines.length),
@@ -173,46 +184,55 @@ class DisciplinesTab extends ConsumerWidget {
           label: Text(l.disciplineAdd),
         ),
       ],
-      child: ReorderableListView.builder(
-        buildDefaultDragHandles: false,
-        header: locked
-            ? Padding(
-                padding: const EdgeInsets.only(bottom: Space.s),
-                child: ContentWidth(
-                  child: InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.disciplinesLockedDetail),
-                ),
-              )
-            : null,
+      notice: locked ? SetupLockLine(competitionId: competitionId) : null,
+      child: SingleChildScrollView(
         padding: pagePadding(context, top: Space.s),
-        itemCount: disciplines.length,
-        onReorderItem: (oldIndex, newIndex) => _move(context, ref, oldIndex, newIndex),
-        itemBuilder: (context, index) {
-          final d = disciplines[index];
-          final registered = registrationCount(participants, d.id);
-          return ContentWidth(
-            key: ValueKey(d.id),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: Space.s),
-              child: _DisciplineCard(
-                discipline: d,
-                registered: registered,
-                index: index,
-                count: disciplines.length,
-                locked: locked,
-                onEdit: () => _edit(context, ref, d, registered),
-                onDelete: () => _delete(context, ref, d, registered),
-                onMove: (to) => _move(context, ref, index, to),
-              ),
+        child: ContentWidth(
+          child: Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PlainTable.header(context, columns),
+                ReorderableListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  itemCount: disciplines.length,
+                  onReorderItem: (oldIndex, newIndex) => _move(context, ref, oldIndex, newIndex),
+                  itemBuilder: (context, index) {
+                    final d = disciplines[index];
+                    final registered = registrationCount(participants, d.id);
+                    return _DisciplineRow(
+                      key: ValueKey(d.id),
+                      columns: columns,
+                      discipline: d,
+                      registered: registered,
+                      index: index,
+                      count: disciplines.length,
+                      locked: locked,
+                      onEdit: () => _edit(context, ref, d, registered),
+                      onDelete: () => _delete(context, ref, d, registered),
+                      onMove: (to) => _move(context, ref, index, to),
+                    );
+                  },
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 }
 
-class _DisciplineCard extends StatelessWidget {
-  const _DisciplineCard({
+/// One discipline: its place in the running order, name, lanes and
+/// registrations (ui-review 6.6).
+class _DisciplineRow extends StatelessWidget {
+  const _DisciplineRow({
+    super.key,
+    required this.columns,
     required this.discipline,
     required this.registered,
     required this.index,
@@ -223,13 +243,13 @@ class _DisciplineCard extends StatelessWidget {
     required this.onMove,
   });
 
+  final List<PlainColumn> columns;
   final Discipline discipline;
-
   final int registered;
   final int index;
   final int count;
 
-  /// The competition runs: nothing can be changed.
+  /// The competition runs: nothing can be changed, and no control is drawn.
   final bool locked;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -242,47 +262,20 @@ class _DisciplineCard extends StatelessWidget {
     final d = discipline;
     final l = context.l10n;
     final name = disciplineName(l, d);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        shape: const RoundedRectangleBorder(),
-        contentPadding: const EdgeInsets.only(left: Space.m, right: Space.s),
-        leading: Semantics(
-          label: l.disciplinePosition(index + 1),
-          excludeSemantics: true,
-          child: CircleAvatar(
-            backgroundColor: scheme.primaryContainer,
-            foregroundColor: scheme.onPrimaryContainer,
-            child: Text('${index + 1}',
-                style: theme.textTheme.titleMedium?.copyWith(
-                    color: scheme.onPrimaryContainer, fontFeatures: tabularFigures)),
-          ),
-        ),
-        title: Text(name, style: theme.textTheme.titleMedium),
-        subtitle: Row(
-          children: [
-            ExcludeSemantics(child: Icon(Icons.view_week_outlined, size: 16, color: scheme.onSurfaceVariant)),
-            const SizedBox(width: Space.xs),
-            Text(l.disciplineLaneCount(d.laneCount),
-                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(width: Space.m),
-            ExcludeSemantics(
-                child: Icon(Icons.person_outline, size: 16, color: scheme.onSurfaceVariant)),
-            const SizedBox(width: Space.xs),
-            Text(l.disciplineRegistered(registered),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: scheme.onSurfaceVariant, fontFeatures: tabularFigures)),
-          ],
-        ),
-        onTap: locked ? null : onEdit,
-        trailing: Row(
+    final detail = theme.textTheme.bodyMedium!.copyWith(color: scheme.onSurfaceVariant, fontFeatures: tabularFigures);
+    final line = PlainTable.line(context, columns, last: index == count - 1, [
+      Semantics(
+        label: l.disciplinePosition(index + 1),
+        excludeSemantics: true,
+        child: Text('${index + 1}', style: TimeText.style(context, size: 18)),
+      ),
+      Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge!.copyWith(fontWeight: FontWeight.w500)),
+      Text('${d.laneCount}', style: detail),
+      Text('$registered', style: detail),
+      if (!locked)
+        Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
-              tooltip: l.editItem(name),
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: locked ? null : onEdit,
-            ),
             MenuAnchor(
               builder: (context, controller, _) => IconButton(
                 tooltip: l.moreActionsFor(name),
@@ -292,31 +285,30 @@ class _DisciplineCard extends StatelessWidget {
               menuChildren: [
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.arrow_upward),
-                  onPressed: !locked && index > 0 ? () => onMove(index - 1) : null,
+                  onPressed: index > 0 ? () => onMove(index - 1) : null,
                   child: Text(l.moveUp),
                 ),
                 MenuItemButton(
                   leadingIcon: const Icon(Icons.arrow_downward),
-                  onPressed: !locked && index < count - 1 ? () => onMove(index + 1) : null,
+                  onPressed: index < count - 1 ? () => onMove(index + 1) : null,
                   child: Text(l.moveDown),
                 ),
                 const Divider(),
                 MenuItemButton(
                   leadingIcon: Icon(Icons.delete_outline, color: scheme.error),
-                  onPressed: locked ? null : onDelete,
-                  child: Text(locked ? l.disciplineDeleteLocked : l.deleteEllipsis),
+                  onPressed: onDelete,
+                  child: Text(l.deleteEllipsis),
                 ),
               ],
             ),
             ReorderableDragStartListener(
-              enabled: !locked,
               index: index,
               child: Tooltip(
                 message: l.dragToReorder,
                 child: MouseRegion(
                   cursor: SystemMouseCursors.grab,
                   child: SizedBox.square(
-                    dimension: 48,
+                    dimension: 40,
                     child: Icon(Icons.drag_indicator, color: scheme.onSurfaceVariant),
                   ),
                 ),
@@ -324,7 +316,10 @@ class _DisciplineCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
+    ]);
+    return Material(
+      color: scheme.surfaceContainerLowest,
+      child: MergeSemantics(child: locked ? line : InkWell(onTap: onEdit, child: line)),
     );
   }
 }

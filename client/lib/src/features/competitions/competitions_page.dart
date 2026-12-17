@@ -9,6 +9,7 @@ import '../../widgets/app_shell.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/plain_table.dart';
 import '../competition/competition_page.dart';
 import 'competition_dialog.dart';
 import 'competitions_provider.dart';
@@ -66,6 +67,52 @@ class CompetitionsPage extends ConsumerWidget {
     }
   }
 
+  /// Name, Date, Location (ui-review 6.6). A click on a row opens the
+  /// competition; "Edit competition" stays a visible button (requirements §5.1).
+  Widget _table(BuildContext context, BuildContext pageContext, WidgetRef ref, List<Competition> list) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final detail = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return PlainTable(
+      rowHeight: 52,
+      columns: [
+        PlainColumn(l.columnName, flex: 3, minWidth: 200),
+        PlainColumn(l.columnDate, width: 150),
+        PlainColumn(l.columnLocation, flex: 2, minWidth: 140),
+        const PlainColumn('', flex: 2, minWidth: 160, end: true),
+      ],
+      rows: [
+        for (final c in list)
+          PlainRow(
+            merge: false,
+            onTap: () => Navigator.of(context).push(CompetitionPage.route(c.id)),
+            [
+              Text(c.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+              Text(c.date.isEmpty ? l.competitionNoDate : formatIsoDate(l, c.date), style: detail),
+              Text(c.location, maxLines: 1, overflow: TextOverflow.ellipsis, style: detail),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: TextButton.icon(
+                      onPressed: () => _edit(pageContext, ref, c),
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      label: Text(l.competitionEdit, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                  const SizedBox(width: Space.xs),
+                  ExcludeSemantics(child: Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant)),
+                ],
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The list builders below have their own context, which may be gone by
@@ -109,20 +156,9 @@ class CompetitionsPage extends ConsumerWidget {
               children: [
                 ContentWidth(
                   child: Card(
+                    margin: EdgeInsets.zero,
                     clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < list.length; i++) ...[
-                          if (i > 0) const Divider(),
-                          _CompetitionTile(
-                            key: ValueKey(list[i].id),
-                            competition: list[i],
-                            onOpen: () => Navigator.of(context).push(CompetitionPage.route(list[i].id)),
-                            onEdit: () => _edit(pageContext, ref, list[i]),
-                          ),
-                        ],
-                      ],
-                    ),
+                    child: _table(context, pageContext, ref, list),
                   ),
                 ),
               ],
@@ -130,74 +166,6 @@ class CompetitionsPage extends ConsumerWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _CompetitionTile extends StatelessWidget {
-  const _CompetitionTile({super.key, required this.competition, required this.onOpen, required this.onEdit});
-
-  final Competition competition;
-  final VoidCallback onOpen;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    final c = competition;
-    return ListTile(
-      shape: const RoundedRectangleBorder(),
-      contentPadding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.xs),
-      leading: ExcludeSemantics(
-        child: CircleAvatar(
-          backgroundColor: theme.colorScheme.secondaryContainer,
-          foregroundColor: theme.colorScheme.onSecondaryContainer,
-          child: const Icon(Icons.pool),
-        ),
-      ),
-      title: Text(c.name, style: theme.textTheme.titleMedium),
-      subtitle: Wrap(
-        spacing: Space.m,
-        children: [
-          _Meta(icon: Icons.event_outlined, text: c.date.isEmpty ? context.l10n.competitionNoDate : formatIsoDate(context.l10n, c.date), style: muted),
-          if (c.location.isNotEmpty) _Meta(icon: Icons.place_outlined, text: c.location, style: muted),
-        ],
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OutlinedButton.icon(
-            onPressed: onEdit,
-            icon: const Icon(Icons.edit_outlined),
-            label: Text(context.l10n.competitionEdit),
-          ),
-          const SizedBox(width: Space.m),
-          const Icon(Icons.chevron_right),
-        ],
-      ),
-      onTap: onOpen,
-    );
-  }
-}
-
-/// Small icon + text pair; the icon is decorative.
-class _Meta extends StatelessWidget {
-  const _Meta({required this.icon, required this.text, this.style});
-
-  final IconData icon;
-  final String text;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ExcludeSemantics(child: Icon(icon, size: 16, color: style?.color)),
-        const SizedBox(width: Space.xs),
-        Flexible(child: Text(text, style: style)),
-      ],
     );
   }
 }
