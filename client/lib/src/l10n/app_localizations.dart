@@ -155,6 +155,36 @@ abstract class AppLocalizations {
   /// **'Unknown stroke'**
   String get strokeUnknown;
 
+  /// No description provided for @strokeShortFreestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get strokeShortFreestyle;
+
+  /// No description provided for @strokeShortBackstroke.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get strokeShortBackstroke;
+
+  /// No description provided for @strokeShortBreaststroke.
+  ///
+  /// In en, this message translates to:
+  /// **'Breast'**
+  String get strokeShortBreaststroke;
+
+  /// No description provided for @strokeShortButterfly.
+  ///
+  /// In en, this message translates to:
+  /// **'Fly'**
+  String get strokeShortButterfly;
+
+  /// No description provided for @strokeShortMedley.
+  ///
+  /// In en, this message translates to:
+  /// **'IM'**
+  String get strokeShortMedley;
+
   /// Generated discipline name, e.g. 50 m Freestyle.
   ///
   /// In en, this message translates to:
@@ -2261,6 +2291,48 @@ abstract class AppLocalizations {
   /// **'No results yet'**
   String get resultsNone;
 
+  /// No description provided for @columnPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get columnPlace;
+
+  /// No description provided for @columnName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get columnName;
+
+  /// No description provided for @columnClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Club'**
+  String get columnClub;
+
+  /// No description provided for @columnBorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Born'**
+  String get columnBorn;
+
+  /// No description provided for @columnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get columnTime;
+
+  /// No description provided for @columnGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Gap'**
+  String get columnGap;
+
+  /// No description provided for @columnTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get columnTotal;
+
   /// No description provided for @scoreboardOpen.
   ///
   /// In en, this message translates to:
@@ -2344,6 +2416,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Exit full screen'**
   String get scoreboardExitFullScreen;
+
+  /// No description provided for @disciplineShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} {stroke}'**
+  String disciplineShort(int distance, String stroke);
 }
 
 class _AppLocalizationsDelegate

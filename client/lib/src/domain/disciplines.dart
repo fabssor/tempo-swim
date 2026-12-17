@@ -27,3 +27,15 @@ String strokeLabel(AppLocalizations l, Stroke stroke) => switch (stroke) {
 
 /// E.g. "50 m Freestyle".
 String disciplineName(AppLocalizations l, Discipline d) => l.disciplineName(d.distanceM, strokeLabel(l, d.stroke));
+
+/// E.g. "50 Free", for column headings.
+String disciplineShortName(AppLocalizations l, Discipline d) => l.disciplineShort(
+    d.distanceM,
+    switch (d.stroke) {
+      Stroke.STROKE_FREESTYLE => l.strokeShortFreestyle,
+      Stroke.STROKE_BACKSTROKE => l.strokeShortBackstroke,
+      Stroke.STROKE_BREASTSTROKE => l.strokeShortBreaststroke,
+      Stroke.STROKE_BUTTERFLY => l.strokeShortButterfly,
+      Stroke.STROKE_MEDLEY => l.strokeShortMedley,
+      _ => '?',
+    });

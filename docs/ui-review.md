@@ -5,8 +5,8 @@ Status: first review at the commit "Add --release to run.sh" (2026-12-17); secon
 **Owner decides** reverse a recorded decision: ask before building them (the owner's answers are
 in §8).
 
-Progress (section 10): phases 1 (colours and type) and 2 (scoreboard, gaps and running
-totals) are built.
+Progress (section 10): phases 1 (colours and type), 2 (scoreboard, gaps and running
+totals) and 3 (results tables) are built.
 
 Second pass, in short: the setup locking (§5.17) is done, so every setup page now has a locked
 state, and the age groups show swimmers per group. The lock is consistent in what it blocks but
@@ -75,6 +75,8 @@ Ordered by impact. Line numbers refer to `7006c6d`.
   hall flattens them into one.
 - Nothing says which heat just finished, and the "next heats" mode (§5.7) does not exist yet.
 
+Settled in phase 2: the scoreboard is rebuilt as in 6.3 and 6.4.
+
 ### 3.2 The palette is generic and split in two
 
 - [app_theme.dart:3-13](../client/lib/src/theme/app_theme.dart#L3-L13) says the theme was
@@ -117,11 +119,15 @@ and the overall results
 "0:43.95 · 0:59.24 · – · –". In the overall ranking the times of one discipline cannot be
 compared down a column.
 
+The results have columns since phase 3; the other joins go with phases 4 and 5.
+
 ### 3.5 Overall ranking: "incomplete" is the loudest word
 
 Every unranked row shows "incomplete" in the large condensed time style
 ([ranking_view.dart:98](../client/lib/src/features/results/ranking_view.dart#L98)). The running
 totals of requirements §4.8 replace it.
+
+Settled in phase 3: running totals marked "2 of 3", in groups (6.5).
 
 ### 3.6 Type tuning and the header stack
 

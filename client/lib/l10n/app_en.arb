@@ -16,6 +16,11 @@
   "strokeButterfly": "Butterfly",
   "strokeMedley": "Medley",
   "strokeUnknown": "Unknown stroke",
+  "strokeShortFreestyle": "Free",
+  "strokeShortBackstroke": "Back",
+  "strokeShortBreaststroke": "Breast",
+  "strokeShortButterfly": "Fly",
+  "strokeShortMedley": "IM",
   "disciplineName": "{distance} m {stroke}",
   "@disciplineName": {
     "description": "Generated discipline name, e.g. 50 m Freestyle.",
@@ -1087,6 +1092,13 @@
   "resultsOut": "DNS, DNF or DSQ",
   "resultsNoCategory": "No age group: not ranked",
   "resultsNone": "No results yet",
+  "columnPlace": "Place",
+  "columnName": "Name",
+  "columnClub": "Club",
+  "columnBorn": "Born",
+  "columnTime": "Time",
+  "columnGap": "Gap",
+  "columnTotal": "Total",
   "scoreboardOpen": "Scoreboard",
   "scoreboardFollow": "Latest results",
   "scoreboardAlternate": "Latest results and next heats",
@@ -1154,5 +1166,16 @@
     }
   },
   "scoreboardFullScreen": "Full screen",
-  "scoreboardExitFullScreen": "Exit full screen"
+  "scoreboardExitFullScreen": "Exit full screen",
+  "disciplineShort": "{distance} {stroke}",
+  "@disciplineShort": {
+    "placeholders": {
+      "distance": {
+        "type": "int"
+      },
+      "stroke": {
+        "type": "String"
+      }
+    }
+  }
 }

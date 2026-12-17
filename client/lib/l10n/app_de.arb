@@ -10,6 +10,11 @@
   "strokeButterfly": "Schmetterling",
   "strokeMedley": "Lagen",
   "strokeUnknown": "Unbekannte Lage",
+  "strokeShortFreestyle": "F",
+  "strokeShortBackstroke": "R",
+  "strokeShortBreaststroke": "B",
+  "strokeShortButterfly": "S",
+  "strokeShortMedley": "L",
   "disciplineName": "{distance} m {stroke}",
   "genderFemale": "Weiblich",
   "genderMale": "Männlich",
@@ -361,6 +366,13 @@
   "resultsOut": "DNS, DNF oder DSQ",
   "resultsNoCategory": "Keine Altersklasse: nicht gewertet",
   "resultsNone": "Noch keine Ergebnisse",
+  "columnPlace": "Platz",
+  "columnName": "Name",
+  "columnClub": "Verein",
+  "columnBorn": "Jahrgang",
+  "columnTime": "Zeit",
+  "columnGap": "Rückstand",
+  "columnTotal": "Gesamt",
   "scoreboardOpen": "Anzeigetafel",
   "scoreboardFollow": "Neueste Ergebnisse",
   "scoreboardAlternate": "Neueste Ergebnisse und nächste Läufe",
@@ -374,5 +386,6 @@
   "scoreboardClose": "Anzeigetafel schließen",
   "registrationHasResult": "{name} hat eine Zeit in {discipline} und bleibt gemeldet.",
   "scoreboardFullScreen": "Vollbild",
-  "scoreboardExitFullScreen": "Vollbild beenden"
+  "scoreboardExitFullScreen": "Vollbild beenden",
+  "disciplineShort": "{distance} {stroke}"
 }

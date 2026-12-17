@@ -41,6 +41,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get strokeUnknown => 'Unbekannte Lage';
 
   @override
+  String get strokeShortFreestyle => 'F';
+
+  @override
+  String get strokeShortBackstroke => 'R';
+
+  @override
+  String get strokeShortBreaststroke => 'B';
+
+  @override
+  String get strokeShortButterfly => 'S';
+
+  @override
+  String get strokeShortMedley => 'L';
+
+  @override
   String disciplineName(int distance, String stroke) {
     return '$distance m $stroke';
   }
@@ -1452,6 +1467,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resultsNone => 'Noch keine Ergebnisse';
 
   @override
+  String get columnPlace => 'Platz';
+
+  @override
+  String get columnName => 'Name';
+
+  @override
+  String get columnClub => 'Verein';
+
+  @override
+  String get columnBorn => 'Jahrgang';
+
+  @override
+  String get columnTime => 'Zeit';
+
+  @override
+  String get columnGap => 'Rückstand';
+
+  @override
+  String get columnTotal => 'Gesamt';
+
+  @override
   String get scoreboardOpen => 'Anzeigetafel';
 
   @override
@@ -1504,4 +1540,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get scoreboardExitFullScreen => 'Vollbild beenden';
+
+  @override
+  String disciplineShort(int distance, String stroke) {
+    return '$distance $stroke';
+  }
 }

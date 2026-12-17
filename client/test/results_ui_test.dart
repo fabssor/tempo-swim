@@ -403,12 +403,18 @@ void main() {
 
     double y(String name) => tester.getTopLeft(find.text('Test, $name')).dy;
     expect(y('Berta'), lessThan(y('Anna')));
+    // Anna is a second behind Berta.
+    expect(find.text('+1.00'), findsOneWidget);
     // Carla has no time yet: listed, without a rank.
     expect(find.text('–'), findsOneWidget);
 
     await tester.tap(find.text('Overall'));
     await tester.pumpAndSettle();
     expect(find.text('0:30.00'), findsWidgets);
+    expect(find.text('50 Free'), findsOneWidget);
+    // Carla, without a time, below the ranked swimmers in a group of her own.
+    expect(find.text('Missing 1 discipline'), findsOneWidget);
+    expect(y('Carla'), greaterThan(tester.getTopLeft(find.text('Missing 1 discipline')).dy));
 
     await tester.tap(find.text('Scoreboard'));
     await tester.pumpAndSettle();
