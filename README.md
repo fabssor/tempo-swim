@@ -148,3 +148,16 @@ Only add fields with new numbers; never reuse or renumber existing ones.
 Not set up yet. The client builds with `flutter build windows`. For the server the
 plan is CMake with protobuf and SQLite from vcpkg; Drogon is fetched by CMake as on
 Linux.
+
+## License
+
+Copyright (C) 2026 Fabian Sorkalla
+
+Tempo is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License, version 3 only (`AGPL-3.0-only`), as published by the
+Free Software Foundation. It is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See [LICENSE](LICENSE) for the full text.
+
+The Barlow fonts in `client/assets/fonts/` are licensed under the SIL Open Font License,
+Version 1.1 ([OFL.txt](client/assets/fonts/OFL.txt)).
