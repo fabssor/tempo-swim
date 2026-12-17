@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import 'messages.dart';
 import '../l10n/l10n.dart';
 
@@ -21,14 +22,28 @@ class AsyncValueView<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (value.value case final data?) return builder(data);
     if (value.error case final error?) {
+      final plain = describeError(context.l10n, error);
+      final details = plain.details;
       return EmptyState(
         icon: Icons.cloud_off_outlined,
         title: context.l10n.errorLoadData,
-        message: '$error',
-        action: FilledButton.icon(
-          onPressed: onRetry,
-          icon: const Icon(Icons.refresh),
-          label: Text(context.l10n.actionTryAgain),
+        message: plain.text,
+        action: Wrap(
+          spacing: Space.s,
+          runSpacing: Space.s,
+          alignment: WrapAlignment.center,
+          children: [
+            if (details != null)
+              TextButton(
+                onPressed: () => showErrorDetails(context, details),
+                child: Text(context.l10n.errorDetails),
+              ),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: Text(context.l10n.actionTryAgain),
+            ),
+          ],
         ),
       );
     }

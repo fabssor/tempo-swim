@@ -6,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../connection/local_server.dart';
 import '../../connection/server_connection.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/language_dropdown.dart';
 import '../../widgets/messages.dart';
+import '../../widgets/wordmark.dart';
 import 'start_settings.dart';
 import '../../l10n/l10n.dart';
 
@@ -33,6 +35,9 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
   bool _busy = false;
   String? _errorTitle;
   String? _error;
+
+  /// The technical text of [_error], behind "Details".
+  String? _errorDetails;
 
   /// The preset server is used once per app start; after a disconnect the
   /// page stays open.
@@ -81,6 +86,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     setState(() {
       _settings = next;
       _error = null;
+      _errorDetails = null;
       _errorTitle = null;
     });
     ref.read(startSettingsStoreProvider).save(next);
@@ -110,6 +116,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     setState(() {
       _busy = true;
       _error = null;
+      _errorDetails = null;
       _errorTitle = null;
     });
     try {
@@ -118,7 +125,14 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
       if (mounted) {
         setState(() {
           _errorTitle = errorTitle;
-          _error = e is LocalServerException ? _localServerError(e) : '$e';
+          if (e is LocalServerException) {
+            _error = _localServerError(e);
+            _errorDetails = e.detail;
+          } else {
+            final plain = describeError(context.l10n, e);
+            _error = plain.text;
+            _errorDetails = plain.details;
+          }
         });
       }
     } finally {
@@ -134,7 +148,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
       LocalServerProblem.startFailed => l.localStartFailed,
       LocalServerProblem.openFailed => l.localOpenFailed,
     };
-    return e.detail == null ? message : '$message\n${e.detail}';
+    return message;
   }
 
   Future<void> _openLocal() async {
@@ -175,34 +189,19 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     final lostError = ref.watch(connectionProvider.select((c) => c.error));
     final l = context.l10n;
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
+      body: Stack(
+        children: [
+          Center(
+            child: SingleChildScrollView(
           padding: const EdgeInsets.all(Space.l),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // --- Header ---
-                ExcludeSemantics(
-                  child: Center(
-                    child: CircleAvatar(
-                      radius: 32,
-                      backgroundColor: scheme.primaryContainer,
-                      child: Icon(Icons.pool, size: 32, color: scheme.onPrimaryContainer),
-                    ),
-                  ),
-                ),
+                // --- Header: the name, then what the page is for ---
+                const Center(child: Wordmark(size: 64)),
                 const SizedBox(height: Space.m),
-                Text(l.connectGreeting,
-                    textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
-                const SizedBox(height: Space.xs),
-                Text.rich(
-                  _acronym(l.connectAcronym),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
-                ),
-                const SizedBox(height: Space.s),
                 Text(
                   l.connectIntro,
                   textAlign: TextAlign.center,
@@ -245,28 +244,17 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
             ),
           ),
         ),
+          ),
+          // Before anything else, someone may need another language.
+          const Positioned(top: Space.m, right: Space.l, child: LanguageDropdown()),
+        ],
       ),
     );
   }
 
-  /// The sentence spelling out TEMPO, with each letter after a `*`
-  /// highlighted.
-  TextSpan _acronym(String text) {
-    final parts = text.split('*');
-    final initial = TextStyle(
-      fontWeight: FontWeight.bold,
-      color: Theme.of(context).colorScheme.primary,
-    );
-    return TextSpan(
-      children: [
-        TextSpan(text: parts.first),
-        for (final part in parts.skip(1)) ...[
-          TextSpan(text: part.substring(0, 1), style: initial),
-          TextSpan(text: part.substring(1)),
-        ],
-      ],
-    );
-  }
+  /// The last part of [path]: what the user named the folder.
+  static String _folderName(String path) =>
+      path.split(RegExp(r'[\\/]')).lastWhere((part) => part.isNotEmpty, orElse: () => path);
 
   Widget _buildLocal(ThemeData theme, StartSettings settings, String? lostError) {
     final available = ref.watch(serverBinaryProvider) != null;
@@ -290,31 +278,6 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
             detail: l.connectLocalUnavailableDetail,
           ),
         ] else ...[
-          InputDecorator(
-            decoration: InputDecoration(
-              labelText: l.connectDataFolder,
-              prefixIcon: const Icon(Icons.folder_outlined),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    folder ?? l.connectNotChosen,
-                    overflow: TextOverflow.ellipsis,
-                    style: folder == null
-                        ? theme.textTheme.bodyLarge
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant)
-                        : theme.textTheme.bodyLarge,
-                  ),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : _chooseFolder,
-                  child: Text(l.connectChoose),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: Space.s),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             controlAffinity: ListTileControlAffinity.leading,
@@ -325,21 +288,49 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
           ),
           if (_error != null || lostError != null) ...[
             const SizedBox(height: Space.m),
-            InlineMessage(_errorTitle ?? l.connectDataClosed, detail: _error ?? lostError),
+            // Closed on its own: what the server said last is a detail.
+            _error != null
+                ? InlineMessage(_errorTitle ?? l.connectOpenFailed, detail: _error, technical: _errorDetails)
+                : InlineMessage(l.connectDataClosed, technical: lostError),
           ],
           const SizedBox(height: Space.l),
-          FilledButton(
+          // Returning: open the folder of last time, named on the button.
+          FilledButton.icon(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
             onPressed: _busy ? null : _openLocal,
-            child: BusyLabel(
+            icon: Icon(folder == null ? Icons.create_new_folder_outlined : Icons.folder_open_outlined),
+            label: BusyLabel(
               busy: _busy,
               label: _busy
                   ? l.connectOpening
                   : folder == null
                       ? l.connectChooseAndOpen
-                      : l.connectOpen,
+                      : l.connectOpenFolder(_folderName(folder)),
             ),
           ),
+          if (folder != null) ...[
+            const SizedBox(height: Space.s),
+            Row(
+              children: [
+                Expanded(
+                  child: Tooltip(
+                    message: folder,
+                    child: Text(
+                      folder,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: Space.s),
+                TextButton(
+                  onPressed: _busy ? null : _chooseFolder,
+                  child: Text(l.connectChooseOther),
+                ),
+              ],
+            ),
+          ],
         ],
       ],
     );
@@ -398,7 +389,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
           ),
           if (_error != null) ...[
             const SizedBox(height: Space.m),
-            InlineMessage(_errorTitle ?? l.connectFailed, detail: _error),
+            InlineMessage(_errorTitle ?? l.connectFailed, detail: _error, technical: _errorDetails),
           ],
           const SizedBox(height: Space.l),
           FilledButton(

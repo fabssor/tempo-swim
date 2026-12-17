@@ -13,13 +13,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'Tempo';
 
   @override
-  String get connectGreeting => 'Willkommen bei TEMPO';
-
-  @override
-  String get connectAcronym =>
-      '*Teilnehmer erfassen, *Ergebnisse festhalten, *Meldungen verwalten, *Platzierungen ermitteln und die *Overall-Wertung sehen.';
-
-  @override
   String get dateFormat => 'd. MMMM y';
 
   @override
@@ -190,6 +183,35 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorLoadData => 'Die Daten konnten nicht geladen werden';
+
+  @override
+  String errorUnreachable(String address) {
+    return 'Der Server unter $address ist nicht erreichbar. Prüfe, ob er läuft und ob die Adresse stimmt.';
+  }
+
+  @override
+  String get errorOutdatedServer =>
+      'Der Server ist älter als diese App. Starte den Server neu oder aktualisiere ihn.';
+
+  @override
+  String get errorGone =>
+      'Das gibt es nicht mehr. Vielleicht wurde es auf einem anderen Gerät gelöscht.';
+
+  @override
+  String get errorRejected => 'Der Server hat die Änderung nicht angenommen.';
+
+  @override
+  String get errorServer =>
+      'Auf dem Server ist etwas schiefgegangen. Versuche es noch einmal; wenn es wieder passiert, starte den Server neu.';
+
+  @override
+  String get errorUnexpected => 'Etwas Unerwartetes ist schiefgegangen.';
+
+  @override
+  String get errorDetails => 'Details';
+
+  @override
+  String get errorDetailsTitle => 'Technische Details';
 
   @override
   String get connectionLive => 'Live';
@@ -407,16 +429,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String disciplineRegistered(int count) {
-    return '$count gemeldet';
-  }
-
-  @override
-  String editItem(String name) {
-    return '$name bearbeiten';
-  }
-
-  @override
   String moreActionsFor(String name) {
     return 'Weitere Aktionen für $name';
   }
@@ -426,9 +438,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moveDown => 'Nach unten';
-
-  @override
-  String get disciplineDeleteLocked => 'Gesperrt, solange der Wettkampf läuft';
 
   @override
   String get deleteEllipsis => 'Löschen…';
@@ -544,7 +553,7 @@ class AppLocalizationsDe extends AppLocalizations {
       other: '$count Klassen',
       one: '1 Klasse',
     );
-    return '$_temp0 · noch nicht gespeichert';
+    return '$_temp0, noch nicht gespeichert';
   }
 
   @override
@@ -577,7 +586,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ageGroupCounts(int female, int male) {
-    return '$female weiblich · $male männlich';
+    return '$female weiblich, $male männlich';
   }
 
   @override
@@ -839,10 +848,11 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       clubs,
       locale: localeName,
-      other: '$clubs Vereine',
-      one: '1 Verein',
+      other: ' aus $clubs Vereinen',
+      one: ' aus 1 Verein',
+      zero: '',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0$_temp1';
   }
 
   @override
@@ -863,17 +873,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notRegistered => 'nicht gemeldet';
-
-  @override
-  String disciplineCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Disziplinen',
-      one: '1 Disziplin',
-    );
-    return '$_temp0';
-  }
 
   @override
   String errorChangeRegistration(String name) {
@@ -969,13 +968,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für Daten auf diesem Computer wird die vollständige Desktop-Version benötigt. Mit einem Server verbinden geht trotzdem.';
 
   @override
-  String get connectDataFolder => 'Datenordner';
-
-  @override
-  String get connectNotChosen => 'Noch nicht gewählt';
-
-  @override
-  String get connectChoose => 'Auswählen…';
+  String get connectChooseOther => 'Anderen Ordner wählen…';
 
   @override
   String get connectShare => 'Anderen Geräten die Verbindung erlauben';
@@ -994,7 +987,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connectChooseAndOpen => 'Ordner wählen und öffnen';
 
   @override
-  String get connectOpen => 'Öffnen';
+  String connectOpenFolder(String folder) {
+    return '$folder öffnen';
+  }
 
   @override
   String get connectRemoteTitle => 'Server im Netzwerk';
@@ -1030,7 +1025,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get sidebarCloseLocal => 'Daten schließen';
+  String get sidebarCloseLocal => 'Datenordner schließen';
 
   @override
   String get sidebarSetup => 'Vorbereitung';
@@ -1210,18 +1205,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get ageGroupsLocked =>
-      'Die Altersklassen stehen fest, solange der Wettkampf läuft';
-
-  @override
-  String get ageGroupsLockedDetail =>
-      'Unter Zeiten kommst du zur Vorbereitung zurück; erfasste Zeiten bleiben erhalten.';
-
-  @override
   String get settingsTitle => 'Einstellungen';
 
   @override
   String get settingsLanguage => 'Sprache';
+
+  @override
+  String get languageSystem => 'Systemsprache';
 
   @override
   String get settingsAppearance => 'Darstellung';
@@ -1324,14 +1314,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch niemand ist gemeldet. Geh zurück zur Vorbereitung, um Disziplinen anzulegen und Schwimmer zu melden.';
 
   @override
-  String get setupLockedTitle =>
-      'Der Wettkampf läuft: Die Vorbereitung ist gesperrt';
-
-  @override
-  String get setupLockedDetail =>
-      'Unter Zeiten kommst du zur Vorbereitung zurück; erfasste Zeiten bleiben erhalten.';
-
-  @override
   String get setupLocked => 'Gesperrt, solange der Wettkampf läuft.';
 
   @override
@@ -1342,10 +1324,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get disciplineHasTimes =>
       'Die Disziplin hat Zeiten: Sie kann nicht gelöscht und Strecke und Lage können nicht geändert werden.';
-
-  @override
-  String get disciplinesLockedDetail =>
-      'Disziplinen können nicht hinzugefügt, geändert, gelöscht oder umsortiert werden. Unter Zeiten kommst du zur Vorbereitung zurück.';
 
   @override
   String get lanesLostTitle => 'Schwimmer aus ihren Läufen nehmen?';

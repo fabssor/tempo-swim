@@ -101,18 +101,6 @@ abstract class AppLocalizations {
   /// **'Tempo'**
   String get appTitle;
 
-  /// No description provided for @connectGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome to TEMPO'**
-  String get connectGreeting;
-
-  /// Sentence spelling out TEMPO; a * marks the letter to highlight.
-  ///
-  /// In en, this message translates to:
-  /// **'Track *Times, manage *Entries, run *Meets, award *Placings and see *Overall results.'**
-  String get connectAcronym;
-
   /// intl DateFormat pattern for dates, e.g. 17 May 2026.
   ///
   /// In en, this message translates to:
@@ -400,6 +388,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the data'**
   String get errorLoadData;
+
+  /// No description provided for @errorUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server at {address}. Check that it is running and that the address is correct.'**
+  String errorUnreachable(String address);
+
+  /// No description provided for @errorOutdatedServer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is older than this app. Restart or update the server.'**
+  String get errorOutdatedServer;
+
+  /// No description provided for @errorGone.
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer exists. Someone may have deleted it on another device.'**
+  String get errorGone;
+
+  /// No description provided for @errorRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept the change.'**
+  String get errorRejected;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on the server. Try again; if it keeps happening, restart the server.'**
+  String get errorServer;
+
+  /// No description provided for @errorUnexpected.
+  ///
+  /// In en, this message translates to:
+  /// **'Something unexpected went wrong.'**
+  String get errorUnexpected;
+
+  /// No description provided for @errorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get errorDetails;
+
+  /// No description provided for @errorDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get errorDetailsTitle;
 
   /// No description provided for @connectionLive.
   ///
@@ -743,18 +779,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 lane} other{{count} lanes}}'**
   String disciplineLaneCount(int count);
 
-  /// No description provided for @disciplineRegistered.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} registered'**
-  String disciplineRegistered(int count);
-
-  /// No description provided for @editItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit {name}'**
-  String editItem(String name);
-
   /// No description provided for @moreActionsFor.
   ///
   /// In en, this message translates to:
@@ -772,12 +796,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move down'**
   String get moveDown;
-
-  /// No description provided for @disciplineDeleteLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked while the competition is running'**
-  String get disciplineDeleteLocked;
 
   /// No description provided for @deleteEllipsis.
   ///
@@ -950,7 +968,7 @@ abstract class AppLocalizations {
   /// No description provided for @ageGroupsNotSaved.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 group} other{{count} groups}} · not saved yet'**
+  /// **'{count, plural, =1{1 group} other{{count} groups}}, not saved yet'**
   String ageGroupsNotSaved(int count);
 
   /// No description provided for @saving.
@@ -1004,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @ageGroupCounts.
   ///
   /// In en, this message translates to:
-  /// **'{female} female · {male} male'**
+  /// **'{female} female, {male} male'**
   String ageGroupCounts(int female, int male);
 
   /// No description provided for @clubName.
@@ -1358,7 +1376,7 @@ abstract class AppLocalizations {
   /// No description provided for @participantsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{participants, plural, =1{1 participant} other{{participants} participants}} · {clubs, plural, =1{1 club} other{{clubs} clubs}}'**
+  /// **'{participants, plural, =1{1 participant} other{{participants} participants}}{clubs, plural, =0{} =1{ from 1 club} other{ from {clubs} clubs}}'**
   String participantsSubtitle(int participants, int clubs);
 
   /// No description provided for @participantsSearchHint.
@@ -1390,12 +1408,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'not registered'**
   String get notRegistered;
-
-  /// No description provided for @disciplineCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 discipline} other{{count} disciplines}}'**
-  String disciplineCount(int count);
 
   /// No description provided for @errorChangeRegistration.
   ///
@@ -1541,23 +1553,11 @@ abstract class AppLocalizations {
   /// **'Keeping data on this computer needs the full desktop version. You can still connect to a server.'**
   String get connectLocalUnavailableDetail;
 
-  /// No description provided for @connectDataFolder.
+  /// No description provided for @connectChooseOther.
   ///
   /// In en, this message translates to:
-  /// **'Data folder'**
-  String get connectDataFolder;
-
-  /// No description provided for @connectNotChosen.
-  ///
-  /// In en, this message translates to:
-  /// **'Not chosen yet'**
-  String get connectNotChosen;
-
-  /// No description provided for @connectChoose.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose…'**
-  String get connectChoose;
+  /// **'Choose another folder…'**
+  String get connectChooseOther;
 
   /// No description provided for @connectShare.
   ///
@@ -1589,11 +1589,11 @@ abstract class AppLocalizations {
   /// **'Choose folder and open'**
   String get connectChooseAndOpen;
 
-  /// No description provided for @connectOpen.
+  /// No description provided for @connectOpenFolder.
   ///
   /// In en, this message translates to:
-  /// **'Open'**
-  String get connectOpen;
+  /// **'Open {folder}'**
+  String connectOpenFolder(String folder);
 
   /// No description provided for @connectRemoteTitle.
   ///
@@ -1658,7 +1658,7 @@ abstract class AppLocalizations {
   /// No description provided for @sidebarCloseLocal.
   ///
   /// In en, this message translates to:
-  /// **'Close data'**
+  /// **'Close data folder'**
   String get sidebarCloseLocal;
 
   /// No description provided for @sidebarSetup.
@@ -1913,18 +1913,6 @@ abstract class AppLocalizations {
   /// **'Heat {heat}: a swimmer belongs to another category'**
   String errorHeatCategory(int heat);
 
-  /// No description provided for @ageGroupsLocked.
-  ///
-  /// In en, this message translates to:
-  /// **'Age groups are fixed while the competition is running'**
-  String get ageGroupsLocked;
-
-  /// No description provided for @ageGroupsLockedDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Under Times you can go back to setup; entered times are kept.'**
-  String get ageGroupsLockedDetail;
-
   /// No description provided for @settingsTitle.
   ///
   /// In en, this message translates to:
@@ -1936,6 +1924,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get settingsLanguage;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System language'**
+  String get languageSystem;
 
   /// No description provided for @settingsAppearance.
   ///
@@ -2111,18 +2105,6 @@ abstract class AppLocalizations {
   /// **'Nobody is registered yet. Go back to setup to add disciplines and register swimmers.'**
   String get timesNoSwimmers;
 
-  /// No description provided for @setupLockedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The competition is running: the setup is locked'**
-  String get setupLockedTitle;
-
-  /// No description provided for @setupLockedDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Under Times you can go back to setup; entered times are kept.'**
-  String get setupLockedDetail;
-
   /// No description provided for @setupLocked.
   ///
   /// In en, this message translates to:
@@ -2140,12 +2122,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The discipline has times: it cannot be deleted, and its distance and stroke cannot change.'**
   String get disciplineHasTimes;
-
-  /// No description provided for @disciplinesLockedDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup.'**
-  String get disciplinesLockedDetail;
 
   /// No description provided for @lanesLostTitle.
   ///

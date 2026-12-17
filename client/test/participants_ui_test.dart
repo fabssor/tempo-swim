@@ -129,8 +129,8 @@ void main() {
         onCancel: () {},
       ),
     );
-    expect(find.text('1 female · 1 male'), findsOneWidget);
-    expect(find.text('1 female · 0 male'), findsOneWidget);
+    expect(find.text('1 female, 1 male'), findsOneWidget);
+    expect(find.text('1 female, 0 male'), findsOneWidget);
     expect(find.text('1 swimmer has no group'), findsOneWidget);
     expect(find.textContaining('Swimmers are 8–15 years old.'), findsOneWidget);
     // Generator fields start at the real range.

@@ -3,14 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/language_dropdown.dart';
 import 'app_settings.dart';
 
 /// Language and appearance of this client. Changes apply immediately.
 class SettingsDialog extends ConsumerWidget {
   const SettingsDialog({super.key});
-
-  /// Each language is named in itself, so that it can be found from any other.
-  static const _languageNames = {'de': 'Deutsch', 'en': 'English'};
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,23 +25,7 @@ class SettingsDialog extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, child: Text(l.settingsLanguage, style: heading)),
-              const SizedBox(height: Space.s),
-              SegmentedButton<String>(
-                segments: [
-                  // '' stands for the system language.
-                  ButtonSegment(value: '', label: Text(l.settingsSystem)),
-                  for (final locale in AppLocalizations.supportedLocales)
-                    ButtonSegment(
-                      value: locale.languageCode,
-                      label: Text(_languageNames[locale.languageCode] ?? locale.languageCode),
-                    ),
-                ],
-                selected: {settings.locale?.languageCode ?? ''},
-                showSelectedIcon: false,
-                onSelectionChanged: (s) =>
-                    notifier.setLocale(s.single.isEmpty ? null : Locale(s.single)),
-              ),
+              const LanguageDropdown(expanded: true),
               const SizedBox(height: Space.l),
               Semantics(header: true, child: Text(l.settingsAppearance, style: heading)),
               const SizedBox(height: Space.s),

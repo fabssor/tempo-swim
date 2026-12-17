@@ -16,17 +16,23 @@ class SwimmerLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final club = roster.club(participant.clubId)?.name;
+    final muted = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabularFigures);
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(participantName(participant), overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyLarge),
-        Text(
-          ['${participant.birthYear}', ?club].join(' · '),
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabularFigures),
+        // Year and club side by side, kept apart by space alone.
+        Row(
+          children: [
+            Text('${participant.birthYear}', style: muted),
+            if (club != null) ...[
+              const SizedBox(width: Space.s + Space.xs),
+              Flexible(child: Text(club, overflow: TextOverflow.ellipsis, style: muted)),
+            ],
+          ],
         ),
       ],
     );

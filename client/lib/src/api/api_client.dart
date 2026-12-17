@@ -12,13 +12,16 @@ import '../generated/tempo/v1/result.pb.dart';
 
 /// Error returned by the server (or a network failure).
 class ApiException implements Exception {
-  ApiException(this.message, {this.code = 'network', this.statusCode});
+  ApiException(this.message, {this.code = 'network', this.statusCode, this.address});
 
   /// The server's code (see ErrorResponse in api.proto), or one set by the
   /// client: "network" (no answer) or "unknown_endpoint" (outdated server).
   final String code;
   final String message;
   final int? statusCode;
+
+  /// The server's host and port, for messages about reaching it.
+  final String? address;
 
   @override
   String toString() => message;
@@ -196,7 +199,7 @@ class ApiClient {
     try {
       response = await http.Response.fromStream(await _http.send(request).timeout(_timeout));
     } catch (e) {
-      throw ApiException('Server not reachable ($baseUri): $e');
+      throw ApiException('Server not reachable ($baseUri): $e', address: baseUri.authority);
     }
 
     final text = utf8.decode(response.bodyBytes);

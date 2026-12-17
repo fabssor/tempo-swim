@@ -37,7 +37,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(en.settingsLanguage), findsOneWidget);
 
-    await tester.tap(find.text('Deutsch'));
+    // The dropdown in the dialog (the start page behind it has one too).
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.byType(DropdownButton<String>)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Deutsch').last);
     await tester.pumpAndSettle();
     expect(find.text('Sprache'), findsOneWidget);
     // Material's own texts follow too.

@@ -285,7 +285,7 @@ void main() {
       expect(find.text('1 already in this competition'), findsOneWidget);
       expect(tile(tester, 'Adler, Anna').value, isFalse);
       expect(tile(tester, 'Adler, Anna').onChanged, isNull);
-      expect(find.text('2015 · Female · Dolphins · already in this competition'), findsOneWidget);
+      expect(find.text('2015, Female, Dolphins\u2002already in this competition'), findsOneWidget);
       expect(tile(tester, 'Berg, Ben').value, isTrue);
 
       await tester.tap(find.text('Berg, Ben'));

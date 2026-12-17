@@ -1,17 +1,61 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../api/api_client.dart';
 import '../theme/app_theme.dart';
 import '../l10n/l10n.dart';
 
 enum MessageKind { info, warning, error }
 
+/// An error in plain words, in the UI language, with what to do; the
+/// technical text only for "Details" (requirements §5.13).
+typedef PlainError = ({String text, String? details});
+
+PlainError describeError(AppLocalizations l, Object error) {
+  // Already in plain words: the client's own rules.
+  if (error is String) return (text: error, details: null);
+  if (error is ApiException) {
+    final details = error.message;
+    return switch (error.code) {
+      'network' => (text: l.errorUnreachable(error.address ?? '?'), details: details),
+      'unknown_endpoint' => (text: l.errorOutdatedServer, details: details),
+      'not_found' => (text: l.errorGone, details: details),
+      // The server's rules speak plain English; elsewhere they are a detail.
+      'invalid_argument' || 'invalid_json' =>
+        l.localeName == 'en' ? (text: details, details: null) : (text: l.errorRejected, details: details),
+      _ => (text: l.errorServer, details: details),
+    };
+  }
+  return (text: l.errorUnexpected, details: '$error');
+}
+
+/// Shows the technical text of an error, selectable for a bug report.
+Future<void> showErrorDetails(BuildContext context, String details) => showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.errorDetailsTitle),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(child: SelectableText(details)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+          ),
+        ],
+      ),
+    );
+
 /// A short message shown next to the thing it is about. Color is always
 /// paired with an icon, so the meaning does not depend on color alone.
 class InlineMessage extends StatelessWidget {
-  const InlineMessage(this.text, {super.key, this.kind = MessageKind.error, this.detail});
+  const InlineMessage(this.text, {super.key, this.kind = MessageKind.error, this.detail, this.technical});
 
   final String text;
   final String? detail;
+
+  /// Shown only on request, behind "Details".
+  final String? technical;
   final MessageKind kind;
 
   @override
@@ -42,6 +86,17 @@ class InlineMessage extends StatelessWidget {
                   Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: foreground, fontWeight: FontWeight.w600)),
                   if (detail != null)
                     Text(detail!, style: theme.textTheme.bodyMedium?.copyWith(color: foreground)),
+                  if (technical != null)
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: foreground,
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () => showErrorDetails(context, technical!),
+                      child: Text(context.l10n.errorDetails),
+                    ),
                 ],
               ),
             ),
@@ -96,21 +151,31 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Shows an error from a user action as a snack bar with an icon.
+/// Shows an error from a user action as a snack bar with an icon: what
+/// failed and why, in plain words; the technical text behind "Details".
 void showError(BuildContext context, String action, Object error) {
   final scheme = Theme.of(context).colorScheme;
+  final plain = describeError(context.l10n, error);
+  final details = plain.details;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
       backgroundColor: scheme.errorContainer,
       showCloseIcon: true,
       closeIconColor: scheme.onErrorContainer,
+      action: details == null
+          ? null
+          : SnackBarAction(
+              label: context.l10n.errorDetails,
+              textColor: scheme.onErrorContainer,
+              onPressed: () => showErrorDetails(context, details),
+            ),
       content: Row(
         children: [
           Icon(Icons.error_outline, color: scheme.onErrorContainer),
           const SizedBox(width: Space.m),
           Expanded(
-            child: Text('$action. $error', style: TextStyle(color: scheme.onErrorContainer)),
+            child: Text('$action. ${plain.text}', style: TextStyle(color: scheme.onErrorContainer)),
           ),
         ],
       ),

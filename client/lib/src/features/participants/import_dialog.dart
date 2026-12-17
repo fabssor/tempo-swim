@@ -89,8 +89,14 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                 for (final c in sources)
                   DropdownMenuItem(
                     value: c.id,
-                    child: Text(
-                      c.date.isEmpty ? c.name : '${c.name} · ${formatIsoDate(l, c.date)}',
+                    child: Text.rich(
+                      TextSpan(text: c.name, children: [
+                        if (c.date.isNotEmpty)
+                          TextSpan(
+                            text: '\u2002${formatIsoDate(l, c.date)}',
+                            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          ),
+                      ]),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
@@ -172,13 +178,17 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                 dense: true,
                 value: !exists && !_excluded.contains(p.id),
                 title: Text(participantName(p)),
-                subtitle: Text(
-                  [
-                    '${p.birthYear}',
-                    genderLabel(l, p.gender),
-                    ?club,
-                    if (exists) l.importAlready,
-                  ].join(' · '),
+                subtitle: Text.rich(
+                  TextSpan(
+                    text: ['${p.birthYear}', genderLabel(l, p.gender), ?club].join(', '),
+                    children: [
+                      if (exists)
+                        TextSpan(
+                          text: '\u2002${l.importAlready}',
+                          style: TextStyle(color: Theme.of(context).colorScheme.primary),
+                        ),
+                    ],
+                  ),
                   style: muted?.copyWith(fontFeatures: tabularFigures),
                 ),
                 onChanged: _importing || exists

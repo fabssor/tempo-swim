@@ -13,13 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Tempo';
 
   @override
-  String get connectGreeting => 'Welcome to TEMPO';
-
-  @override
-  String get connectAcronym =>
-      'Track *Times, manage *Entries, run *Meets, award *Placings and see *Overall results.';
-
-  @override
   String get dateFormat => 'd MMM y';
 
   @override
@@ -191,6 +184,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorLoadData => 'Could not load the data';
+
+  @override
+  String errorUnreachable(String address) {
+    return 'Cannot reach the server at $address. Check that it is running and that the address is correct.';
+  }
+
+  @override
+  String get errorOutdatedServer =>
+      'The server is older than this app. Restart or update the server.';
+
+  @override
+  String get errorGone =>
+      'It no longer exists. Someone may have deleted it on another device.';
+
+  @override
+  String get errorRejected => 'The server did not accept the change.';
+
+  @override
+  String get errorServer =>
+      'Something went wrong on the server. Try again; if it keeps happening, restart the server.';
+
+  @override
+  String get errorUnexpected => 'Something unexpected went wrong.';
+
+  @override
+  String get errorDetails => 'Details';
+
+  @override
+  String get errorDetailsTitle => 'Technical details';
 
   @override
   String get connectionLive => 'Live';
@@ -402,16 +424,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String disciplineRegistered(int count) {
-    return '$count registered';
-  }
-
-  @override
-  String editItem(String name) {
-    return 'Edit $name';
-  }
-
-  @override
   String moreActionsFor(String name) {
     return 'More actions for $name';
   }
@@ -421,10 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveDown => 'Move down';
-
-  @override
-  String get disciplineDeleteLocked =>
-      'Locked while the competition is running';
 
   @override
   String get deleteEllipsis => 'Delete…';
@@ -537,7 +545,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$count groups',
       one: '1 group',
     );
-    return '$_temp0 · not saved yet';
+    return '$_temp0, not saved yet';
   }
 
   @override
@@ -570,7 +578,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String ageGroupCounts(int female, int male) {
-    return '$female female · $male male';
+    return '$female female, $male male';
   }
 
   @override
@@ -826,10 +834,11 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       clubs,
       locale: localeName,
-      other: '$clubs clubs',
-      one: '1 club',
+      other: ' from $clubs clubs',
+      one: ' from 1 club',
+      zero: '',
     );
-    return '$_temp0 · $_temp1';
+    return '$_temp0$_temp1';
   }
 
   @override
@@ -850,17 +859,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notRegistered => 'not registered';
-
-  @override
-  String disciplineCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count disciplines',
-      one: '1 discipline',
-    );
-    return '$_temp0';
-  }
 
   @override
   String errorChangeRegistration(String name) {
@@ -954,13 +952,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keeping data on this computer needs the full desktop version. You can still connect to a server.';
 
   @override
-  String get connectDataFolder => 'Data folder';
-
-  @override
-  String get connectNotChosen => 'Not chosen yet';
-
-  @override
-  String get connectChoose => 'Choose…';
+  String get connectChooseOther => 'Choose another folder…';
 
   @override
   String get connectShare => 'Allow other devices to connect';
@@ -979,7 +971,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectChooseAndOpen => 'Choose folder and open';
 
   @override
-  String get connectOpen => 'Open';
+  String connectOpenFolder(String folder) {
+    return 'Open $folder';
+  }
 
   @override
   String get connectRemoteTitle => 'Server on the network';
@@ -1015,7 +1009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sidebarCloseLocal => 'Close data';
+  String get sidebarCloseLocal => 'Close data folder';
 
   @override
   String get sidebarSetup => 'Setup';
@@ -1193,18 +1187,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ageGroupsLocked =>
-      'Age groups are fixed while the competition is running';
-
-  @override
-  String get ageGroupsLockedDetail =>
-      'Under Times you can go back to setup; entered times are kept.';
-
-  @override
   String get settingsTitle => 'Settings';
 
   @override
   String get settingsLanguage => 'Language';
+
+  @override
+  String get languageSystem => 'System language';
 
   @override
   String get settingsAppearance => 'Appearance';
@@ -1307,14 +1296,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nobody is registered yet. Go back to setup to add disciplines and register swimmers.';
 
   @override
-  String get setupLockedTitle =>
-      'The competition is running: the setup is locked';
-
-  @override
-  String get setupLockedDetail =>
-      'Under Times you can go back to setup; entered times are kept.';
-
-  @override
   String get setupLocked => 'Locked while the competition runs.';
 
   @override
@@ -1325,10 +1306,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get disciplineHasTimes =>
       'The discipline has times: it cannot be deleted, and its distance and stroke cannot change.';
-
-  @override
-  String get disciplinesLockedDetail =>
-      'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup.';
 
   @override
   String get lanesLostTitle => 'Take swimmers out of their heats?';

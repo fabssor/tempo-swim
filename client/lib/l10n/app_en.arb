@@ -1,11 +1,6 @@
 {
   "@@locale": "en",
   "appTitle": "Tempo",
-  "connectGreeting": "Welcome to TEMPO",
-  "connectAcronym": "Track *Times, manage *Entries, run *Meets, award *Placings and see *Overall results.",
-  "@connectAcronym": {
-    "description": "Sentence spelling out TEMPO; a * marks the letter to highlight."
-  },
   "dateFormat": "d MMM y",
   "@dateFormat": {
     "description": "intl DateFormat pattern for dates, e.g. 17 May 2026."
@@ -178,6 +173,21 @@
   "actionTryAgain": "Try again",
   "loading": "Loading",
   "errorLoadData": "Could not load the data",
+  "errorUnreachable": "Cannot reach the server at {address}. Check that it is running and that the address is correct.",
+  "@errorUnreachable": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "errorOutdatedServer": "The server is older than this app. Restart or update the server.",
+  "errorGone": "It no longer exists. Someone may have deleted it on another device.",
+  "errorRejected": "The server did not accept the change.",
+  "errorServer": "Something went wrong on the server. Try again; if it keeps happening, restart the server.",
+  "errorUnexpected": "Something unexpected went wrong.",
+  "errorDetails": "Details",
+  "errorDetailsTitle": "Technical details",
   "connectionLive": "Live",
   "connectionConnecting": "Connecting…",
   "connectionReconnecting": "Reconnecting…",
@@ -312,22 +322,6 @@
       }
     }
   },
-  "disciplineRegistered": "{count} registered",
-  "@disciplineRegistered": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "editItem": "Edit {name}",
-  "@editItem": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "moreActionsFor": "More actions for {name}",
   "@moreActionsFor": {
     "placeholders": {
@@ -338,7 +332,6 @@
   },
   "moveUp": "Move up",
   "moveDown": "Move down",
-  "disciplineDeleteLocked": "Locked while the competition is running",
   "deleteEllipsis": "Delete…",
   "dragToReorder": "Drag to reorder",
   "errorSaveAgeGroups": "Could not save the age groups",
@@ -391,7 +384,7 @@
   "ageGroupsDraftEmpty": "No groups: all swimmers compete in one open group per gender.",
   "ageGroupsAdd": "Add group",
   "ageGroupsFixToSave": "Fix the highlighted group to save.",
-  "ageGroupsNotSaved": "{count, plural, =1{1 group} other{{count} groups}} · not saved yet",
+  "ageGroupsNotSaved": "{count, plural, =1{1 group} other{{count} groups}}, not saved yet",
   "@ageGroupsNotSaved": {
     "placeholders": {
       "count": {
@@ -421,7 +414,7 @@
     }
   },
   "ageGroupNoSwimmers": "no swimmers",
-  "ageGroupCounts": "{female} female · {male} male",
+  "ageGroupCounts": "{female} female, {male} male",
   "@ageGroupCounts": {
     "placeholders": {
       "female": {
@@ -614,7 +607,7 @@
   "participantsEmptyTitle": "No participants yet",
   "participantsEmptyMessage": "Add swimmers one by one, or copy them from a previous competition.",
   "importEllipsis": "Import…",
-  "participantsSubtitle": "{participants, plural, =1{1 participant} other{{participants} participants}} · {clubs, plural, =1{1 club} other{{clubs} clubs}}",
+  "participantsSubtitle": "{participants, plural, =1{1 participant} other{{participants} participants}}{clubs, plural, =0{} =1{ from 1 club} other{ from {clubs} clubs}}",
   "@participantsSubtitle": {
     "placeholders": {
       "participants": {
@@ -644,14 +637,6 @@
     }
   },
   "notRegistered": "not registered",
-  "disciplineCount": "{count, plural, =1{1 discipline} other{{count} disciplines}}",
-  "@disciplineCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "errorChangeRegistration": "Could not change the registration of {name}",
   "@errorChangeRegistration": {
     "placeholders": {
@@ -704,15 +689,20 @@
   "connectLocalInfo": "All competitions are saved in one folder.",
   "connectLocalUnavailable": "Not available in this installation",
   "connectLocalUnavailableDetail": "Keeping data on this computer needs the full desktop version. You can still connect to a server.",
-  "connectDataFolder": "Data folder",
-  "connectNotChosen": "Not chosen yet",
-  "connectChoose": "Choose…",
+  "connectChooseOther": "Choose another folder…",
   "connectShare": "Allow other devices to connect",
   "connectShareDetail": "Other computers and tablets on the same network can view and enter data. When off, only this computer can open it.",
   "connectDataClosed": "The data was closed",
   "connectOpening": "Opening…",
   "connectChooseAndOpen": "Choose folder and open",
-  "connectOpen": "Open",
+  "connectOpenFolder": "Open {folder}",
+  "@connectOpenFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
   "connectRemoteTitle": "Server on the network",
   "connectRemoteInfo": "Use the address shown on the computer that holds the competition.",
   "connectHost": "Host or IP address",
@@ -730,7 +720,7 @@
       }
     }
   },
-  "sidebarCloseLocal": "Close data",
+  "sidebarCloseLocal": "Close data folder",
   "sidebarSetup": "Setup",
   "sidebarExecution": "Execution",
   "sidebarDisconnect": "Disconnect",
@@ -899,10 +889,9 @@
       }
     }
   },
-  "ageGroupsLocked": "Age groups are fixed while the competition is running",
-  "ageGroupsLockedDetail": "Under Times you can go back to setup; entered times are kept.",
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
+  "languageSystem": "System language",
   "settingsAppearance": "Appearance",
   "settingsSystem": "System",
   "settingsLight": "Light",
@@ -969,8 +958,6 @@
   "timesNotStartedTitle": "The competition has not started",
   "timesNotStartedMessage": "Start it to enter times. This locks the setup.",
   "timesNoSwimmers": "Nobody is registered yet. Go back to setup to add disciplines and register swimmers.",
-  "setupLockedTitle": "The competition is running: the setup is locked",
-  "setupLockedDetail": "Under Times you can go back to setup; entered times are kept.",
   "setupLocked": "Locked while the competition runs.",
   "timesKeptMessage": "Swimmers with a time stay registered, in their heats and in their category: {names}.",
   "@timesKeptMessage": {
@@ -981,7 +968,6 @@
     }
   },
   "disciplineHasTimes": "The discipline has times: it cannot be deleted, and its distance and stroke cannot change.",
-  "disciplinesLockedDetail": "Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup.",
   "lanesLostTitle": "Take swimmers out of their heats?",
   "lanesLostMessage": "{count, plural, =1{1 swimmer loses their lane} other{{count} swimmers lose their lanes}} in the heats because of this change. Place them again afterwards, or seed anew.",
   "@lanesLostMessage": {

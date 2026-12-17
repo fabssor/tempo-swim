@@ -38,7 +38,6 @@ void main() {
 
     expect(find.text('On this computer'), findsOneWidget);
     expect(find.text('Data on this computer'), findsOneWidget);
-    expect(find.text('Not chosen yet'), findsOneWidget);
     expect(find.text('Allow other devices to connect'), findsOneWidget);
     expect(find.text('Choose folder and open'), findsOneWidget);
     // No server address in the local mode.
@@ -49,8 +48,10 @@ void main() {
     final store = await pumpApp(tester,
         settings: const StartSettings(dataFolder: '/data/tempo', shareOnNetwork: true));
 
+    // The main action names the folder; the path is below it.
+    expect(find.text('Open tempo'), findsOneWidget);
     expect(find.text('/data/tempo'), findsOneWidget);
-    expect(find.text('Open'), findsOneWidget);
+    expect(find.text('Choose another folder…'), findsOneWidget);
 
     // Below the fold in the small test window.
     await tester.ensureVisible(find.text('Allow other devices to connect'));

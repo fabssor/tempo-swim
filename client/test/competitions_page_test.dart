@@ -112,9 +112,15 @@ void main() {
     // Without Riverpod's automatic retry, which would load again by itself.
     await pumpPage(tester, ListServer([Competition(id: Int64(1), name: 'Spring meet')], failures: 1),
         retry: (_, _) => null);
-    expect(find.text('ApiException'), findsNothing);
-    expect(find.text('disk I/O error'), findsOneWidget);
+    // In plain words; the server's own text only under Details (§5.13).
     expect(find.text('Could not load the data'), findsOneWidget);
+    expect(find.textContaining('Something went wrong on the server'), findsOneWidget);
+    expect(find.text('disk I/O error'), findsNothing);
+    await tester.tap(find.text('Details'));
+    await tester.pumpAndSettle();
+    expect(find.text('disk I/O error'), findsOneWidget);
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('Spring meet'), findsOneWidget);

@@ -163,7 +163,7 @@ Future<void> askToDelete(WidgetTester tester, String name) async {
 void main() {
   testWidgets('lists every swimmer with category, club and registrations', (tester) async {
     await pumpTab(tester);
-    expect(find.text('3 participants · 1 club'), findsOneWidget);
+    expect(find.text('3 participants from 1 club'), findsOneWidget);
     expect(listed(tester), ['Adler, Anna', 'Berg, Ben', 'Corn, Carla']);
     expect(find.text('Female ≤ 9'), findsOneWidget);
     expect(find.text('Female 10–11'), findsOneWidget);
