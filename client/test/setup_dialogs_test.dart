@@ -158,15 +158,17 @@ void main() {
       expect(find.textContaining('already exists'), findsNothing);
       expect(tester.widget<TextFormField>(lanes).controller!.text, '8');
 
+      // Said while typing; Add stays disabled (requirements §5.12).
       for (final invalid in ['0', '21']) {
         await tester.enterText(lanes, invalid);
-        await tester.tap(find.text('Add'));
         await tester.pumpAndSettle();
         expect(find.text('Enter a number from 1 to 20'), findsOneWidget);
+        expect(onPressed<FilledButton>(tester, 'Add'), isNull);
       }
       expect(results, isEmpty);
 
       await tester.enterText(lanes, '10');
+      await tester.pump();
       await tester.tap(find.text('Add'));
       await tester.pumpAndSettle();
       final input = results.single!;

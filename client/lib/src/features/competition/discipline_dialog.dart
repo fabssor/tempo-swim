@@ -50,8 +50,16 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
   bool get _isDuplicate => widget.existing.any((d) =>
       d.id != widget.initial?.id && d.distanceM == _distance && d.stroke == _stroke);
 
+  bool get _lanesValid {
+    final n = int.tryParse(_lanes.text);
+    return n != null && n >= 1 && n <= maxLaneCount;
+  }
+
+  /// Everything is valid: the main button is enabled (§5.12).
+  bool get _valid => _lanesValid && !_isDuplicate;
+
   void _submit() {
-    if (!_formKey.currentState!.validate() || _isDuplicate) return;
+    if (!_valid || !_formKey.currentState!.validate()) return;
     Navigator.of(context).pop(
         DisciplineInput(distanceM: _distance, stroke: _stroke, laneCount: int.parse(_lanes.text)));
   }
@@ -66,6 +74,7 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
         width: 400,
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,10 +106,8 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
                 ),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
-                validator: (v) {
-                  final n = int.tryParse(v ?? '');
-                  return (n == null || n < 1 || n > maxLaneCount) ? l.disciplineLanesError(maxLaneCount) : null;
-                },
+                validator: (_) => _lanesValid ? null : l.disciplineLanesError(maxLaneCount),
+                onChanged: (_) => setState(() {}),
                 onFieldSubmitted: (_) => _submit(),
               ),
               if (_isDuplicate) ...[
@@ -115,7 +122,7 @@ class _DisciplineDialogState extends State<DisciplineDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionCancel)),
         FilledButton(
-          onPressed: _isDuplicate ? null : _submit,
+          onPressed: _valid ? _submit : null,
           child: Text(widget.initial == null ? l.actionAdd : l.actionSave),
         ),
       ],

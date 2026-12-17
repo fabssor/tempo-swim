@@ -6,7 +6,8 @@ Status: first review at the commit "Add --release to run.sh" (2026-12-17); secon
 in §8).
 
 Progress (section 10): phases 1 (colours and type), 2 (scoreboard, gaps and running
-totals) and 3 (results tables) are built.
+totals), 3 (results tables) and 4 (frame, setup lists, Registration, Heats, Times, the
+locked treatment, disabled form buttons) are built. Phase 5 is open.
 
 Second pass, in short: the setup locking (§5.17) is done, so every setup page now has a locked
 state, and the age groups show swimmers per group. The lock is consistent in what it blocks but
@@ -109,6 +110,8 @@ Settled in phase 2: the scoreboard is rebuilt as in 6.3 and 6.4.
   ([messages.dart:76](../client/lib/src/widgets/messages.dart#L75-L81),
   [connect_page.dart:183](../client/lib/src/features/connect/connect_page.dart#L183)).
 
+Settled in phase 4: competitions, disciplines, participants and age groups are tables in one panel (`PlainTable`), without the repeated icons; heats are compact lane tables, two side by side. Empty states keep their icon.
+
 ### 3.4 Details joined with " · "
 
 Swimmer lines ("2018 · TSV Gütersloh"), the new age group counts ("6 female · 4 male"), subtitles ("4 disciplines in running order · drag to
@@ -162,6 +165,8 @@ Settled in phase 3: running totals marked "2 of 3", in groups (6.5).
 - DNS, DNF and DSQ work by typing or through the ⋮ menu. That is fine, but the DSQ reason is a
   small red text after the club.
 
+Settled in phase 4: one running-order strip, the heat in the title, the category as subtitle, the input help under the table, and the field states of 6.2.
+
 ### 3.8 Start page
 
 - An icon in a circle, "Welcome to TEMPO", the acronym sentence with coloured initials
@@ -207,6 +212,8 @@ not:
 
 The design for all of this is 6.11.
 
+Settled in phase 4: one lock line with "Back to setup" on every setup page (6.11), instructions hidden while locked, no dead controls (Disciplines without handles and menu, Participants opens nothing, Registration shows check marks), the Heats actions stay disabled in the header, `registrationLockInfo` is gone.
+
 ### 3.10 Layout inconsistencies
 
 - Heats and Registration do not use `SectionPage`
@@ -221,6 +228,8 @@ The design for all of this is 6.11.
   wide screens. The tri-state "All" column is drawn in the primary colour, which makes it the
   strongest element of the grid although it is the least important.
 
+Settled in phase 4: Heats and Registration are on `SectionPage`; the empty unassigned panel is one line; the Registration columns share the width, and "All" is neutral.
+
 ### 3.11 Participant dialog
 
 - "Add" is enabled while the form is empty (§5.12 is open;
@@ -228,6 +237,8 @@ The design for all of this is 6.11.
 - The gender switch is 40 px high, next to a 56 px birth year field.
 - The category hint is a tinted banner. The live category text that replaces it after input is
   good behaviour, but it would read better as a plain line.
+
+Settled in phase 4: Add and "Save and add another" stay disabled until the form is valid (also in the competition, discipline and connect forms); the gender switch is as tall as the field beside it; the category is a plain line. Delete moved into this dialog.
 
 ### 3.12 Sidebar footer
 
@@ -237,6 +248,8 @@ The design for all of this is 6.11.
 - On the competitions page the 248 px sidebar holds a single entry.
 - The footer first shows "Others connect on port 8080" and then the full address once it is
   known, so it grows by a line and pushes Settings up.
+
+Settled in phase 4: "Other devices" opens a panel with the address in large type; the competitions page shows the wordmark; the gear sits beside the Live chip, so the footer does not grow.
 
 ### 3.13 Error text
 

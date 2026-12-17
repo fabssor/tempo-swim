@@ -52,8 +52,11 @@ class _CompetitionDialogState extends State<CompetitionDialog> {
     if (picked != null) setState(() => _date = picked);
   }
 
+  /// Everything required is there: the main button is enabled (§5.12).
+  bool get _valid => _name.text.trim().isNotEmpty;
+
   void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_valid || !_formKey.currentState!.validate()) return;
     Navigator.of(context).pop(CompetitionInput(
       name: _name.text.trim(),
       date: _date == null ? '' : toIsoDate(_date!),
@@ -66,13 +69,14 @@ class _CompetitionDialogState extends State<CompetitionDialog> {
     final editing = widget.initial != null;
     final l = context.l10n;
     final cancel = TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l.actionCancel));
-    final submit = FilledButton(onPressed: _submit, child: Text(editing ? l.actionSave : l.actionCreate));
+    final submit = FilledButton(onPressed: _valid ? _submit : null, child: Text(editing ? l.actionSave : l.actionCreate));
     return AlertDialog(
       title: Text(editing ? l.competitionEdit : l.competitionNew),
       content: SizedBox(
         width: 420,
         child: Form(
           key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,6 +90,7 @@ class _CompetitionDialogState extends State<CompetitionDialog> {
                 ),
                 textInputAction: TextInputAction.next,
                 validator: (v) => (v == null || v.trim().isEmpty) ? l.competitionNameMissing : null,
+                onChanged: (_) => setState(() {}),
                 onFieldSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: Space.m),

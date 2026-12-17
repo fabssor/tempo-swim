@@ -152,6 +152,12 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     });
   }
 
+  /// Host and port are there and valid: Connect is enabled (§5.12).
+  bool get _remoteValid {
+    final port = int.tryParse(_port.text.trim());
+    return _host.text.trim().isNotEmpty && port != null && port >= 1 && port <= 65535;
+  }
+
   Future<void> _connect() async {
     if (_busy || !_formKey.currentState!.validate()) return;
     final host = _host.text.trim();
@@ -342,6 +348,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
   Widget _buildRemote(ThemeData theme) {
     final l = context.l10n;
     return Form(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -364,6 +371,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
             ),
             textInputAction: TextInputAction.next,
             validator: (v) => (v == null || v.trim().isEmpty) ? l.connectHostMissing : null,
+            onChanged: (_) => setState(() {}),
             onFieldSubmitted: (_) => _connect(),
           ),
           const SizedBox(height: Space.m),
@@ -385,6 +393,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                   ? l.connectPortInvalid
                   : null;
             },
+            onChanged: (_) => setState(() {}),
             onFieldSubmitted: (_) => _connect(),
           ),
           if (_error != null) ...[
@@ -394,7 +403,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
           const SizedBox(height: Space.l),
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            onPressed: _busy ? null : _connect,
+            onPressed: _busy || !_remoteValid ? null : _connect,
             child: BusyLabel(busy: _busy, label: _busy ? l.connectionConnecting : l.connectConnect),
           ),
         ],

@@ -56,18 +56,18 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    // Missing gender blocks saving.
+    // Missing gender blocks saving: Add stays disabled, the hint says why.
     await tester.enterText(field('First name'), 'Ben');
     await tester.enterText(field('Last name'), 'Berg');
     await tester.enterText(field('Birth year'), '2016');
-    await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
-    expect(find.text('Select a gender'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Add')).onPressed, isNull);
+    expect(find.text('The category follows from birth year and gender.'), findsOneWidget);
     expect(saved, isEmpty);
 
     await tester.tap(find.text('Male'));
     await tester.pumpAndSettle();
-    expect(find.text('Category: Male 10–11'), findsOneWidget);
+    expect(find.textContaining('Category: Male 10–11'), findsOneWidget);
 
     // A gap between the age groups warns.
     await tester.enterText(field('Birth year'), '2010');

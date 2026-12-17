@@ -81,7 +81,6 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
   /// Saved and closing: the live roster already contains the swimmer just
   /// saved, which must not show up as a duplicate of itself.
   bool _closing = false;
-  bool _showGenderError = false;
 
   /// Names of swimmers added while the dialog was open ("Save and add another").
   final _added = <String>[];
@@ -116,9 +115,22 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
 
   bool get _isNewClub => _clubName.isNotEmpty && !isDuplicateClub(widget.clubs, _clubName);
 
+  /// Everything required is there and valid: the main buttons are enabled
+  /// (§5.12). Enter in a field still shows what is missing.
+  bool get _valid {
+    final l = context.l10n;
+    final year = _year;
+    return validateName(l, _first.text, what: l.fieldFirstName) == null &&
+        validateName(l, _last.text, what: l.fieldLastName) == null &&
+        year != null &&
+        validateBirthYear(l, year) == null &&
+        _gender != null &&
+        (_clubName.isEmpty || validateName(l, _clubName, what: l.clubName) == null) &&
+        !_isDuplicate;
+  }
+
   Future<void> _submit({bool addAnother = false}) async {
     final formOk = _formKey.currentState!.validate();
-    setState(() => _showGenderError = _gender == null);
     if (!formOk || _gender == null || _isDuplicate || _saving) return;
 
     setState(() => _saving = true);
@@ -150,7 +162,6 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
       _last.clear();
       _birthYear.clear();
       _gender = null;
-      _showGenderError = false;
     });
     _firstFocus.requestFocus();
   }
@@ -168,7 +179,7 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
       child: Text(_added.isEmpty ? l.actionCancel : l.actionDone),
     );
     final submit = FilledButton(
-      onPressed: _saving || _isDuplicate ? null : _submit,
+      onPressed: _saving || !_valid ? null : _submit,
       child: BusyLabel(busy: _saving, label: _isNew ? l.actionAdd : l.actionSave),
     );
     return AlertDialog(
@@ -249,22 +260,18 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
                             selected: {?_gender},
                             emptySelectionAllowed: true,
                             showSelectedIcon: false,
+                            // As tall as the birth year field beside it: the
+                            // height follows from the padding (20 + 2 × 14).
+                            style: SegmentedButton.styleFrom(
+                              visualDensity: VisualDensity.standard,
+                              padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 14),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
                             onSelectionChanged: _saving
                                 ? null
-                                : (s) => setState(() {
-                                    _gender = s.firstOrNull;
-                                    _showGenderError = false;
-                                  }),
+                                : (s) => setState(() => _gender = s.firstOrNull),
                           ),
                         ),
-                        if (_showGenderError)
-                          Padding(
-                            padding: const EdgeInsets.only(top: Space.xs, left: Space.m),
-                            child: Text(
-                              l.errorGenderMissing,
-                              style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
-                            ),
-                          ),
                       ],
                     ),
                   ),
@@ -331,7 +338,7 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
           cancel,
           if (_isNew)
             OutlinedButton(
-              onPressed: _saving || _isDuplicate ? null : () => _submit(addAnother: true),
+              onPressed: _saving || !_valid ? null : () => _submit(addAnother: true),
               child: Text(l.participantSaveAndAdd),
             ),
           submit,
@@ -399,10 +406,14 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
     );
   }
 
+  /// The category as a plain line under the fields; a swimmer in no age
+  /// group is a warning.
   Widget _categoryInfo(int? year, int refYear) {
     final l = context.l10n;
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     if (year == null || validateBirthYear(l, year) != null || _gender == null) {
-      return InlineMessage(l.categoryHint, kind: MessageKind.info);
+      return Text(l.categoryHint, style: muted);
     }
     final age = refYear - year;
     final category = categoryOf(widget.competition, Participant(birthYear: year, gender: _gender));
@@ -413,6 +424,11 @@ class _ParticipantDialogState extends State<ParticipantDialog> {
         detail: l.categoryNoAgeGroupDetail,
       );
     }
-    return InlineMessage(l.categoryInfo(category.label(l)), kind: MessageKind.info, detail: l.categoryAge(age, refYear));
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: l.categoryInfo(category.label(l)), style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+        TextSpan(text: '\u2002${l.categoryAge(age, refYear)}', style: muted),
+      ]),
+    );
   }
 }

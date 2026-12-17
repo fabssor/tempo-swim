@@ -125,7 +125,10 @@ void main() {
     await pumpPage(tester, server);
     await tester.tap(find.text('New competition'));
     await tester.pumpAndSettle();
+    // Create is enabled once there is a name.
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Create')).onPressed, isNull);
     await tester.enterText(find.widgetWithText(TextFormField, 'Name'), '  Winter meet ');
+    await tester.pump();
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
 
