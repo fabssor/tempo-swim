@@ -19,12 +19,24 @@ ranked on the client in `domain/results.dart`; scoreboard view). A swimmer with 
 cannot be deleted or unregistered from that discipline. Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
 
+Known gap: the locking after the start is not complete. Only disciplines, age groups,
+the year of the date, reseeding and clearing heats are locked; participants,
+registrations, heats, clubs and imports can still be changed. Decided rule (requirements
+§5 item 17): started = the whole setup locked; only "Back to setup" unlocks it (also with
+times), and then times cannot be entered; swimmers with a time can never be removed in
+the setup, new swimmers and those without a time stay editable. Server
+(`detail::requireSetup`) and client.
+
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements 4.8 and §5:
    - time gaps and running totals in the rankings (Results page and scoreboard), next
      heats on the scoreboard
    - form buttons disabled until the form
      is valid; plain error messages
+   - confirm in the competition dialog when a changed date (year) would remove lanes
+     (client `lanesLost`; the server trims the heats before the start and rejects the
+     change after it)
+   - complete the locking (known gap above, requirements §5 item 17)
    - closing the hosting app asks first while other devices are connected
    - language dropdown with flags, also on the start page
 2. Multi-device integration test (requirements §7, Testing).

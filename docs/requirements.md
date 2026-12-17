@@ -187,6 +187,25 @@ been entered. *(all enforced by the server, in the transaction of the change)*
     - **Dropdown with flags** (System, English with the British flag, Deutsch with the
       German flag) in the settings and also on the start page. The flags are images:
       Windows shows flag emoji as two letters.
+16. **Date change in the competition dialog:** changing the date so that the year changes
+    changes every swimmer's age and so possibly their category. Before the start the dialog
+    first says how many swimmers would lose their lane and asks for confirmation, like the
+    age group and registration changes do (the server trims the heats in the same write).
+    After the start the dialog does not allow a changed year (the server rejects it).
+17. **Complete the locking (decided 2026-12-17, replaces the rules in §4.5 when done):**
+    today only part of the setup is locked after the start (disciplines, age groups, the
+    year of the date, reseeding and clearing heats); participants, registrations, heats,
+    clubs and imports can still be changed. New rule:
+    - **Started:** everything in the setup is locked, on the server and the client.
+    - Only an explicit button (**Back to setup**) unlocks the setup again, also when times
+      have been entered. While the setup is unlocked, the execution is locked (no times
+      can be entered).
+    - **Times are never lost** by going back to setup: a swimmer with an entered time cannot
+      be removed anywhere in the setup (not deleted, not unregistered from that discipline,
+      not taken out of their heat or moved to another category). New swimmers can be added,
+      and swimmers without a time can be changed and removed as before.
+    - Update §4.5 and the client (hide or disable setup actions while started, the Times
+      page while in setup).
 
 All connected clients see changes **live**.
 
