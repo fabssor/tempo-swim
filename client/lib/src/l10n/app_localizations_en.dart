@@ -1225,14 +1225,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabResults => 'Results';
 
   @override
-  String get timesSubtitle =>
-      'Enter saves: 10245 means 1:02.45. DNS, DNF and DSQ work too.';
-
-  @override
   String get timesPrevious => 'Previous heat';
 
   @override
   String get timesNext => 'Next heat';
+
+  @override
+  String get timesHelp =>
+      'Type 5589 for 0:55.89, or DNS, DNF, DSQ. Enter saves and moves on; Page Up and Page Down change the heat.';
 
   @override
   String get timesPreviousKey => 'Page Up';
@@ -1243,6 +1243,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String timesHeatOf(int number, int count) {
     return 'Heat $number of $count';
+  }
+
+  @override
+  String get timesStripLabel => 'Running order';
+
+  @override
+  String timesStripEntry(String discipline, String page) {
+    return '$discipline, $page';
   }
 
   @override

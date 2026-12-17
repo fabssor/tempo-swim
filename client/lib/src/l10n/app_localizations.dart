@@ -1973,12 +1973,6 @@ abstract class AppLocalizations {
   /// **'Results'**
   String get tabResults;
 
-  /// No description provided for @timesSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter saves: 10245 means 1:02.45. DNS, DNF and DSQ work too.'**
-  String get timesSubtitle;
-
   /// No description provided for @timesPrevious.
   ///
   /// In en, this message translates to:
@@ -1990,6 +1984,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next heat'**
   String get timesNext;
+
+  /// No description provided for @timesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Type 5589 for 0:55.89, or DNS, DNF, DSQ. Enter saves and moves on; Page Up and Page Down change the heat.'**
+  String get timesHelp;
 
   /// No description provided for @timesPreviousKey.
   ///
@@ -2008,6 +2008,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Heat {number} of {count}'**
   String timesHeatOf(int number, int count);
+
+  /// No description provided for @timesStripLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Running order'**
+  String get timesStripLabel;
+
+  /// No description provided for @timesStripEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'{discipline}, {page}'**
+  String timesStripEntry(String discipline, String page);
 
   /// No description provided for @timesUnlikelyTitle.
   ///

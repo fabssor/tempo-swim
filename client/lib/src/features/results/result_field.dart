@@ -146,25 +146,42 @@ class ResultFieldState extends State<ResultField> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // Saved: the time itself, no box. Empty: a line to type on. Being
+    // edited: the box (ui-review 6.2).
+    final text = _controller.text.trim().toUpperCase();
+    final saved = text.isNotEmpty && text == _synced.toUpperCase() && !_invalid;
+    final statusColor = switch (text) {
+      'DSQ' when saved => scheme.error,
+      'DNS' || 'DNF' when saved => scheme.onSurfaceVariant,
+      _ => null,
+    };
+    final radius = BorderRadius.circular(8);
     return Semantics(
       label: widget.label,
       child: TextField(
         controller: _controller,
         focusNode: _focusNode,
         textAlign: TextAlign.end,
-        style: TimeText.style(context),
+        style: TimeText.style(context, color: statusColor),
         decoration: InputDecoration(
           isDense: true,
+          filled: false,
           // A heat of 10 lanes has to fit on a laptop screen.
           contentPadding: const EdgeInsets.symmetric(horizontal: Space.s + Space.xs, vertical: Space.s),
           hintText: 'm:ss.hh',
           // Muted, so that it does not look like a time.
-          hintStyle: TextStyle(color: Theme.of(context).colorScheme.outline, fontWeight: FontWeight.w400),
+          hintStyle: TextStyle(color: scheme.outline, fontWeight: FontWeight.w400),
+          enabledBorder: saved
+              ? OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none)
+              : UnderlineInputBorder(borderSide: BorderSide(color: scheme.outlineVariant)),
+          focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.primary, width: 2)),
+          errorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error)),
+          focusedErrorBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: scheme.error, width: 2)),
           errorText: _invalid ? context.l10n.resultInvalid : null,
         ),
-        onChanged: (_) {
-          if (_invalid) setState(() => _invalid = false);
-        },
+        // Rebuilds for the look: saved or not.
+        onChanged: (_) => setState(() => _invalid = false),
         // Replaces the default, which would drop the focus.
         onEditingComplete: () {},
         onSubmitted: (_) async {

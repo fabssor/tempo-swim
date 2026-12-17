@@ -15,7 +15,6 @@ import '../../generated/tempo/v1/result.pb.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/async_value_view.dart';
-import '../../widgets/discipline_chips.dart';
 import '../../widgets/lane_tile.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
@@ -49,7 +48,6 @@ class _TimesTabState extends ConsumerState<TimesTab> {
 
   /// The page's entry in the strip of heats.
   final _selectedChip = GlobalKey();
-  final _selectedDiscipline = GlobalKey();
 
   /// All pages and the one shown, as of the last build.
   List<TimeEntryPage> _pages = const [];
@@ -78,9 +76,8 @@ class _TimesTabState extends ConsumerState<TimesTab> {
       if (page != null && page.swimmers.isNotEmpty) {
         _field(page.discipline.id, page.swimmers.first.id).currentState?.focus();
       }
-      for (final chip in [_selectedDiscipline.currentContext, _selectedChip.currentContext]) {
-        if (chip != null) Scrollable.ensureVisible(chip, alignment: 0.5);
-      }
+      final chip = _selectedChip.currentContext;
+      if (chip != null) Scrollable.ensureVisible(chip, alignment: 0.5);
     });
   }
 
@@ -250,16 +247,11 @@ class _TimesTabState extends ConsumerState<TimesTab> {
         const SingleActivator(LogicalKeyboardKey.pageDown): () => _step(1),
       },
       child: SectionPage(
-        title: [
-          disciplineName(l, discipline),
-          heat != null
-              ? l.timesHeatOf(heat.number, heatCount)
-              : (heatCount == 0 ? l.timesRegistered : l.heatsUnassignedTitle),
-        ].join(' · '),
-        subtitle: [
-          if (heat != null) heatCategory(widget.setup.competition, heat).label(l),
-          l.timesSubtitle,
-        ].join(' · '),
+        title: disciplineName(l, discipline),
+        titleDetail: heat != null
+            ? l.timesHeatOf(heat.number, heatCount)
+            : (heatCount == 0 ? l.timesRegistered : l.heatsUnassignedTitle),
+        subtitle: heat == null ? null : heatCategory(widget.setup.competition, heat).label(l),
         actions: [
           // Always possible; the times are kept.
           TextButton(onPressed: () => _setStarted(started: false), child: Text(l.reopenAction)),
@@ -292,11 +284,9 @@ class _TimesTabState extends ConsumerState<TimesTab> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _oneLine(_chips(discipline.id, roster)),
-                    const SizedBox(height: Space.s),
                     Row(
                       children: [
-                        Expanded(child: _oneLine(_heatStrip(page))),
+                        Expanded(child: _oneLine(_runningOrder(page))),
                         const SizedBox(width: Space.m),
                         _progress(discipline.id, page.swimmers),
                       ],
@@ -343,84 +333,79 @@ class _TimesTabState extends ConsumerState<TimesTab> {
             },
           ),
     ];
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, row) in rows.indexed) ...[
-            if (i > 0) const Divider(height: 1),
-            _row(discipline, row, roster),
-          ],
-        ],
-      ),
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, row) in rows.indexed) ...[
+                if (i > 0) const Divider(height: 1),
+                _row(discipline, row, roster),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: Space.s),
+        Text(context.l10n.timesHelp,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      ],
     );
   }
 
-  /// Every page of the discipline; checked: all its swimmers have a result.
-  Widget _heatStrip(TimeEntryPage page) {
+  /// Every page of the meet in running order, under short discipline labels:
+  /// complete, this one (yellow) or open. A click opens the page.
+  Widget _runningOrder(TimeEntryPage page) {
     final l = context.l10n;
-    final pages = _pages.where((p) => p.discipline.id == page.discipline.id).toList();
-    final hasHeats = pages.any((p) => p.heat != null);
+    final pages = _pages;
+    final groups = <Int64, List<(int, TimeEntryPage)>>{};
+    for (final (i, p) in pages.indexed) {
+      groups.putIfAbsent(p.discipline.id, () => []).add((i, p));
+    }
     return Consumer(
       builder: (context, ref, _) {
-        // A character per page, '1' if complete.
+        // A character per page, '1' if complete: rebuilt only when one changes.
         final complete = ref.watch(resultsProvider(widget.competitionId).select((r) => [
               for (final p in pages)
                 p.swimmers.isNotEmpty && p.swimmers.every((s) => r.value?.has(s.id, p.discipline.id) ?? false)
                     ? '1'
                     : '0',
             ].join()));
-        final scheme = Theme.of(context).colorScheme;
-        return Row(
-          children: [
-            for (final (i, p) in pages.indexed)
-              Padding(
-                key: p.key == page.key ? _selectedChip : null,
-                padding: const EdgeInsets.only(right: Space.xs),
-                child: ChoiceChip(
-                  label: Text(p.heat != null
-                      ? '${p.heatNumber}'
-                      : (hasHeats ? l.heatsUnassignedTitle : l.timesRegistered)),
-                  tooltip: p.heat == null ? null : l.heatLabel(p.heatNumber),
-                  selected: p.key == page.key,
-                  selectedColor: scheme.primary,
-                  labelStyle: p.key == page.key ? TextStyle(color: scheme.onPrimary) : null,
-                  showCheckmark: false,
-                  avatar: complete[i] == '1'
-                      ? Icon(Icons.check, size: 18, color: p.key == page.key ? scheme.onPrimary : scheme.primary)
-                      : null,
-                  onSelected: (_) => _open(p.key),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
-
-  /// Checked: every registered swimmer has a result.
-  Widget _chips(Int64 selected, Roster roster) {
-    final disciplines = widget.setup.disciplines;
-    final registered = [for (final d in disciplines) roster.registeredFor(d.id)];
-    return Consumer(
-      builder: (context, ref, _) {
-        // A character per discipline, '1' if complete: the chips are rebuilt
-        // only when one of them changes.
-        final complete = ref.watch(resultsProvider(widget.competitionId).select((r) => [
-              for (final (i, d) in disciplines.indexed)
-                registered[i].isNotEmpty && registered[i].every((p) => r.value?.has(p.id, d.id) ?? false) ? '1' : '0',
-            ].join()));
-        return DisciplineChips(
-          disciplines: disciplines,
-          selected: selected,
-          selectedKey: _selectedDiscipline,
-          checked: (d) => complete[disciplines.indexOf(d)] == '1',
-          onSelected: (id) {
-            final first = _pages.where((p) => p.discipline.id == id).firstOrNull;
-            if (first != null) _open(first.key);
-          },
+        final theme = Theme.of(context);
+        return Semantics(
+          label: l.timesStripLabel,
+          container: true,
+          child: Row(
+            children: [
+              for (final (g, entries) in groups.values.indexed) ...[
+                if (g > 0) const SizedBox(width: Space.m),
+                Text(disciplineShortName(l, entries.first.$2.discipline),
+                    style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                const SizedBox(width: Space.xs + 2),
+                for (final (i, p) in entries)
+                  Padding(
+                    key: p.key == page.key ? _selectedChip : null,
+                    padding: const EdgeInsets.only(right: 3),
+                    child: _StripBlock(
+                      label: p.heat != null ? '${p.heatNumber}' : null,
+                      tooltip: l.timesStripEntry(
+                        disciplineName(l, p.discipline),
+                        p.heat != null
+                            ? l.heatLabel(p.heatNumber)
+                            : (entries.length > 1 ? l.heatsUnassignedTitle : l.timesRegistered),
+                      ),
+                      current: p.key == page.key,
+                      complete: complete[i] == '1',
+                      onTap: () => _open(p.key),
+                    ),
+                  ),
+              ],
+            ],
+          ),
         );
       },
     );
@@ -440,13 +425,14 @@ class _TimesTabState extends ConsumerState<TimesTab> {
         },
       );
 
-  /// Rebuilt only when its own swimmer's result changes. One line high.
+  /// Rebuilt only when its own swimmer's result changes. One line high, two
+  /// with the reason of a disqualification.
   Widget _row(Discipline d, _Row row, Roster roster) {
     return Consumer(
       builder: (context, ref, _) {
         final theme = Theme.of(context);
         final l = context.l10n;
-        final muted = theme.textTheme.bodySmall
+        final muted = theme.textTheme.bodyMedium
             ?.copyWith(color: theme.colorScheme.onSurfaceVariant, fontFeatures: tabularFigures);
         final swimmer = row.swimmer;
         final result = swimmer == null
@@ -454,53 +440,58 @@ class _TimesTabState extends ConsumerState<TimesTab> {
             : ref.watch(resultsProvider(widget.competitionId).select((r) => r.value?.of(d.id, swimmer.id)));
         final reason = result?.dsqReason ?? '';
 
-        return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 56,
-                child: Center(child: row.lane == null ? null : LaneTile(row.lane!)),
-              ),
-              Expanded(
-                child: swimmer == null
-                    ? Text(l.laneFree, style: muted)
-                    : Text.rich(
-                        TextSpan(
-                          text: participantName(swimmer),
-                          style: theme.textTheme.bodyLarge,
-                          children: [
-                            TextSpan(
-                              text: '   ${[
-                                '${swimmer.birthYear}',
-                                ?roster.club(swimmer.clubId)?.name,
-                              ].join(' · ')}',
-                              style: muted,
-                            ),
-                            if (reason.isNotEmpty)
-                              TextSpan(text: '   $reason', style: muted?.copyWith(color: theme.colorScheme.error)),
-                          ],
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-              ),
-              if (swimmer != null) ...[
+        return _FocusMarker(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(
+              children: [
                 SizedBox(
-                  width: 130,
-                  child: ResultField(
-                    key: _field(d.id, swimmer.id),
-                    result: result,
-                    label: l.resultFieldLabel(fullName(swimmer)),
-                    confirm: (entry) => _confirm(d, swimmer, roster, entry),
-                    onSave: (entry) => _save(d.id, swimmer, entry),
-                    onSubmitted: () => _focusNext(swimmer.id),
-                  ),
+                  width: 52,
+                  child: Center(child: row.lane == null ? null : LaneTile(row.lane!, size: 28)),
                 ),
-                _statusMenu(d, swimmer, result),
+                if (swimmer == null)
+                  Expanded(child: Text(l.laneFree, style: muted))
+                else ...[
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(participantName(swimmer),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500)),
+                        if (reason.isNotEmpty)
+                          Text(reason,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Text(roster.club(swimmer.clubId)?.name ?? '',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: muted),
+                  ),
+                  SizedBox(width: 48, child: Text('${swimmer.birthYear}', style: muted)),
+                  SizedBox(
+                    width: 130,
+                    child: ResultField(
+                      key: _field(d.id, swimmer.id),
+                      result: result,
+                      label: l.resultFieldLabel(fullName(swimmer)),
+                      confirm: (entry) => _confirm(d, swimmer, roster, entry),
+                      onSave: (entry) => _save(d.id, swimmer, entry),
+                      onSubmitted: () => _focusNext(swimmer.id),
+                    ),
+                  ),
+                  _statusMenu(d, swimmer, result),
+                ],
+                const SizedBox(width: Space.s),
               ],
-              const SizedBox(width: Space.s),
-            ],
+            ),
           ),
         );
       },
@@ -529,6 +520,130 @@ class _TimesTabState extends ConsumerState<TimesTab> {
           child: Text(l.resultClear),
         ),
       ],
+    );
+  }
+}
+
+/// A heat in the running order: complete (green, a check), current (rope
+/// yellow) or open (outlined). [label] null: swimmers without a heat, dashed.
+class _StripBlock extends StatelessWidget {
+  const _StripBlock({
+    required this.label,
+    required this.tooltip,
+    required this.current,
+    required this.complete,
+    required this.onTap,
+  });
+
+  final String? label;
+  final String tooltip;
+  final bool current;
+  final bool complete;
+  final VoidCallback onTap;
+
+  static const size = 28.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final status = theme.extension<StatusColors>()!;
+    final (Color fill, Color ink, Color? edge) = current
+        ? (status.now, status.onNow, null)
+        : complete
+            ? (status.successContainer, status.onSuccessContainer, null)
+            : (Colors.transparent, scheme.onSurfaceVariant, scheme.outline);
+    final radius = BorderRadius.circular(4);
+    final Widget content = complete && !current
+        ? Icon(Icons.check, size: 16, color: ink)
+        : label == null
+            ? Icon(Icons.more_horiz, size: 16, color: ink)
+            : Text(label!,
+                style: theme.textTheme.labelLarge
+                    ?.copyWith(color: ink, fontWeight: FontWeight.w600, fontFeatures: tabularFigures));
+    // The tooltip is the label for screen readers too.
+    return Tooltip(
+      message: tooltip,
+      child: Semantics(
+        button: true,
+        selected: current,
+        child: Material(
+          color: fill,
+          shape: label == null && edge != null
+              ? _DashedBorder(color: edge, radius: radius)
+              : RoundedRectangleBorder(
+                  borderRadius: radius, side: edge == null ? BorderSide.none : BorderSide(color: edge)),
+          child: InkWell(
+            onTap: onTap,
+            customBorder: RoundedRectangleBorder(borderRadius: radius),
+            child: SizedBox.square(dimension: size, child: Center(child: content)),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A dashed outline: swimmers waiting for a heat.
+class _DashedBorder extends ShapeBorder {
+  const _DashedBorder({required this.color, required this.radius});
+
+  final Color color;
+  final BorderRadius radius;
+
+  @override
+  EdgeInsetsGeometry get dimensions => const EdgeInsets.all(1);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect.deflate(1));
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => Path()..addRRect(radius.toRRect(rect));
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final path = Path()..addRRect(radius.toRRect(rect.deflate(0.5)));
+    for (final metric in path.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 6) {
+        canvas.drawPath(metric.extractPath(d, d + 3), paint);
+      }
+    }
+  }
+
+  @override
+  ShapeBorder scale(double t) => this;
+}
+
+/// Marks the row that has the cursor with a rope-yellow edge.
+class _FocusMarker extends StatefulWidget {
+  const _FocusMarker({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_FocusMarker> createState() => _FocusMarkerState();
+}
+
+class _FocusMarkerState extends State<_FocusMarker> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = Theme.of(context).extension<StatusColors>()!.now;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onFocusChange: (focused) => setState(() => _focused = focused),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(left: BorderSide(color: _focused ? now : Colors.transparent, width: 4)),
+        ),
+        child: widget.child,
+      ),
     );
   }
 }

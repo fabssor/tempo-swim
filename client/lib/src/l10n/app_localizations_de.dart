@@ -1242,14 +1242,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabResults => 'Ergebnisse';
 
   @override
-  String get timesSubtitle =>
-      'Enter speichert: 10245 bedeutet 1:02.45. DNS, DNF und DSQ gehen auch.';
-
-  @override
   String get timesPrevious => 'Vorheriger Lauf';
 
   @override
   String get timesNext => 'Nächster Lauf';
+
+  @override
+  String get timesHelp =>
+      'Tippe 5589 für 0:55.89, oder DNS, DNF, DSQ. Enter speichert und geht weiter; Bild auf und Bild ab wechseln den Lauf.';
 
   @override
   String get timesPreviousKey => 'Bild auf';
@@ -1260,6 +1260,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String timesHeatOf(int number, int count) {
     return 'Lauf $number von $count';
+  }
+
+  @override
+  String get timesStripLabel => 'Reihenfolge';
+
+  @override
+  String timesStripEntry(String discipline, String page) {
+    return '$discipline, $page';
   }
 
   @override

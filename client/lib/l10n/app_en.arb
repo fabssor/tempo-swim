@@ -909,9 +909,9 @@
   "settingsDark": "Dark",
   "tabTimes": "Times",
   "tabResults": "Results",
-  "timesSubtitle": "Enter saves: 10245 means 1:02.45. DNS, DNF and DSQ work too.",
   "timesPrevious": "Previous heat",
   "timesNext": "Next heat",
+  "timesHelp": "Type 5589 for 0:55.89, or DNS, DNF, DSQ. Enter saves and moves on; Page Up and Page Down change the heat.",
   "timesPreviousKey": "Page Up",
   "timesNextKey": "Page Down",
   "timesHeatOf": "Heat {number} of {count}",
@@ -922,6 +922,18 @@
       },
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "timesStripLabel": "Running order",
+  "timesStripEntry": "{discipline}, {page}",
+  "@timesStripEntry": {
+    "placeholders": {
+      "discipline": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
       }
     }
   },

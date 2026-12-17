@@ -29,9 +29,12 @@ EdgeInsets pagePadding(BuildContext context, {double top = Space.l, double botto
 
 /// Title of a section inside a page, with optional trailing widget.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader(this.title, {super.key, this.subtitle, this.trailing});
+  const SectionHeader(this.title, {super.key, this.titleDetail, this.subtitle, this.trailing});
 
   final String title;
+
+  /// Follows the title on its line, muted: "Heat 3 of 6".
+  final String? titleDetail;
   final String? subtitle;
   final Widget? trailing;
 
@@ -41,7 +44,20 @@ class SectionHeader extends StatelessWidget {
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(title, style: theme.textTheme.titleLarge)),
+        Semantics(
+          header: true,
+          child: titleDetail == null
+              ? Text(title, style: theme.textTheme.titleLarge)
+              : Text.rich(
+                  TextSpan(text: title, children: [
+                    // An en space: one word gap is too tight at this size.
+                    TextSpan(
+                        text: '\u2002$titleDetail',
+                        style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
+                  ]),
+                  style: theme.textTheme.titleLarge,
+                ),
+        ),
         if (subtitle != null)
           Text(subtitle!,
               style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
@@ -76,6 +92,7 @@ class SectionPage extends StatelessWidget {
   const SectionPage({
     super.key,
     required this.title,
+    this.titleDetail,
     this.subtitle,
     this.actions = const [],
     this.notice,
@@ -83,6 +100,7 @@ class SectionPage extends StatelessWidget {
   });
 
   final String title;
+  final String? titleDetail;
   final String? subtitle;
   final List<Widget> actions;
 
@@ -100,6 +118,7 @@ class SectionPage extends StatelessWidget {
           child: ContentWidth(
             child: SectionHeader(
               title,
+              titleDetail: titleDetail,
               subtitle: subtitle,
               trailing: actions.isEmpty ? null : Wrap(spacing: Space.s, runSpacing: Space.s, children: actions),
             ),

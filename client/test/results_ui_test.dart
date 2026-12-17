@@ -156,8 +156,8 @@ final desktop = TargetPlatformVariant({TargetPlatform.linux, TargetPlatform.wind
 void main() {
   testWidgets('typing times: Enter saves and moves on', variant: desktop, (tester) async {
     final server = await pump(tester, TimesTab(competitionId: competitionId, setup: setup));
-    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
-    expect(find.text('Not in a heat'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Heat 1 of 1'), findsOneWidget);
+    expect(find.byTooltip('50 m Freestyle, Not in a heat'), findsOneWidget);
     expect(find.text('0 of 2 entered'), findsOneWidget);
     expect(fields, findsNWidgets(2));
 
@@ -241,11 +241,11 @@ void main() {
     await enter(0, '30.00');
     // After the last swimmer of the heat: the next page, first field.
     await enter(1, '31.00');
-    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Not in a heat'), findsOneWidget);
     expect(focused(tester, 0), isTrue);
     await enter(0, '32.00');
     // After the discipline's last page: the next discipline.
-    expect(find.text('50 m Butterfly · Registered swimmers'), findsOneWidget);
+    expect(find.text('50 m Butterfly\u2002Registered swimmers'), findsOneWidget);
     expect(fields, findsNWidgets(3));
     expect(focused(tester, 0), isTrue);
 
@@ -254,27 +254,27 @@ void main() {
     await tester.tap(find.text('Previous heat'));
     await tester.pumpAndSettle();
     expect(server.writes.last, 'set 1 OK 40000');
-    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Not in a heat'), findsOneWidget);
 
     await tester.enterText(fields.at(0), '33.00');
     await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
     await tester.pumpAndSettle();
     expect(server.writes.last, 'set 3 OK 33000');
-    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Heat 1 of 1'), findsOneWidget);
     await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
     await tester.pumpAndSettle();
-    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Not in a heat'), findsOneWidget);
 
     // Any heat opens directly; invalid input keeps the page.
     await tester.enterText(fields.at(0), '99');
-    await tester.tap(find.widgetWithText(ChoiceChip, '1'));
+    await tester.tap(find.byTooltip('50 m Freestyle, Heat 1'));
     await tester.pumpAndSettle();
-    expect(find.text('50 m Freestyle · Not in a heat'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Not in a heat'), findsOneWidget);
     expect(find.text('Not a time'), findsOneWidget);
     await tester.enterText(fields.at(0), '33.00');
-    await tester.tap(find.widgetWithText(ChoiceChip, '1'));
+    await tester.tap(find.byTooltip('50 m Freestyle, Heat 1'));
     await tester.pumpAndSettle();
-    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Heat 1 of 1'), findsOneWidget);
   });
 
   testWidgets('an unlikely time is saved only after a confirmation', variant: desktop, (tester) async {
@@ -312,7 +312,7 @@ void main() {
     await tester.tap(find.text('Correct it'));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsNothing);
-    expect(find.text('50 m Freestyle · Heat 1 of 1'), findsOneWidget);
+    expect(find.text('50 m Freestyle\u2002Heat 1 of 1'), findsOneWidget);
 
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
