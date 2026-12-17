@@ -35,9 +35,21 @@ Next, in this order (see requirements §5):
      change after it); also refuse it up front when a swimmer with a time would change
      category (client `timesAtStake`, the server rejects it)
    - closing the hosting app asks first while other devices are connected
+   - Times page after "Back to setup": "Resume competition" instead of "Start competition"
+     and the not-started text only before the first start (§5.18)
+   - devices and rights (§5.19–22): an optional password set by the host that other
+     devices enter when they connect; only the host sees and changes the setup, other devices
+     enter times; a screen of connected devices with their metadata, where the host can
+     give a device setup rights (and take them back). Server-enforced; changes §3.
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
+4. GitHub pipeline (none yet, no `.github/`): Actions that run `scripts/check.sh` on every
+   push and pull request (server without warnings, `tempo_tests`, `flutter analyze`,
+   `flutter test`, integration tests), build the client and server for Linux and Windows,
+   and attach the builds to a release on a version tag. Cache the Drogon build and Flutter.
+5. Last: encrypted communication between the devices (today plain HTTP on the local
+   network, so the optional password and all data travel readable).
 
 ## Commands
 

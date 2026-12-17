@@ -24,6 +24,8 @@ leaderboards. Several devices on the local network share one server.
 ## 3. Users and permissions
 
 - No logins in version 1. Everyone who can reach the server can read and write.
+  **Planned change (2026-12-18):** an optional password for other devices and setup rights given by
+  the host (§5.19–22) replace this; still no user accounts.
 - Anyone can overwrite any entry (last write wins).
 - **Every change is logged** in an audit log: what changed, old and new value, when, and
   which client made the change.
@@ -198,6 +200,23 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
 17. **Complete the locking (decided 2026-12-17):** started = the whole setup locked; only
     Back to setup unlocks it, also with times, and then no times can be entered; times are
     never lost in the setup. The rules are in §4.5. *(done)*
+18. **Resume instead of start:** the Times page of a competition that is not running says
+    "The competition has not started yet" with "Start competition" only before its first
+    start. After "Back to setup" it says that the competition is paused for setup changes,
+    and the button reads "Resume competition" ("Wettkampf fortsetzen"). The competition
+    has to remember that it was started once (today it only has `started`).
+19. **Optional password for other devices:** when the host opens the data with "allow
+    other devices", they can set a password or leave it empty. With a password, another
+    device enters it once when it connects, and the server refuses requests and live
+    events without it; without one, any device on the network can connect. The host's own
+    device never needs it.
+20. **Setup only on the host:** only the host device (the one that opened the data on this
+    computer) sees and changes the setup. Other devices only enter times (and see the
+    results and the scoreboard); the server enforces this, not just the client.
+21. **Connected devices screen:** the host sees the devices connected right now, each with
+    its metadata (name, address, connected since, last activity, rights).
+22. **Setup rights for other devices:** on that screen the host can allow a device to
+    change the setup too, and take that right back.
 
 All connected clients see changes **live**.
 
