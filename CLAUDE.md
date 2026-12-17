@@ -3,7 +3,7 @@
 Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) and
 [README.md](README.md) (build, run, API overview) first.
 
-## Status (2026-12-17)
+## Status (2026-12-18)
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
 age groups) end to end; competitions are edited and deleted from the list of competitions. Clubs, participants, registrations and import from a previous
@@ -16,24 +16,25 @@ whole setup (`detail::requireSetup` on every setup write); "Back to setup" is al
 and then no times can be entered. Setup changes trim heats (`pruneHeats`, mirrored by `lanesLost` on the client; trimmed heats travel in `Event.heats`). Times (one heat per
 page, `domain/time_entry.dart`, also for swimmers without a lane; unlikely times need a
 confirmation) → Results (leaderboards per discipline and overall,
-ranked on the client in `domain/results.dart`; scoreboard view). Times are never lost in the
+ranked on the client in `domain/results.dart`, with gaps and running totals; scoreboard view
+that alternates latest results and next heats). Times are never lost in the
 setup: a swimmer with a result is not deleted, unregistered, taken out of the heats or moved
 to another category (server `requireTimedLanesKept`/`requireTimedCategoriesKept`, client
 `timesAtStake`/`timedLanesLost` in `domain/heats.dart`). Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
+The UI redesign of [docs/ui-review.md](docs/ui-review.md) is built (phases 1–5): lane-rope
+palette, tables (`widgets/plain_table.dart`), one lock line (`SetupLockLine`), Times with a
+running-order strip, form buttons disabled until valid, plain errors (`describeError` in
+`widgets/messages.dart`, technical text behind "Details"), language dropdown with painted
+flags (`widgets/language_dropdown.dart`).
 
 Next, in this order (see requirements §5):
-1. Usability, the open points in requirements 4.8 and §5:
-   - time gaps and running totals in the rankings (Results page and scoreboard), next
-     heats on the scoreboard
-   - form buttons disabled until the form
-     is valid; plain error messages
+1. Usability, the open points in requirements §5:
    - confirm in the competition dialog when a changed date (year) would remove lanes
      (client `lanesLost`; the server trims the heats before the start and rejects the
      change after it); also refuse it up front when a swimmer with a time would change
      category (client `timesAtStake`, the server rejects it)
    - closing the hosting app asks first while other devices are connected
-   - language dropdown with flags, also on the start page
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
@@ -83,11 +84,15 @@ passes, `flutter analyze` is clean, `flutter test` and the integration tests pas
   (`connection/live_notifier.dart`): `load()` via REST + idempotent `apply(event)` comparing
   revisions; mutations apply the REST response via `applyLocal`. Feature code in
   `lib/src/features/<feature>/`.
-- Page layout: `SectionPage` (`widgets/layout.dart`): fixed header with title, short
-  subtitle and the page's actions on the right (main action last, filled). No floating
-  action buttons; no icon-only or one-item menus for page actions.
+- Page layout: `SectionPage` (`widgets/layout.dart`): fixed header with title (optional
+  muted `titleDetail`, e.g. "Heat 3 of 6"), short subtitle (counts, no " · " joins) and the
+  page's actions on the right (main action last, filled); `notice` for a line under the
+  header such as `SetupLockLine`. While locked, actions stay in place, disabled. No floating
+  action buttons; no icon-only or one-item menus for page actions. The main button of a
+  form stays disabled until the form is valid; errors go through `showError`/`describeError`.
 - UI texts: English and German, following the system language unless one is chosen in the
-  sidebar settings (`features/settings/`, language and light/dark, kept on this client).
+  sidebar settings or on the start page (`features/settings/`, `LanguageDropdown`; language
+  and light/dark, kept on this client).
   Every text goes into both
   `client/lib/l10n/app_en.arb` (template) and `app_de.arb`; use `context.l10n.<key>`
   (`lib/src/l10n/l10n.dart`), ICU plurals for counts. Domain functions that produce text

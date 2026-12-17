@@ -156,12 +156,12 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
      (for example less than half or more than twice their median) is saved only after a
      confirmation. One extra digit is enough: 31225 gives 3:12.25 instead of 0:31.25.
      With fewer than two other times there is nothing to compare with, so nothing is asked.
-6. Leaderboards per discipline and category, and overall. *(done, except time gaps
-   and running totals, see 4.8)*
+6. Leaderboards per discipline and category, and overall, with time gaps and running
+   totals (4.8). *(done)*
    - **Time gaps:** in each ranking (per discipline and overall), every ranked swimmer
      after the first shows the gap to the swimmer directly ahead, for example "+0.45".
-7. **Scoreboard view** in the client (full screen, live updates). *(done, except
-   running totals, see 4.8, and next heats)*
+7. **Scoreboard view** in the client (full screen, live updates), with running totals
+   (4.8) and next heats. *(done)*
    - **Next heats:** a mode that shows the start list of the next heats (lane, name,
      club), so that swimmers find their lane. It follows the time entry: it shows the
      first heats that have no times yet.
@@ -174,11 +174,11 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
     (times and results). The icon-only sidebar separates them with a line. *(done)*
 12. **Form buttons:** the main button of a form or dialog (Add, Create, Save, …) stays
     disabled until everything required is filled in and valid, instead of reporting
-    errors only after the click. Adding and renaming a club already work this way.
+    errors only after the click. *(done)*
 13. **Plain error messages:** an error says in plain words and in the UI language what went
     wrong and what to do, for example "Cannot reach the server at localhost:8080. Check that
     it is running and that the address is correct." Technical text (today "ClientException
-    with SocketException: Connection refused …") is shown only on request.
+    with SocketException: Connection refused …") is shown only on request. *(done)*
 14. **Closing the hosting app:** with "On this computer", closing the app stops the server
     for every device. With no other device connected it closes right away; otherwise it
     names the connected devices and closes only after the user confirms. The other devices
@@ -186,7 +186,7 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
     ("Reconnecting…"). The server reports the connected devices and announces that it
     is closing.
 15. **Language:** English and German; the app follows the system language unless one is
-    chosen in the settings. *(done, except the point below)*
+    chosen in the settings. *(done)*
     - **Dropdown with flags** (System, English with the British flag, Deutsch with the
       German flag) in the settings and also on the start page. The flags are images:
       Windows shows flag emoji as two letters.

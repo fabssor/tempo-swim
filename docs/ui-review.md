@@ -6,8 +6,9 @@ Status: first review at the commit "Add --release to run.sh" (2026-12-17); secon
 in §8).
 
 Progress (section 10): phases 1 (colours and type), 2 (scoreboard, gaps and running
-totals), 3 (results tables) and 4 (frame, setup lists, Registration, Heats, Times, the
-locked treatment, disabled form buttons) are built. Phase 5 is open.
+totals), 3 (results tables), 4 (frame, setup lists, Registration, Heats, Times, the
+locked treatment, disabled form buttons) and 5 (wording, start page, language with flags,
+plain errors) are built. Every finding in section 3 is settled.
 
 Second pass, in short: the setup locking (§5.17) is done, so every setup page now has a locked
 state, and the age groups show swimmers per group. The lock is consistent in what it blocks but
@@ -90,6 +91,8 @@ Settled in phase 2: the scoreboard is rebuilt as in 6.3 and 6.4.
   muted "Next heat" or "Add participant" button), and the indigo seed tints the page background
   and all surfaces lavender. Nothing in a pool is purple.
 
+Settled in phase 1: one lane-rope palette (5.1) for the app and the scoreboard, with rope yellow only for "now".
+
 ### 3.3 Every list is a stack of bordered cards
 
 - `cardTheme` (lines 43–48): 1 px border, radius 16. Used for every list: competitions,
@@ -122,7 +125,8 @@ and the overall results
 "0:43.95 · 0:59.24 · – · –". In the overall ranking the times of one discipline cannot be
 compared down a column.
 
-The results have columns since phase 3; the other joins go with phases 4 and 5.
+Settled in phases 3 to 5: the results have columns, the setup lists are tables, the
+other joins became words or spacing ("30 participants from 4 clubs").
 
 ### 3.5 Overall ranking: "incomplete" is the loudest word
 
@@ -146,6 +150,8 @@ Settled in phase 3: running totals marked "2 of 3", in groups (6.5).
   24 px, [app_shell.dart:66-88](../client/lib/src/widgets/app_shell.dart#L66-L88)) above the
   page title (`titleLarge`, 22 px). The competition name is bigger than the page title, and on
   the Times page the first lane row starts at y≈270 of 768.
+
+Settled in phases 1 and 4: letter spacing 0 on Barlow, every time in `TimeText`, and the top bar is gone, so the page title is the only header (the first lane row of Times now starts at y≈125).
 
 ### 3.7 Times page
 
@@ -176,6 +182,8 @@ Settled in phase 4: one running-order strip, the heat in the title, the category
   fourth.
 - A returning user sees the last folder inside a field and still has to find the button. The
   folder is not the main action.
+
+Settled in phase 5: the wordmark replaces the circle icon and the acronym sentence; "Open ‹folder›" is the main action with the path below it; the language with flags sits at the top right (6.9).
 
 ### 3.9 Locked states: consistent rules, mixed signals
 
@@ -256,10 +264,14 @@ Settled in phase 4: "Other devices" opens a panel with the address in large type
 Errors show exception text as it is. During the review a fake-server bug put "FormatException:
 Invalid UTF-8 byte (at offset 202)" on the page. That is exactly the gap §5.13 describes.
 
+Settled in phase 5: `describeError` (widgets/messages.dart) puts every error in plain words in the UI language, with the address when the server cannot be reached; the technical text is behind "Details". The server's own rules are shown as they are in English and as a detail in German.
+
 ### 3.14 Dark mode (minor)
 
 The dark sidebar (`#16143A`) and the dark page background are close in darkness, so the frame
 loses its edge.
+
+Settled in phase 1: the sidebar is lane-line blue, clearly apart from the near-black page in dark mode (see the dark renders).
 
 ## 4. Direction: lanes and times
 
