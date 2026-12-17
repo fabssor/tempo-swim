@@ -2231,11 +2231,23 @@ abstract class AppLocalizations {
   /// **'Overall'**
   String get resultsOverall;
 
-  /// No description provided for @resultsIncomplete.
+  /// No description provided for @resultsDoneOf.
   ///
   /// In en, this message translates to:
-  /// **'incomplete'**
-  String get resultsIncomplete;
+  /// **'{done} of {total}'**
+  String resultsDoneOf(int done, int total);
+
+  /// No description provided for @resultsMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Missing 1 discipline} other{Missing {count} disciplines}}'**
+  String resultsMissing(int count);
+
+  /// No description provided for @resultsOut.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS, DNF or DSQ'**
+  String get resultsOut;
 
   /// No description provided for @resultsNoCategory.
   ///
@@ -2261,11 +2273,53 @@ abstract class AppLocalizations {
   /// **'Latest results'**
   String get scoreboardFollow;
 
-  /// No description provided for @scoreboardView.
+  /// No description provided for @scoreboardAlternate.
   ///
   /// In en, this message translates to:
-  /// **'View'**
-  String get scoreboardView;
+  /// **'Latest results and next heats'**
+  String get scoreboardAlternate;
+
+  /// No description provided for @scoreboardNextHeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Next heats'**
+  String get scoreboardNextHeats;
+
+  /// No description provided for @scoreboardLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {what}'**
+  String scoreboardLatest(String what);
+
+  /// No description provided for @scoreboardThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then: {what}'**
+  String scoreboardThen(String what);
+
+  /// No description provided for @scoreboardHeatCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'heat {heat}, {category}'**
+  String scoreboardHeatCategory(int heat, String category);
+
+  /// No description provided for @scoreboardInDiscipline.
+  ///
+  /// In en, this message translates to:
+  /// **'{discipline}, {what}'**
+  String scoreboardInDiscipline(String discipline, String what);
+
+  /// No description provided for @scoreboardNoNextHeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Every heat has its times'**
+  String get scoreboardNoNextHeats;
+
+  /// No description provided for @scoreboardPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{page} / {count}'**
+  String scoreboardPage(int page, int count);
 
   /// No description provided for @scoreboardClose.
   ///

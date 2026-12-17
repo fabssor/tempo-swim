@@ -19,6 +19,19 @@ String formatTime(int ms) {
   return '${ms ~/ 60000}:${two(ms ~/ 1000 % 60)}.${two(ms ~/ 10 % 100)}';
 }
 
+/// The gap [ms] to the swimmer ahead: "+0.45", "+12.30", "+1:02.45".
+String formatGap(int ms) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  final hundredths = ms ~/ 10;
+  final seconds = hundredths ~/ 100;
+  final fraction = two(hundredths % 100);
+  return seconds < 60 ? '+$seconds.$fraction' : '+${seconds ~/ 60}:${two(seconds % 60)}.$fraction';
+}
+
+/// How far [behind] is behind [ahead], in whole hundredths like the times
+/// shown (ms).
+int gapBetween(int ahead, int behind) => (behind ~/ 10 - ahead ~/ 10) * 10;
+
 /// What a swimmer's result is shown and typed as: a time, "DNS", "DNF", "DSQ".
 String resultText(Result r) => switch (r.status) {
       ResultStatus.RESULT_STATUS_OK => formatTime(r.timeMs),
@@ -74,7 +87,7 @@ typedef ResultMap = Map<(Int64 disciplineId, Int64 participantId), Result>;
 /// One line of a discipline ranking.
 @immutable
 class DisciplineRow {
-  const DisciplineRow(this.participant, this.result, this.rank);
+  const DisciplineRow(this.participant, this.result, this.rank, {this.gapMs});
 
   final Participant participant;
 
@@ -83,21 +96,46 @@ class DisciplineRow {
 
   /// Null without a time, and for swimmers without a category.
   final int? rank;
+
+  /// Behind the swimmer ranked directly ahead (requirements §5.6); null for
+  /// the first and for swimmers without a rank.
+  final int? gapMs;
 }
 
 /// One line of an overall ranking.
 @immutable
 class OverallRow {
-  const OverallRow(this.participant, this.totalMs, this.rank, this.results);
+  const OverallRow(this.participant, this.results, {this.rank, this.gapMs});
 
   final Participant participant;
 
-  /// Sum of all times; null if incomplete.
-  final int? totalMs;
+  /// Per discipline in running order; null: nothing entered (or not
+  /// registered).
+  final List<Result?> results;
+
+  /// Only with a time in every discipline, and a category.
   final int? rank;
 
-  /// Per discipline in running order; null: nothing entered.
-  final List<Result?> results;
+  /// Behind the swimmer ranked directly ahead; null for the first and for
+  /// swimmers without a rank.
+  final int? gapMs;
+
+  /// Disciplines with a time.
+  int get done => results.where((r) => r?.status == ResultStatus.RESULT_STATUS_OK).length;
+
+  /// DNS, DNF or DSQ somewhere: can no longer be ranked.
+  bool get out => results.any((r) => r != null && r.status != ResultStatus.RESULT_STATUS_OK);
+
+  /// Disciplines without a result yet.
+  int get missing => results.where((r) => r == null).length;
+
+  /// A time in every discipline.
+  bool get complete => results.isNotEmpty && done == results.length;
+
+  /// The sum of the times: all of them when [complete], those so far while
+  /// disciplines are [missing] (a running total). Null when [out], and
+  /// without any time.
+  int? get totalMs => out || done == 0 ? null : results.fold<int>(0, (sum, r) => sum + (r?.timeMs ?? 0));
 }
 
 /// The ranking of one category.
@@ -150,7 +188,8 @@ List<CategoryRanking<DisciplineRow>> rankDiscipline(
     final ranks = _ranks([for (final p in timed) of(p)!.timeMs]);
     return [
       for (var i = 0; i < timed.length; i++)
-        DisciplineRow(timed[i], of(timed[i]), category == null ? null : ranks[i]),
+        DisciplineRow(timed[i], of(timed[i]), category == null ? null : ranks[i],
+            gapMs: category == null || i == 0 ? null : gapBetween(of(timed[i - 1])!.timeMs, of(timed[i])!.timeMs)),
       for (final status in const [
         ResultStatus.RESULT_STATUS_DSQ,
         ResultStatus.RESULT_STATUS_DNF,
@@ -163,10 +202,12 @@ List<CategoryRanking<DisciplineRow>> rankDiscipline(
   });
 }
 
-/// Overall ranking per category: the sum of the times in all disciplines of the
-/// competition. Swimmers missing any of them (not registered, nothing entered,
-/// DNS, DNF or DSQ) get no rank and are listed last. Only swimmers registered
-/// for something appear.
+/// Overall ranking per category (requirements §4.8): the sum of the times in
+/// all disciplines of the competition. Then, without a rank, the running
+/// totals of those still missing a discipline (not entered yet, or not
+/// registered): first those missing one, then two, and so on, each group by
+/// total. Swimmers with DNS, DNF or DSQ come last, by name. Only swimmers
+/// registered for something appear.
 List<CategoryRanking<OverallRow>> rankOverall(
   Competition competition,
   List<Discipline> disciplines,
@@ -175,24 +216,30 @@ List<CategoryRanking<OverallRow>> rankOverall(
 ) {
   final starters = participants.where((p) => p.disciplineIds.isNotEmpty);
   return _byCategory(competition, starters, (category, swimmers) {
-    List<Result?> of(Participant p) => [for (final d in disciplines) results[(d.id, p.id)]];
-    int? total(Participant p) {
-      final all = of(p);
-      if (all.isEmpty || all.any((r) => r?.status != ResultStatus.RESULT_STATUS_OK)) return null;
-      return all.fold<int>(0, (sum, r) => sum + r!.timeMs);
-    }
-
-    final complete = swimmers.where((p) => total(p) != null).toList()
-      ..sort((a, b) {
-        final byTime = total(a)!.compareTo(total(b)!);
-        return byTime != 0 ? byTime : compareParticipants(a, b);
-      });
-    final ranks = _ranks([for (final p in complete) total(p)!]);
+    final rows = [
+      for (final p in swimmers) OverallRow(p, [for (final d in disciplines) results[(d.id, p.id)]]),
+    ];
+    // Swimmers without any time last; ties by name ([swimmers] are sorted).
+    int byTotal(OverallRow a, OverallRow b) => switch ((a.totalMs, b.totalMs)) {
+          (final x?, final y?) when x != y => x.compareTo(y),
+          (null, _?) => 1,
+          (_?, null) => -1,
+          _ => compareParticipants(a.participant, b.participant),
+        };
+    final complete = rows.where((r) => r.complete).toList()..sort(byTotal);
+    final ranks = _ranks([for (final r in complete) r.totalMs!]);
+    final running = rows.where((r) => !r.complete && !r.out).toList()
+      ..sort((a, b) => a.missing != b.missing ? a.missing.compareTo(b.missing) : byTotal(a, b));
     return [
       for (var i = 0; i < complete.length; i++)
-        OverallRow(complete[i], total(complete[i]), category == null ? null : ranks[i], of(complete[i])),
-      for (final p in swimmers)
-        if (total(p) == null) OverallRow(p, null, null, of(p)),
+        OverallRow(
+          complete[i].participant,
+          complete[i].results,
+          rank: category == null ? null : ranks[i],
+          gapMs: category == null || i == 0 ? null : gapBetween(complete[i - 1].totalMs!, complete[i].totalMs!),
+        ),
+      ...running,
+      ...rows.where((r) => r.out),
     ];
   });
 }

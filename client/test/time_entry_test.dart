@@ -46,6 +46,20 @@ void main() {
     expect(findTimeEntryPage([], null), isNull);
   });
 
+  test('upcoming heats follow the time entry', () {
+    // Pages: heats 1 and 2 of discipline 1 (swimmers 1, 2 and 3), then pages without heats.
+    expect([for (final p in upcomingHeats(pages, (_, _) => false)) p.key], [key(1, 1), key(1, 2)]);
+    expect([for (final p in upcomingHeats(pages, (id, _) => id == Int64(2))) p.key], [key(1, 2)]);
+    // A heat entered out of order: what comes after it.
+    expect(upcomingHeats(pages, (id, _) => id == Int64(3)), isEmpty);
+  });
+
+  test('the page a swimmer swims on', () {
+    expect(pageOf(pages, Int64(1), Int64(2))?.key, key(1, 1));
+    expect(pageOf(pages, Int64(1), Int64(4))?.key, key(1, noHeat));
+    expect(pageOf(pages, Int64(2), Int64(1)), isNull);
+  });
+
   test('unlikely: less than half or more than twice the median of the others', () {
     expect(unlikelyAgainst(192250, [31000, 33000]), 32000);
     expect(unlikelyAgainst(15999, [31000, 33000]), 32000);

@@ -5,7 +5,8 @@ Status: first review at the commit "Add --release to run.sh" (2026-12-17); secon
 **Owner decides** reverse a recorded decision: ask before building them (the owner's answers are
 in §8).
 
-Progress (section 10): phase 1 (colours and type) is built.
+Progress (section 10): phases 1 (colours and type) and 2 (scoreboard, gaps and running
+totals) are built.
 
 Second pass, in short: the setup locking (§5.17) is done, so every setup page now has a locked
 state, and the age groups show swimmers per group. The lock is consistent in what it blocks but
@@ -397,8 +398,10 @@ the left edge marks the current row; ▐n▌ is a lane tile.
 ```
 
 - Lane line background, white text. No cards, no header strips.
-- One band per age group. Female and male side by side; full width when only one of them
-  exists. This uses the 16:9 width and halves the paging.
+- One band per age group. Female and male side by side, female on the left and male on the
+  right, also when only one of them has results: each side keeps its place, and the time stays
+  close to the name (a full-width row would not save a page). This uses the 16:9 width and
+  halves the paging.
 - Rows sized from the window height (at least 1/14 of it). Pages turn by whole rows and never
   cut a row, 8 s per page. With reduced motion (`MediaQuery.disableAnimationsOf`) pages change
   without animation.

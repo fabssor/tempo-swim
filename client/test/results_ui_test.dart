@@ -408,7 +408,6 @@ void main() {
 
     await tester.tap(find.text('Overall'));
     await tester.pumpAndSettle();
-    expect(find.text('incomplete'), findsOneWidget);
     expect(find.text('0:30.00'), findsWidgets);
 
     await tester.tap(find.text('Scoreboard'));
@@ -421,16 +420,76 @@ void main() {
     expect(find.text('Test, Carla'), findsNothing);
 
     expect(window.isOn, isTrue);
+    // The controls are hidden from the audience until a key or the mouse moves.
+    final controls = find.ancestor(of: find.byTooltip('Close scoreboard'), matching: find.byType(IgnorePointer)).first;
+    expect(tester.widget<IgnorePointer>(controls).ignoring, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.f11);
     await tester.pumpAndSettle();
     expect(window.isOn, isFalse);
+    expect(tester.widget<IgnorePointer>(controls).ignoring, isFalse);
     await tester.tap(find.byTooltip('Full screen'));
     await tester.pumpAndSettle();
     expect(window.isOn, isTrue);
+    // They hide again after a few seconds.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(tester.widget<IgnorePointer>(controls).ignoring, isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(find.byType(ScoreboardPage), findsNothing);
     expect(window.isOn, isFalse);
+  });
+
+  testWidgets('the scoreboard alternates between the latest results and the next heat', (tester) async {
+    final server = FakeServer()
+      ..seeded = DisciplineHeats(disciplineId: disciplineId, competitionId: competitionId, revision: Int64(1), heats: [
+        heats.heats.single,
+        Heat(number: 2, gender: Gender.GENDER_FEMALE, lanes: [LaneAssignment(lane: 2, participantId: Int64(3))]),
+      ]);
+    for (final (id, ms) in [(1, 31000), (2, 30000)]) {
+      server.results[Int64(id)] = Result(
+          competitionId: competitionId,
+          disciplineId: disciplineId,
+          participantId: Int64(id),
+          status: ResultStatus.RESULT_STATUS_OK,
+          timeMs: ms,
+          revision: Int64(id));
+    }
+    await pump(tester, ScoreboardPage(competitionId: competitionId), server, const Size(1280, 720));
+    bool nextHeat() => find.text('Test, Carla').evaluate().isNotEmpty;
+
+    // The latest results, with the gap to the swimmer ahead.
+    expect(find.text('Test, Berta'), findsOneWidget);
+    expect(find.text('+1.00'), findsOneWidget);
+    expect(find.textContaining('Latest: heat 1'), findsOneWidget);
+    expect(nextHeat(), isFalse);
+
+    // After the last page of results: who swims next, for two turns.
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(nextHeat(), isTrue);
+    expect(find.text('Heat 2 of 2'), findsOneWidget);
+    expect(find.text('Test, Berta'), findsNothing);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(nextHeat(), isTrue);
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(nextHeat(), isFalse);
+
+    // Chosen in the hidden menu, the next heat stays.
+    await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Latest results and next heats'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next heats').last);
+    await tester.pumpAndSettle();
+    expect(nextHeat(), isTrue);
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(nextHeat(), isTrue);
+
+    await tester.pumpWidget(const SizedBox());
   });
 }

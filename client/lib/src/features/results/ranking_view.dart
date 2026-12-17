@@ -96,8 +96,12 @@ class RankingView extends StatelessWidget {
             swimmer: row.participant,
             // The single results, in running order.
             detail: row.results.map((r) => r == null ? '–' : resultText(r)).join('  ·  '),
-            value: row.totalMs == null ? l.resultsIncomplete : formatTime(row.totalMs!),
-            valueColor: row.totalMs == null ? scheme.onSurfaceVariant : null,
+            value: row.totalMs == null
+                ? '–'
+                : row.complete
+                    ? formatTime(row.totalMs!)
+                    : '${formatTime(row.totalMs!)}  ${l.resultsDoneOf(row.done, row.results.length)}',
+            valueColor: row.complete ? null : scheme.onSurfaceVariant,
           ),
       ]));
     }

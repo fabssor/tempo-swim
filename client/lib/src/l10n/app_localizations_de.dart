@@ -1427,7 +1427,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get resultsOverall => 'Gesamtwertung';
 
   @override
-  String get resultsIncomplete => 'unvollständig';
+  String resultsDoneOf(int done, int total) {
+    return '$done von $total';
+  }
+
+  @override
+  String resultsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Disziplinen fehlen',
+      one: '1 Disziplin fehlt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get resultsOut => 'DNS, DNF oder DSQ';
 
   @override
   String get resultsNoCategory => 'Keine Altersklasse: nicht gewertet';
@@ -1442,7 +1458,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String get scoreboardFollow => 'Neueste Ergebnisse';
 
   @override
-  String get scoreboardView => 'Ansicht';
+  String get scoreboardAlternate => 'Neueste Ergebnisse und nächste Läufe';
+
+  @override
+  String get scoreboardNextHeats => 'Nächste Läufe';
+
+  @override
+  String scoreboardLatest(String what) {
+    return 'Zuletzt: $what';
+  }
+
+  @override
+  String scoreboardThen(String what) {
+    return 'Danach: $what';
+  }
+
+  @override
+  String scoreboardHeatCategory(int heat, String category) {
+    return 'Lauf $heat, $category';
+  }
+
+  @override
+  String scoreboardInDiscipline(String discipline, String what) {
+    return '$discipline, $what';
+  }
+
+  @override
+  String get scoreboardNoNextHeats => 'Alle Läufe haben ihre Zeiten';
+
+  @override
+  String scoreboardPage(int page, int count) {
+    return '$page / $count';
+  }
 
   @override
   String get scoreboardClose => 'Anzeigetafel schließen';

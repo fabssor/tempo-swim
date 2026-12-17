@@ -23,12 +23,16 @@ class CompetitionResults {
   bool has(Int64 participantId, Int64 disciplineId) => all.containsKey((disciplineId, participantId));
 
   /// Discipline of the most recently entered result, or null if there is none.
-  Int64? get latestDisciplineId {
+  Int64? get latestDisciplineId => latest()?.disciplineId;
+
+  /// The most recently entered result, of [disciplineId] if given.
+  Result? latest([Int64? disciplineId]) {
     Result? latest;
     for (final r in all.values) {
+      if (disciplineId != null && r.disciplineId != disciplineId) continue;
       if (latest == null || r.revision > latest.revision) latest = r;
     }
-    return latest?.disciplineId;
+    return latest;
   }
 }
 

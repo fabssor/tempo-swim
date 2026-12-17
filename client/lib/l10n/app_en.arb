@@ -1065,12 +1065,82 @@
   },
   "resultsSubtitle": "Rankings per category, updated live.",
   "resultsOverall": "Overall",
-  "resultsIncomplete": "incomplete",
+  "resultsDoneOf": "{done} of {total}",
+  "@resultsDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsMissing": "{count, plural, =1{Missing 1 discipline} other{Missing {count} disciplines}}",
+  "@resultsMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "resultsOut": "DNS, DNF or DSQ",
   "resultsNoCategory": "No age group: not ranked",
   "resultsNone": "No results yet",
   "scoreboardOpen": "Scoreboard",
   "scoreboardFollow": "Latest results",
-  "scoreboardView": "View",
+  "scoreboardAlternate": "Latest results and next heats",
+  "scoreboardNextHeats": "Next heats",
+  "scoreboardLatest": "Latest: {what}",
+  "@scoreboardLatest": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "scoreboardThen": "Then: {what}",
+  "@scoreboardThen": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "scoreboardHeatCategory": "heat {heat}, {category}",
+  "@scoreboardHeatCategory": {
+    "placeholders": {
+      "heat": {
+        "type": "int"
+      },
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "scoreboardInDiscipline": "{discipline}, {what}",
+  "@scoreboardInDiscipline": {
+    "placeholders": {
+      "discipline": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "scoreboardNoNextHeats": "Every heat has its times",
+  "scoreboardPage": "{page} / {count}",
+  "@scoreboardPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "scoreboardClose": "Close scoreboard",
   "registrationHasResult": "{name} has a time in {discipline} and stays registered.",
   "@registrationHasResult": {

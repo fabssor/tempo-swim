@@ -76,6 +76,28 @@ TimeEntryPage? adjacentTimeEntryPage(List<TimeEntryPage> pages, TimeEntryPage cu
   return null;
 }
 
+/// The heats still to swim, following the time entry: those after the last
+/// heat with a result, in running order (requirements §5.7). All heats while
+/// none has a result. [hasResult] tells whether a swimmer has a result in a
+/// discipline.
+List<TimeEntryPage> upcomingHeats(
+  List<TimeEntryPage> pages,
+  bool Function(Int64 participantId, Int64 disciplineId) hasResult,
+) {
+  final heats = [
+    for (final p in pages)
+      if (p.heat != null && p.swimmers.isNotEmpty) p,
+  ];
+  final last = heats.lastIndexWhere((p) => p.swimmers.any((s) => hasResult(s.id, p.discipline.id)));
+  return heats.sublist(last + 1);
+}
+
+/// The page on which [participantId] swims [disciplineId]: their heat, or the
+/// swimmers without one. Null if they are not registered for it.
+TimeEntryPage? pageOf(List<TimeEntryPage> pages, Int64 disciplineId, Int64 participantId) => pages
+    .where((p) => p.discipline.id == disciplineId && p.swimmers.any((s) => s.id == participantId))
+    .firstOrNull;
+
 /// With fewer times to compare with, nothing counts as unlikely.
 const minTimesToCompare = 2;
 

@@ -78,10 +78,79 @@ void main() {
       expect([for (final r in rows) (r.participant.firstName, r.rank, r.totalMs)], [
         ('Anna', 1, 71000),
         ('Berta', 1, 71000),
-        ('Carla', null, null),
+        // Running totals: one discipline missing (Eva is not registered for it).
+        ('Carla', null, 31000),
+        ('Eva', null, 32000),
+        // DSQ: no total, last.
         ('Dora', null, null),
-        ('Eva', null, null),
       ]);
+      expect([for (final r in rows) (r.done, r.missing, r.out)], [
+        (2, 0, false),
+        (2, 0, false),
+        (1, 1, false),
+        (1, 1, false),
+        (0, 1, true),
+      ]);
+    });
+
+    test('gaps to the swimmer directly ahead, ties included', () {
+      final rows = rankDiscipline(competition, free.id, swimmers, results).single.rows;
+      expect([for (final r in rows) (r.participant.firstName, r.gapMs)], [
+        ('Berta', null),
+        ('Anna', 1000),
+        ('Carla', 0),
+        ('Eva', 1000),
+        ('Dora', null),
+      ]);
+      final overall = rankOverall(competition, [free, back], swimmers, results).single.rows;
+      expect([for (final r in overall) r.gapMs], [null, 0, null, null, null]);
+    });
+
+    test('running totals: fewest missing first, each group by total, then DNS, DNF or DSQ', () {
+      final third = Discipline(id: Int64(3));
+      final field = [
+        for (final (i, name) in ['Ada', 'Bea', 'Cleo', 'Dina', 'Ella', 'Flo', 'Gina'].indexed)
+          swimmer(20 + i, name, disciplines: [1, 2, 3]),
+      ];
+      final entered = <(Int64, Int64), Result>{};
+      void time(int discipline, int participant, int ms, [ResultStatus status = ResultStatus.RESULT_STATUS_OK]) =>
+          entered[(Int64(discipline), Int64(participant))] = Result(status: status, timeMs: ms);
+      // Ada: all three. Bea, Cleo: two of three. Dina: one. Ella: none.
+      // Flo: DNS in one. Gina: all three, faster than Ada.
+      for (final d in [1, 2, 3]) {
+        time(d, 20, 40000);
+        time(d, 26, 39000);
+      }
+      time(1, 21, 45000);
+      time(2, 21, 45000);
+      time(1, 22, 41000);
+      time(3, 22, 41000);
+      time(2, 23, 30000);
+      time(1, 25, 0, ResultStatus.RESULT_STATUS_DNS);
+      time(2, 25, 35000);
+      final rows = rankOverall(competition, [free, back, third], field, entered).single.rows;
+      expect([for (final r in rows) (r.participant.firstName, r.rank, r.totalMs, r.done)], [
+        ('Gina', 1, 117000, 3),
+        ('Ada', 2, 120000, 3),
+        ('Cleo', null, 82000, 2),
+        ('Bea', null, 90000, 2),
+        ('Dina', null, 30000, 1),
+        ('Ella', null, null, 0),
+        ('Flo', null, null, 1),
+      ]);
+      expect(rows[1].gapMs, 3000);
+    });
+
+    test('gaps in hundredths, like the times', () {
+      expect(formatGap(450), '+0.45');
+      expect(formatGap(0), '+0.00');
+      expect(formatGap(12300), '+12.30');
+      expect(formatGap(59990), '+59.99');
+      expect(formatGap(62450), '+1:02.45');
+      expect(formatGap(605000), '+10:05.00');
+      // 0:30.00 and 0:30.01 as shown, whatever the milliseconds.
+      expect(gapBetween(30004, 30015), 10);
+      expect(gapBetween(30000, 30009), 0);
     });
 
     test('an age gap means no rank', () {
