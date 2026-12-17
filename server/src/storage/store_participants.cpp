@@ -9,6 +9,8 @@ namespace tempo::storage {
 
 namespace {
 
+using detail::displayName;
+
 constexpr std::string_view kEntity = "participant";
 constexpr std::string_view kColumns = "id, competition_id, first_name, last_name, birth_year, gender, club_id, revision";
 
@@ -54,16 +56,6 @@ std::vector<std::int64_t> readRegistrationsOf(Database& db, std::int64_t partici
 void bindClub(Statement& stmt, int index, std::int64_t clubId)
 {
     clubId == 0 ? stmt.bindNull(index) : stmt.bind(index, clubId);
-}
-
-std::string displayName(const v1::Participant& p)
-{
-    return p.first_name() + " " + p.last_name() + " (" + std::to_string(p.birth_year()) + ")";
-}
-
-std::string heatCountText(std::size_t count)
-{
-    return count == 1 ? "a heat" : std::to_string(count) + " heats";
 }
 
 }  // namespace
@@ -221,7 +213,7 @@ v1::Participant Store::createParticipant(std::int64_t competitionId, const v1::C
     applyFields(request, participant);
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        requireCompetition(competitionId);
+        detail::requireSetup(requireCompetition(competitionId), "no participant can be added");
         checkClub(participant);
         checkDuplicateParticipant(competitionId, participant);
 
@@ -248,15 +240,13 @@ v1::Participant Store::updateParticipant(std::int64_t participantId, const v1::U
         checkClub(participant);
         checkDuplicateParticipant(participant.competition_id(), participant);
         const auto competition = requireCompetition(participant.competition_id());
+        detail::requireSetup(competition, "the participants cannot be changed");
         const auto heats = heatDisciplinesOf(participantId);
-        if (competition.started()) {
-            const auto year = domain::referenceYear(competition.date(), domain::currentYear());
-            if ((!heats.empty() || !resultDisciplinesOf(participantId).empty()) &&
-                domain::categoryOf(competition.age_groups(), year, old) !=
-                    domain::categoryOf(competition.age_groups(), year, participant)) {
-                throw ValidationError("the competition has started: " + displayName(old) +
-                                      " has a lane or a result, so the category cannot change");
-            }
+        const auto year = domain::referenceYear(competition.date(), domain::currentYear());
+        if (!resultDisciplinesOf(participantId).empty() &&
+            domain::categoryOf(competition.age_groups(), year, old) !=
+                domain::categoryOf(competition.age_groups(), year, participant)) {
+            throw ValidationError(displayName(old) + " has a time, so their category cannot change");
         }
 
         auto update = db_.prepare(
@@ -283,16 +273,12 @@ void Store::deleteParticipant(std::int64_t participantId, const ChangeContext& c
     write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireParticipant(participantId);
         const auto competition = requireCompetition(old.competition_id());
-        const auto heats = heatDisciplinesOf(participantId);
-        if (competition.started()) {
-            if (!heats.empty()) {
-                throw ValidationError("the competition has started: " + displayName(old) + " is assigned to " +
-                                      heatCountText(heats.size()) + "; remove them from the heats first");
-            }
-            if (!resultDisciplinesOf(participantId).empty()) {
-                throw ValidationError(displayName(old) + " has results; clear them first");
-            }
+        detail::requireSetup(competition, "no participant can be deleted");
+        // The results would go with them (ON DELETE CASCADE).
+        if (!resultDisciplinesOf(participantId).empty()) {
+            throw ValidationError(displayName(old) + " has a time and cannot be deleted");
         }
+        const auto heats = heatDisciplinesOf(participantId);
         // Unregistered first, so that the lanes go with an event and a log entry.
         db_.prepare("DELETE FROM registration WHERE participant_id = ?").bind(1, participantId).run();
         for (const auto disciplineId : heats) {
@@ -315,21 +301,14 @@ v1::Participant Store::setRegistrations(std::int64_t participantId, const v1::Se
         const auto old = requireParticipant(participantId);
         const std::set<std::int64_t> kept(request.discipline_ids().begin(), request.discipline_ids().end());
         const auto competition = requireCompetition(old.competition_id());
-        const auto heats = heatDisciplinesOf(participantId);
-        if (competition.started()) {
-            for (const auto disciplineId : heats) {
-                if (!kept.contains(disciplineId)) {
-                    throw ValidationError("the competition has started: " + displayName(old) +
-                                          " is assigned to a heat of the discipline; remove them from the heat first");
-                }
-            }
-            for (const auto disciplineId : resultDisciplinesOf(participantId)) {
-                if (!kept.contains(disciplineId)) {
-                    throw ValidationError(displayName(old) +
-                                          " has a result in the discipline; clear the result first");
-                }
+        detail::requireSetup(competition, "the registrations cannot be changed");
+        for (const auto disciplineId : resultDisciplinesOf(participantId)) {
+            if (!kept.contains(disciplineId)) {
+                throw ValidationError(displayName(old) +
+                                      " has a time in the discipline and cannot be unregistered from it");
             }
         }
+        const auto heats = heatDisciplinesOf(participantId);
         auto participant = old;
         writeRegistrations(participant, request.discipline_ids());
         participant.set_revision(revision);
@@ -356,7 +335,7 @@ v1::ImportParticipantsResponse Store::importParticipants(std::int64_t competitio
     }
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        requireCompetition(competitionId);
+        detail::requireSetup(requireCompetition(competitionId), "no participants can be imported");
         const auto sourceId = request.source_competition_id();
         if (!findCompetition(sourceId)) {
             throw ValidationError("source competition " + std::to_string(sourceId) + " not found");

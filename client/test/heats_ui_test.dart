@@ -15,6 +15,7 @@ import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/heat.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/result.pb.dart';
 import 'package:tempo_client/src/theme/app_theme.dart';
 
 import 'l10n.dart';
@@ -60,6 +61,7 @@ DisciplineHeats seeded(int revision) => DisciplineHeats(
 /// A fake server: answers the requests of the heats tab and records writes.
 class FakeServer {
   DisciplineHeats heats = DisciplineHeats(disciplineId: disciplineId, competitionId: competitionId);
+  final results = <Result>[];
   final writes = <String>[];
   var revision = 100;
 
@@ -69,6 +71,7 @@ class FakeServer {
     if (request.method == 'GET' && path.endsWith('/heats')) {
       return http.Response(json(HeatsList(disciplines: [heats])), 200);
     }
+    if (path.endsWith('/results')) return http.Response(json(ResultList(results: results)), 200);
     if (path.endsWith('/clubs')) return http.Response(json(ClubList()), 200);
     if (path.endsWith('/participants')) return http.Response(json(ParticipantList(participants: participants)), 200);
     if (path.endsWith('/heats/seed')) {
@@ -87,11 +90,11 @@ class FakeServer {
   }
 }
 
-Future<FakeServer> pumpTab(WidgetTester tester) async {
+Future<FakeServer> pumpTab(WidgetTester tester, {FakeServer? server, bool started = false}) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final server = FakeServer();
+  server ??= FakeServer();
   final api = ApiClient(Uri.parse('http://fake'), clientName: 'test', httpClient: MockClient(server.handle));
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -104,7 +107,7 @@ Future<FakeServer> pumpTab(WidgetTester tester) async {
       home: Scaffold(
         body: HeatsTab(
           competitionId: competitionId,
-          setup: CompetitionSetup(competition: competition, disciplines: [discipline]),
+          setup: CompetitionSetup(competition: competition.deepCopy()..started = started, disciplines: [discipline]),
         ),
       ),
     ),
@@ -195,5 +198,40 @@ void main() {
     }
     expect(server.heats.heats, hasLength(2));
     expect(chip().avatar, isNull);
+  });
+
+  testWidgets('while the competition runs, the heats are fixed', (tester) async {
+    final server = await pumpTab(tester, server: FakeServer()..heats = seeded(1), started: true);
+    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    for (final label in ['Reseed', 'Add heat', 'Clear heats']) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+    expect(find.byTooltip('Remove from heat'), findsNothing);
+    expect(find.byType(Draggable<Int64>), findsNothing);
+    await tester.tap(lane(1, 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('selected'), findsNothing);
+    expect(server.writes, isEmpty);
+  });
+
+  testWidgets('in setup, a swimmer with a time keeps a lane', (tester) async {
+    final server = FakeServer()
+      ..heats = seeded(1)
+      ..results.add(Result(competitionId: competitionId, disciplineId: disciplineId, participantId: Int64(1)));
+    await pumpTab(tester, server: server);
+    // Anna (with a time) cannot be taken out; Berta can.
+    expect(find.byTooltip('Remove from heat'), findsNWidgets(2));
+    await tester.tap(find.text('Clear heats'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('This discipline'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Swimmers with a time stay registered'), findsOneWidget);
+    expect(server.writes, isEmpty);
+    // Moving her is fine.
+    await tester.tap(lane(1, 1));
+    await tester.pumpAndSettle();
+    await tester.tap(lane(1, 3));
+    await tester.pumpAndSettle();
+    expect(server.writes, ['set 2:2,3:1 | 2:3']);
   });
 }

@@ -130,6 +130,7 @@ v1::Competition Store::updateCompetition(std::int64_t competitionId, const v1::U
             domain::referenceYear(competition.date(), year) != domain::referenceYear(old.date(), year);
         if (newYear) {
             detail::requireSetup(old, "the year of the date cannot change (ages would change)");
+            requireTimedCategoriesKept(old, competition);
         }
         db_.prepare("UPDATE competition SET name = ?, date = ?, location = ?, revision = ? WHERE id = ?")
             .bind(1, competition.name())
@@ -176,6 +177,9 @@ v1::Competition Store::setAgeGroups(std::int64_t competitionId, const v1::SetAge
         *current.mutable_age_groups() = old.age_groups();
         if (!MessageDifferencer::Equals(request, current)) {
             detail::requireSetup(old, "the age groups cannot be changed");
+            auto changed = old;
+            *changed.mutable_age_groups() = request.age_groups();
+            requireTimedCategoriesKept(old, changed);
         }
         db_.prepare("DELETE FROM age_group WHERE competition_id = ?").bind(1, competitionId).run();
         for (int i = 0; i < request.age_groups_size(); ++i) {
@@ -205,10 +209,8 @@ v1::Competition Store::setStarted(std::int64_t competitionId, const v1::SetStart
                                   const ChangeContext& context)
 {
     return write([&](std::int64_t revision, v1::Event& event) {
+        // Back to setup keeps the times; the setup then cannot remove them.
         const auto old = requireCompetition(competitionId);
-        if (!request.started() && competitionHasResults(competitionId)) {
-            throw ValidationError("results have been entered; clear them to go back to setup");
-        }
         db_.prepare("UPDATE competition SET started = ?, revision = ? WHERE id = ?")
             .bind(1, request.started() ? 1 : 0)
             .bind(2, revision)

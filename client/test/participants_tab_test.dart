@@ -15,6 +15,7 @@ import 'package:tempo_client/src/features/participants/participants_tab.dart';
 import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/competition.pb.dart';
 import 'package:tempo_client/src/generated/tempo/v1/participant.pb.dart';
+import 'package:tempo_client/src/generated/tempo/v1/result.pb.dart';
 import 'package:tempo_client/src/theme/app_theme.dart';
 
 import 'l10n.dart';
@@ -68,6 +69,7 @@ class RosterServer {
 
   final clubs = <Club>[];
   final participants = <Participant>[];
+  final results = <Result>[];
   final writes = <String>[];
   var revision = 100;
 
@@ -88,6 +90,8 @@ class RosterServer {
         return ok(ClubList(clubs: clubs));
       case ('GET', ['competitions', '1', 'participants']):
         return ok(ParticipantList(participants: participants));
+      case ('GET', ['competitions', '1', 'results']):
+        return ok(ResultList(results: results));
       case ('POST', ['competitions', '1', 'clubs']):
         final body = CreateClubRequest()..mergeFromProto3Json(jsonDecode(request.body));
         final club = Club(id: Int64(++revision), competitionId: competitionId, name: body.name, revision: Int64(revision));
@@ -114,11 +118,12 @@ class RosterServer {
   }
 }
 
-Future<RosterServer> pumpTab(WidgetTester tester, {bool empty = false}) async {
+Future<RosterServer> pumpTab(WidgetTester tester,
+    {bool empty = false, bool started = false, List<Result> results = const []}) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final server = RosterServer(empty: empty);
+  final server = RosterServer(empty: empty)..results.addAll(results);
   await tester.pumpWidget(ProviderScope(
     overrides: [
       apiProvider.overrideWithValue(
@@ -128,7 +133,13 @@ Future<RosterServer> pumpTab(WidgetTester tester, {bool empty = false}) async {
     child: MaterialApp(
       localizationsDelegates: localizationsDelegates,
       theme: AppTheme.light(),
-      home: Scaffold(body: ParticipantsTab(competitionId: competitionId, setup: setup)),
+      home: Scaffold(
+        body: ParticipantsTab(
+          competitionId: competitionId,
+          setup: CompetitionSetup(
+              competition: setup.competition.deepCopy()..started = started, disciplines: setup.disciplines),
+        ),
+      ),
     ),
   ));
   await tester.pumpAndSettle();
@@ -234,5 +245,45 @@ void main() {
     expect(find.text('No participants yet'), findsOneWidget);
     expect(find.text('Add participant'), findsOneWidget);
     expect(find.text('Import…'), findsOneWidget);
+  });
+
+  testWidgets('an empty, running competition says why nothing can be added', (tester) async {
+    await pumpTab(tester, empty: true, started: true);
+    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    expect(find.text('Add participant'), findsNothing);
+  });
+
+  testWidgets('while the competition runs, nothing can be changed', (tester) async {
+    final server = await pumpTab(tester, started: true);
+    expect(find.text('The competition is running: the setup is locked'), findsOneWidget);
+    for (final label in ['Add participant', 'Import…', 'Clubs']) {
+      final button = find.ancestor(of: find.text(label), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull, reason: label);
+    }
+    final delete = find.ancestor(of: find.byTooltip('Delete Anna Adler'), matching: find.byType(IconButton));
+    expect(tester.widget<IconButton>(delete).onPressed, isNull);
+    await tester.tap(find.text('Adler, Anna'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
+    expect(server.writes, isEmpty);
+  });
+
+  testWidgets('in setup, a swimmer with a time stays', (tester) async {
+    final server = await pumpTab(tester, results: [
+      Result(competitionId: competitionId, disciplineId: Int64(10), participantId: Int64(1), timeMs: 30000),
+    ]);
+    await tester.tap(find.byTooltip('Delete Anna Adler'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Anna Adler has a time and cannot be deleted'), findsOneWidget);
+    expect(server.writes, isEmpty);
+
+    // Nor does she change category (Female ≤ 9 → Female 10–11).
+    await tester.tap(find.text('Adler, Anna'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextFormField, 'Birth year'), '2016');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Swimmers with a time stay registered'), findsOneWidget);
+    expect(server.writes, isEmpty);
   });
 }

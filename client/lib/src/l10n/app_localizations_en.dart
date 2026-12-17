@@ -1185,12 +1185,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ageGroupsLockedDetail =>
-      'Under Times you can go back to setup, as long as no time is entered.';
-
-  @override
-  String registrationInHeat(String name, String discipline) {
-    return '$name swims in a heat of $discipline. Remove them from the heat first.';
-  }
+      'Under Times you can go back to setup; entered times are kept.';
 
   @override
   String get settingsTitle => 'Settings';
@@ -1258,7 +1253,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startMessage =>
-      'The setup is locked on all devices: disciplines and age groups cannot change and heats cannot be reseeded. Late swimmers can still be added and moved between lanes. You can go back to setup until the first time is entered.';
+      'The whole setup is locked on all devices: disciplines, age groups, participants, clubs, registrations and heats. You can go back to setup under Times at any time; entered times are kept.';
 
   @override
   String get startAction => 'Start competition';
@@ -1268,7 +1263,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reopenMessage =>
-      'Disciplines, age groups and heats can be changed again on all devices. Times can only be entered once the competition is started again.';
+      'The setup can be changed again on all devices; entered times are kept and their swimmers stay. No times can be entered until the competition is started again.';
 
   @override
   String get reopenAction => 'Back to setup';
@@ -1287,12 +1282,29 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start it to enter times. This locks the setup.';
 
   @override
+  String get timesNoSwimmers =>
+      'Nobody is registered yet. Go back to setup to add disciplines and register swimmers.';
+
+  @override
   String get setupLockedTitle =>
       'The competition is running: the setup is locked';
 
   @override
+  String get setupLockedDetail =>
+      'Under Times you can go back to setup; entered times are kept.';
+
+  @override
+  String timesKeptMessage(String names) {
+    return 'Swimmers with a time stay registered, in their heats and in their category: $names.';
+  }
+
+  @override
+  String get disciplineHasTimes =>
+      'The discipline has times: it cannot be deleted, and its distance and stroke cannot change.';
+
+  @override
   String get disciplinesLockedDetail =>
-      'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup, as long as no time is entered.';
+      'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup.';
 
   @override
   String get lanesLostTitle => 'Take swimmers out of their heats?';
@@ -1338,12 +1350,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String participantDeleteLocked(String name) {
-    return '$name has a lane or a time. Take them out of the heats and clear their times first.';
+    return '$name has a time and cannot be deleted. Times can only be cleared while the competition is running.';
   }
-
-  @override
-  String get heatsRunningInfo =>
-      'The competition is running: heats are not reseeded, but swimmers can still be moved.';
 
   @override
   String get timesRegistered => 'Registered swimmers';
@@ -1423,7 +1431,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String registrationHasResult(String name, String discipline) {
-    return '$name has a result in $discipline. Clear it first.';
+    return '$name has a time in $discipline and stays registered.';
   }
 
   @override

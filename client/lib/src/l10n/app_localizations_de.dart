@@ -1203,12 +1203,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get ageGroupsLockedDetail =>
-      'Unter Zeiten kommst du zur Vorbereitung zurück, solange noch keine Zeit erfasst ist.';
-
-  @override
-  String registrationInHeat(String name, String discipline) {
-    return '$name ist in einem Lauf von $discipline eingeteilt. Nimm den Schwimmer zuerst aus dem Lauf.';
-  }
+      'Unter Zeiten kommst du zur Vorbereitung zurück; erfasste Zeiten bleiben erhalten.';
 
   @override
   String get settingsTitle => 'Einstellungen';
@@ -1276,7 +1271,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get startMessage =>
-      'Die Vorbereitung wird auf allen Geräten gesperrt: Disziplinen und Altersklassen lassen sich nicht mehr ändern und Läufe nicht neu auslosen. Nachmeldungen und das Verschieben zwischen Bahnen sind weiter möglich. Bis zur ersten erfassten Zeit kann man zur Vorbereitung zurückkehren.';
+      'Die ganze Vorbereitung wird auf allen Geräten gesperrt: Disziplinen, Altersklassen, Teilnehmer, Vereine, Meldungen und Läufe. Unter Zeiten kommst du jederzeit zur Vorbereitung zurück; erfasste Zeiten bleiben erhalten.';
 
   @override
   String get startAction => 'Wettkampf starten';
@@ -1286,7 +1281,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reopenMessage =>
-      'Disziplinen, Altersklassen und Läufe lassen sich auf allen Geräten wieder ändern. Zeiten können erst nach einem erneuten Start erfasst werden.';
+      'Die Vorbereitung lässt sich auf allen Geräten wieder ändern; erfasste Zeiten und ihre Schwimmer bleiben erhalten. Zeiten können erst nach einem erneuten Start erfasst werden.';
 
   @override
   String get reopenAction => 'Zur Vorbereitung';
@@ -1305,12 +1300,29 @@ class AppLocalizationsDe extends AppLocalizations {
       'Starte ihn, um Zeiten zu erfassen. Dabei wird die Vorbereitung gesperrt.';
 
   @override
+  String get timesNoSwimmers =>
+      'Noch niemand ist gemeldet. Geh zurück zur Vorbereitung, um Disziplinen anzulegen und Schwimmer zu melden.';
+
+  @override
   String get setupLockedTitle =>
       'Der Wettkampf läuft: Die Vorbereitung ist gesperrt';
 
   @override
+  String get setupLockedDetail =>
+      'Unter Zeiten kommst du zur Vorbereitung zurück; erfasste Zeiten bleiben erhalten.';
+
+  @override
+  String timesKeptMessage(String names) {
+    return 'Schwimmer mit einer Zeit bleiben gemeldet, in ihren Läufen und in ihrer Wertungsklasse: $names.';
+  }
+
+  @override
+  String get disciplineHasTimes =>
+      'Die Disziplin hat Zeiten: Sie kann nicht gelöscht und Strecke und Lage können nicht geändert werden.';
+
+  @override
   String get disciplinesLockedDetail =>
-      'Disziplinen können nicht hinzugefügt, geändert, gelöscht oder umsortiert werden. Unter Zeiten kommst du zur Vorbereitung zurück, solange noch keine Zeit erfasst ist.';
+      'Disziplinen können nicht hinzugefügt, geändert, gelöscht oder umsortiert werden. Unter Zeiten kommst du zur Vorbereitung zurück.';
 
   @override
   String get lanesLostTitle => 'Schwimmer aus ihren Läufen nehmen?';
@@ -1356,12 +1368,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String participantDeleteLocked(String name) {
-    return '$name hat eine Bahn oder eine Zeit. Zuerst aus den Läufen nehmen und die Zeiten löschen.';
+    return '$name hat eine Zeit und kann nicht gelöscht werden. Zeiten lassen sich nur löschen, solange der Wettkampf läuft.';
   }
-
-  @override
-  String get heatsRunningInfo =>
-      'Der Wettkampf läuft: Läufe werden nicht neu ausgelost, Schwimmer lassen sich aber weiter verschieben.';
 
   @override
   String get timesRegistered => 'Gemeldete Schwimmer';
@@ -1441,7 +1449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String registrationHasResult(String name, String discipline) {
-    return '$name hat ein Ergebnis in $discipline. Lösche es zuerst.';
+    return '$name hat eine Zeit in $discipline und bleibt gemeldet.';
   }
 
   @override

@@ -1892,14 +1892,8 @@ abstract class AppLocalizations {
   /// No description provided for @ageGroupsLockedDetail.
   ///
   /// In en, this message translates to:
-  /// **'Under Times you can go back to setup, as long as no time is entered.'**
+  /// **'Under Times you can go back to setup; entered times are kept.'**
   String get ageGroupsLockedDetail;
-
-  /// No description provided for @registrationInHeat.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} swims in a heat of {discipline}. Remove them from the heat first.'**
-  String registrationInHeat(String name, String discipline);
 
   /// No description provided for @settingsTitle.
   ///
@@ -2018,7 +2012,7 @@ abstract class AppLocalizations {
   /// No description provided for @startMessage.
   ///
   /// In en, this message translates to:
-  /// **'The setup is locked on all devices: disciplines and age groups cannot change and heats cannot be reseeded. Late swimmers can still be added and moved between lanes. You can go back to setup until the first time is entered.'**
+  /// **'The whole setup is locked on all devices: disciplines, age groups, participants, clubs, registrations and heats. You can go back to setup under Times at any time; entered times are kept.'**
   String get startMessage;
 
   /// No description provided for @startAction.
@@ -2036,7 +2030,7 @@ abstract class AppLocalizations {
   /// No description provided for @reopenMessage.
   ///
   /// In en, this message translates to:
-  /// **'Disciplines, age groups and heats can be changed again on all devices. Times can only be entered once the competition is started again.'**
+  /// **'The setup can be changed again on all devices; entered times are kept and their swimmers stay. No times can be entered until the competition is started again.'**
   String get reopenMessage;
 
   /// No description provided for @reopenAction.
@@ -2069,16 +2063,40 @@ abstract class AppLocalizations {
   /// **'Start it to enter times. This locks the setup.'**
   String get timesNotStartedMessage;
 
+  /// No description provided for @timesNoSwimmers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is registered yet. Go back to setup to add disciplines and register swimmers.'**
+  String get timesNoSwimmers;
+
   /// No description provided for @setupLockedTitle.
   ///
   /// In en, this message translates to:
   /// **'The competition is running: the setup is locked'**
   String get setupLockedTitle;
 
+  /// No description provided for @setupLockedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Times you can go back to setup; entered times are kept.'**
+  String get setupLockedDetail;
+
+  /// No description provided for @timesKeptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Swimmers with a time stay registered, in their heats and in their category: {names}.'**
+  String timesKeptMessage(String names);
+
+  /// No description provided for @disciplineHasTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'The discipline has times: it cannot be deleted, and its distance and stroke cannot change.'**
+  String get disciplineHasTimes;
+
   /// No description provided for @disciplinesLockedDetail.
   ///
   /// In en, this message translates to:
-  /// **'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup, as long as no time is entered.'**
+  /// **'Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup.'**
   String get disciplinesLockedDetail;
 
   /// No description provided for @lanesLostTitle.
@@ -2120,14 +2138,8 @@ abstract class AppLocalizations {
   /// No description provided for @participantDeleteLocked.
   ///
   /// In en, this message translates to:
-  /// **'{name} has a lane or a time. Take them out of the heats and clear their times first.'**
+  /// **'{name} has a time and cannot be deleted. Times can only be cleared while the competition is running.'**
   String participantDeleteLocked(String name);
-
-  /// No description provided for @heatsRunningInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'The competition is running: heats are not reseeded, but swimmers can still be moved.'**
-  String get heatsRunningInfo;
 
   /// No description provided for @timesRegistered.
   ///
@@ -2264,7 +2276,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationHasResult.
   ///
   /// In en, this message translates to:
-  /// **'{name} has a result in {discipline}. Clear it first.'**
+  /// **'{name} has a time in {discipline} and stays registered.'**
   String registrationHasResult(String name, String discipline);
 
   /// No description provided for @scoreboardFullScreen.

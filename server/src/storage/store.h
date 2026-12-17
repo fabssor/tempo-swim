@@ -13,6 +13,7 @@
 #include <functional>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -143,10 +144,21 @@ private:
                     const ChangeContext& context, v1::Event& event);
     // Disciplines in which the participant has a lane.
     std::vector<std::int64_t> heatDisciplinesOf(std::int64_t participantId);
-    bool competitionHasResults(std::int64_t competitionId);
     std::optional<v1::Result> findResult(std::int64_t disciplineId, std::int64_t participantId);
     // Disciplines in which the participant has a result.
     std::vector<std::int64_t> resultDisciplinesOf(std::int64_t participantId);
+    // Participants with a result in the discipline.
+    std::set<std::int64_t> resultParticipantsIn(std::int64_t disciplineId);
+
+    // Times are never lost by changing the setup (requirements §4.5). Each
+    // throws a ValidationError naming the first swimmer it would affect.
+    // Every swimmer with a result in the discipline who had a lane in
+    // `before` still has one in `after`.
+    void requireTimedLanesKept(const v1::Discipline& discipline, const v1::DisciplineHeats& before,
+                               const std::vector<v1::Heat>& after);
+    // No swimmer with a result changes category when the competition (age
+    // groups, year) changes from `before` to `after`.
+    void requireTimedCategoriesKept(const v1::Competition& before, const v1::Competition& after);
 
     std::mutex mutex_;
     Database db_;

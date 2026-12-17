@@ -81,17 +81,35 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
         heatsOf: ref.read(heatsProvider(widget.competitionId)).value?.of ?? (_) => const [],
       );
 
+  /// Names of the swimmers with a time that replacing [participant] by
+  /// [changed] (null: deleted) would put at stake; the server refuses that.
+  String? _timesAtStake(Participant participant, Participant? changed) {
+    final results = ref.read(resultsProvider(widget.competitionId)).value;
+    if (results == null) return null;
+    final stake = timesAtStake(
+      before: widget.setup.competition,
+      participants: [participant],
+      changes: {participant.id: changed},
+      disciplines: widget.setup.disciplines,
+      heatsOf: ref.read(heatsProvider(widget.competitionId)).value?.of ?? (_) => const [],
+      hasTime: results.has,
+    );
+    return stake.isEmpty ? null : stake.map(fullName).join(', ');
+  }
+
   Future<bool> _save(BuildContext dialogContext, Roster roster, ParticipantInput input, Participant? initial) async {
     if (initial != null) {
+      final changed = initial.deepCopy()
+        ..birthYear = input.birthYear
+        ..gender = input.gender
+        ..disciplineIds.clear()
+        ..disciplineIds.addAll(input.disciplineIds);
+      if (_timesAtStake(initial, changed) case final names?) {
+        showError(dialogContext, dialogContext.l10n.errorSaveParticipant, dialogContext.l10n.timesKeptMessage(names));
+        return false;
+      }
       // Another category or fewer disciplines can take the swimmer out of their heats.
-      final lost = _lanesLostBy(
-        initial,
-        initial.deepCopy()
-          ..birthYear = input.birthYear
-          ..gender = input.gender
-          ..disciplineIds.clear()
-          ..disciplineIds.addAll(input.disciplineIds),
-      );
+      final lost = _lanesLostBy(initial, changed);
       if (lost > 0 &&
           !await confirm(dialogContext,
               title: dialogContext.l10n.lanesLostTitle,
@@ -135,15 +153,10 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
 
   Future<void> _delete(Participant p) async {
     final l = context.l10n;
-    // Once the competition runs, a swimmer with a lane or a time stays.
-    if (widget.setup.competition.started) {
-      final heats = ref.read(heatsProvider(widget.competitionId)).value;
-      final results = ref.read(resultsProvider(widget.competitionId)).value;
-      final busy = widget.setup.disciplines.any((d) => (heats?.isAssigned(p.id, d.id) ?? false) || (results?.has(p.id, d.id) ?? false));
-      if (busy) {
-        showError(context, l.errorDeleteParticipant, l.participantDeleteLocked(fullName(p)));
-        return;
-      }
+    // A swimmer with a time stays, also in setup.
+    if (_timesAtStake(p, null) != null) {
+      showError(context, l.errorDeleteParticipant, l.participantDeleteLocked(fullName(p)));
+      return;
     }
     final lost = _lanesLostBy(p, null);
     final ok = await confirm(
@@ -182,6 +195,9 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
   @override
   Widget build(BuildContext context) {
     final roster = ref.watch(rosterProvider(widget.competitionId));
+    // Loaded for the checks before a change, without rebuilding the list.
+    ref.listen(heatsProvider(widget.competitionId), (_, _) {});
+    ref.listen(resultsProvider(widget.competitionId), (_, _) {});
     return AsyncValueView(
       value: roster,
       onRetry: () => ref.invalidate(rosterProvider(widget.competitionId)),
@@ -191,7 +207,12 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
 
   Widget _content(Roster roster) {
     final l = context.l10n;
+    // Once the competition runs, the whole setup is fixed.
+    final locked = widget.setup.competition.started;
     if (roster.participants.isEmpty) {
+      if (locked) {
+        return EmptyState(icon: Icons.person_add_alt, title: l.setupLockedTitle, message: l.setupLockedDetail);
+      }
       return EmptyState(
         icon: Icons.person_add_alt,
         title: l.participantsEmptyTitle,
@@ -230,17 +251,17 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       subtitle: l.participantsSubtitle(n, clubs),
       actions: [
         OutlinedButton.icon(
-          onPressed: _clubs,
+          onPressed: locked ? null : _clubs,
           icon: const Icon(Icons.shield_outlined),
           label: Text(l.clubsTitle),
         ),
         OutlinedButton.icon(
-          onPressed: _import,
+          onPressed: locked ? null : _import,
           icon: const Icon(Icons.download_outlined),
           label: Text(l.importEllipsis),
         ),
         FilledButton.icon(
-          onPressed: () => _openDialog(roster),
+          onPressed: locked ? null : () => _openDialog(roster),
           icon: const Icon(Icons.person_add_alt),
           label: Text(l.participantAdd),
         ),
@@ -248,6 +269,13 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (locked)
+            Padding(
+              padding: pagePadding(context, top: Space.s, bottom: 0),
+              child: ContentWidth(
+                child: InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.setupLockedDetail),
+              ),
+            ),
           Padding(
             padding: pagePadding(context, top: Space.s, bottom: Space.m),
             child: ContentWidth(
@@ -287,8 +315,8 @@ class _ParticipantsTabState extends ConsumerState<ParticipantsTab> {
                       participant: p,
                       clubName: roster.club(p.clubId)?.name,
                       category: categoryOf(widget.setup.competition, p),
-                      onEdit: () => _openDialog(roster, initial: p),
-                      onDelete: () => _delete(p),
+                      onEdit: locked ? null : () => _openDialog(roster, initial: p),
+                      onDelete: locked ? null : () => _delete(p),
                     ),
                   ),
                 );
@@ -313,8 +341,9 @@ class _ParticipantCard extends StatelessWidget {
   final Participant participant;
   final String? clubName;
   final Category? category;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  /// Null while the setup is locked.
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {

@@ -49,12 +49,15 @@ std::vector<std::int64_t> Store::resultDisciplinesOf(std::int64_t participantId)
     return disciplines;
 }
 
-bool Store::competitionHasResults(std::int64_t competitionId)
+std::set<std::int64_t> Store::resultParticipantsIn(std::int64_t disciplineId)
 {
-    auto stmt = db_.prepare(
-        "SELECT 1 FROM result r JOIN discipline d ON d.id = r.discipline_id WHERE d.competition_id = ? LIMIT 1");
-    stmt.bind(1, competitionId);
-    return stmt.step();
+    auto stmt = db_.prepare("SELECT participant_id FROM result WHERE discipline_id = ?");
+    stmt.bind(1, disciplineId);
+    std::set<std::int64_t> participants;
+    while (stmt.step()) {
+        participants.insert(stmt.columnInt64(0));
+    }
+    return participants;
 }
 
 // --- Public API ------------------------------------------------------------------
@@ -129,6 +132,9 @@ void Store::deleteResult(std::int64_t disciplineId, std::int64_t participantId, 
         if (!old) {
             throw NotFoundError("there is no result of participant " + std::to_string(participantId) +
                                 " in discipline " + std::to_string(disciplineId));
+        }
+        if (!requireCompetition(old->competition_id()).started()) {
+            throw ValidationError("results can be cleared once the competition has started");
         }
         db_.prepare("DELETE FROM result WHERE participant_id = ? AND discipline_id = ?")
             .bind(1, participantId)

@@ -288,7 +288,8 @@ DROGON_TEST(RejectedWritesLeaveNoTrace)
     });
     startCompetition(f.store, c);
     f.store.setResult(free50, anna, resultRequest(v1::RESULT_STATUS_OK, 30000), kCtx);
-    checkRejected<ValidationError>(TEST_CTX, f, [&] { startCompetition(f.store, c, false); });
+    // Started: the setup is locked.
+    checkRejected<ValidationError>(TEST_CTX, f, [&] { newClub(f.store, c, "Sharks"); });
 
     // Invalid input, rejected before the transaction starts...
     checkRejected<ValidationError>(TEST_CTX, f,

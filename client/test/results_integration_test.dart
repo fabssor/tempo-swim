@@ -42,7 +42,7 @@ void main() {
       container.dispose();
     });
 
-    test('entering and clearing stay in sync; a result locks the registration', () async {
+    test('entering and clearing stay in sync; a result is kept in setup', () async {
       final competition = await otherDevice.createCompetition(CreateCompetitionRequest(name: 'Results test'));
       final free50 = await otherDevice.createDiscipline(
           competition.id, CreateDisciplineRequest(distanceM: 50, stroke: Stroke.STROKE_FREESTYLE, laneCount: 4));
@@ -79,11 +79,13 @@ void main() {
       final listed = await otherDevice.listResults(competition.id);
       expect(listed.single.dsqReason, 'False start');
 
-      await expectLater(otherDevice.setRegistrations(anna.id, []), rejected('result'));
-      await expectLater(otherDevice.deleteParticipant(anna.id), rejected('results'));
-
-      // No way back to setup with a result.
-      await expectLater(otherDevice.setStarted(competition.id, started: false), rejected('results'));
+      // Back to setup also with a result: it stays, and so does Anna.
+      await otherDevice.setStarted(competition.id, started: false);
+      await expectLater(otherDevice.setRegistrations(anna.id, []), rejected('time'));
+      await expectLater(otherDevice.deleteParticipant(anna.id), rejected('time'));
+      await expectLater(otherDevice.deleteResult(free50.id, anna.id), rejected('started'));
+      expect((await otherDevice.listResults(competition.id)).single.dsqReason, 'False start');
+      await otherDevice.setStarted(competition.id, started: true);
 
       // Cleared on the other device.
       await otherDevice.deleteResult(free50.id, anna.id);

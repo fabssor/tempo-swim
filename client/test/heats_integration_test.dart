@@ -106,17 +106,17 @@ void main() {
       await expectLater(
           otherDevice.updateCompetition(competition.id, UpdateCompetitionRequest(name: 'Heats test', date: '2027-01-01')),
           rejected('year'));
-      await expectLater(otherDevice.deleteParticipant(girls[1].id), rejected('heat'));
-      await expectLater(otherDevice.setRegistrations(girls[1].id, []), rejected('heat'));
+      await expectLater(otherDevice.deleteParticipant(girls[1].id), rejected('participant'));
+      await expectLater(otherDevice.setRegistrations(girls[1].id, []), rejected('registrations'));
       await expectLater(
           otherDevice.updateDiscipline(
               free50.id, UpdateDisciplineRequest(distanceM: 50, stroke: Stroke.STROKE_FREESTYLE, laneCount: 2)),
           rejected('disciplines'));
-      await expectLater(otherDevice.seedHeats(free50.id), rejected('reseeded'));
-      await expectLater(notifier.clear(free50.id), rejected('cleared'));
+      await expectLater(otherDevice.seedHeats(free50.id), rejected('heats'));
+      await expectLater(notifier.clear(free50.id), rejected('heats'));
       await container.read(provider.future);
 
-      // Back in setup, with nothing entered: unlocked again.
+      // Back in setup: unlocked again.
       await otherDevice.setStarted(competition.id, started: false);
       await notifier.clearAll();
       expect(heats().any, isFalse);

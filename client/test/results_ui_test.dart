@@ -323,7 +323,7 @@ void main() {
     expect(focused(tester, 1), isTrue);
   });
 
-  testWidgets('times are entered once the competition is started; setup can be reopened until then', (tester) async {
+  testWidgets('times are entered once the competition is started; setup can always be reopened', (tester) async {
     final server = FakeServer()..competition = (competition.deepCopy()..started = false);
     await pump(tester, _Live(), server);
     expect(find.text('The competition has not started'), findsOneWidget);
@@ -343,24 +343,31 @@ void main() {
     expect(server.writes, ['started true']);
     expect(fields, findsNWidgets(2));
 
-    // Back to setup while nothing is entered; not after the first time.
+    // Back to setup also after the first time: the times are kept.
     expect(find.text('Back to setup'), findsOneWidget);
     await tester.tap(fields.at(0));
     await tester.enterText(fields.at(0), '30.00');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(find.text('Back to setup'), findsNothing);
-
-    await tester.enterText(fields.at(0), '');
-    await tester.tap(fields.at(1));
-    await tester.pumpAndSettle();
-    expect(server.writes.last, 'clear 1');
+    expect(find.text('Back to setup'), findsOneWidget);
     await tester.tap(find.text('Back to setup'));
     await tester.pumpAndSettle();
     expect(find.text('Go back to setup?'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Back to setup')));
     await tester.pumpAndSettle();
     expect(server.writes.last, 'started false');
+    expect(find.text('The competition has not started'), findsOneWidget);
+  });
+
+  testWidgets('started without swimmers, the way back to setup is offered', (tester) async {
+    final server = FakeServer()..swimmers = const [];
+    await pump(tester, _Live(), server);
+    expect(find.text('No results yet'), findsOneWidget);
+    await tester.tap(find.text('Back to setup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Back to setup')));
+    await tester.pumpAndSettle();
+    expect(server.writes, ['started false']);
     expect(find.text('The competition has not started'), findsOneWidget);
   });
 

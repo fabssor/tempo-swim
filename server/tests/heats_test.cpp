@@ -435,17 +435,15 @@ DROGON_TEST(StoreStartedCompetitionLocksTheSetup)
 {
     Fixture f;
     const auto anna = f.swimmer("Anna", 2018, v1::GENDER_FEMALE);
-    const auto bea = f.swimmer("Bea", 2018, v1::GENDER_FEMALE);
     v1::CreateDisciplineRequest later;
     later.set_distance_m(100);
     later.set_stroke(v1::STROKE_FREESTYLE);
     later.set_lane_count(4);
     const auto unseeded = f.store.createDiscipline(f.competition, later, kCtx).id();
-
-    // Put only Anna into a heat, then start.
-    v1::SetHeatsRequest heats;
-    *heats.add_heats() = heat(0, v1::GENDER_FEMALE, {{3, anna}});
-    f.store.setHeats(f.discipline, heats, kCtx);
+    v1::CreateClubRequest club;
+    club.set_name("Sharks");
+    const auto sharks = f.store.createClub(f.competition, club, kCtx).id();
+    f.store.seedHeats(f.discipline, kCtx);
     startCompetition(f.store, f.competition);
 
     // Age groups and the year are fixed (the same groups again are fine).
@@ -463,43 +461,117 @@ DROGON_TEST(StoreStartedCompetitionLocksTheSetup)
     update.set_date("2027-07-01");
     CHECK_THROWS_AS(f.store.updateCompetition(f.competition, update, kCtx), ValidationError);
 
-    // Heats: no reseeding or clearing; moving swimmers is fine, so is a first seeding.
+    // Heats: nothing changes, not even a first seeding.
     CHECK_THROWS_AS(f.store.seedHeats(f.discipline, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.seedHeats(unseeded, kCtx), ValidationError);
     CHECK_THROWS_AS(f.store.setHeats(f.discipline, v1::SetHeatsRequest(), kCtx), ValidationError);
     v1::SetHeatsRequest moved;
-    *moved.add_heats() = heat(0, v1::GENDER_FEMALE, {{2, bea}, {3, anna}});
-    f.store.setHeats(f.discipline, moved, kCtx);
-    f.store.seedHeats(unseeded, kCtx);
+    *moved.add_heats() = heat(0, v1::GENDER_FEMALE, {{2, anna}});
+    CHECK_THROWS_AS(f.store.setHeats(f.discipline, moved, kCtx), ValidationError);
 
-    // Anna has a lane: no unregistering, deleting or category change; other edits are fine.
-    CHECK_THROWS_AS(f.store.setRegistrations(anna, v1::SetRegistrationsRequest(), kCtx), ValidationError);
-    CHECK_THROWS_AS(f.store.deleteParticipant(anna, kCtx), ValidationError);
+    // Participants, registrations, imports and clubs.
+    v1::CreateParticipantRequest late;
+    late.set_first_name("Late");
+    late.set_last_name("Entry");
+    late.set_birth_year(2018);
+    late.set_gender(v1::GENDER_FEMALE);
+    CHECK_THROWS_AS(f.store.createParticipant(f.competition, late, kCtx), ValidationError);
     v1::UpdateParticipantRequest person;
     person.set_first_name("Anna");
     person.set_last_name("Renamed");
-    person.set_birth_year(2017);  // still age 9, same category
+    person.set_birth_year(2018);
     person.set_gender(v1::GENDER_FEMALE);
-    f.store.updateParticipant(anna, person, kCtx);
-    person.set_gender(v1::GENDER_MALE);
     CHECK_THROWS_AS(f.store.updateParticipant(anna, person, kCtx), ValidationError);
-    person.set_gender(v1::GENDER_FEMALE);
-    person.set_birth_year(2014);
-    CHECK_THROWS_AS(f.store.updateParticipant(anna, person, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.setRegistrations(anna, v1::SetRegistrationsRequest(), kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.deleteParticipant(anna, kCtx), ValidationError);
+    v1::CreateCompetitionRequest source;
+    source.set_name("Last year");
+    v1::ImportParticipantsRequest import;
+    import.set_source_competition_id(f.store.createCompetition(source, kCtx).id());
+    CHECK_THROWS_AS(f.store.importParticipants(f.competition, import, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.createClub(f.competition, club, kCtx), ValidationError);
+    v1::UpdateClubRequest rename;
+    rename.set_name("Dolphins");
+    CHECK_THROWS_AS(f.store.updateClub(sharks, rename, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.deleteClub(sharks, kCtx), ValidationError);
 
-    // Late entries: a new swimmer, who can be corrected and removed again
-    // while they have no lane.
-    const auto late = f.swimmer("Late", 2018, v1::GENDER_FEMALE);
-    person.set_first_name("Late");
-    person.set_birth_year(2014);
-    f.store.updateParticipant(late, person, kCtx);
-    f.store.setRegistrations(late, v1::SetRegistrationsRequest(), kCtx);
-    f.store.deleteParticipant(late, kCtx);
-
-    // Back in setup, with nothing entered, everything is editable and trims the heats.
+    // Back in setup, everything is editable again and trims the heats.
     startCompetition(f.store, f.competition, false);
-    f.store.setHeats(f.discipline, v1::SetHeatsRequest(), kCtx);
+    f.store.updateParticipant(anna, person, kCtx);
+    f.store.updateClub(sharks, rename, kCtx);
     f.store.setAgeGroups(f.competition, other, kCtx);
     f.store.deleteParticipant(anna, kCtx);
+}
+
+DROGON_TEST(StoreSetupKeepsTheTimes)
+{
+    Fixture f;
+    const auto anna = f.swimmer("Anna", 2018, v1::GENDER_FEMALE);  // with a time
+    const auto bea = f.swimmer("Bea", 2018, v1::GENDER_FEMALE);    // with a lane only
+    const auto cleo = f.swimmer("Cleo", 2018, v1::GENDER_FEMALE);  // with a time, without a lane
+    v1::SetHeatsRequest heats;
+    *heats.add_heats() = heat(0, v1::GENDER_FEMALE, {{1, bea}, {4, anna}});
+    f.store.setHeats(f.discipline, heats, kCtx);
+    startCompetition(f.store, f.competition);
+    v1::SetResultRequest time;
+    time.set_status(v1::RESULT_STATUS_OK);
+    time.set_time_ms(40000);
+    f.store.setResult(f.discipline, anna, time, kCtx);
+    f.store.setResult(f.discipline, cleo, time, kCtx);
+    startCompetition(f.store, f.competition, false);
+    const auto lanes = [&] { return f.store.listHeats(f.competition).disciplines(0).heats(0).lanes_size(); };
+
+    // Neither swimmer with a time is deleted, unregistered or moved to another category.
+    for (const auto swimmer : {anna, cleo}) {
+        CHECK_THROWS_AS(f.store.deleteParticipant(swimmer, kCtx), ValidationError);
+        CHECK_THROWS_AS(f.store.setRegistrations(swimmer, v1::SetRegistrationsRequest(), kCtx), ValidationError);
+        v1::UpdateParticipantRequest person;
+        person.set_first_name(swimmer == anna ? "Anna" : "Cleo");
+        person.set_last_name("Renamed");
+        person.set_birth_year(2018);
+        person.set_gender(v1::GENDER_MALE);
+        CHECK_THROWS_AS(f.store.updateParticipant(swimmer, person, kCtx), ValidationError);
+        person.set_gender(v1::GENDER_FEMALE);
+        person.set_birth_year(2014);
+        CHECK_THROWS_AS(f.store.updateParticipant(swimmer, person, kCtx), ValidationError);
+        person.set_birth_year(2017);  // still age 9: fine
+        f.store.updateParticipant(swimmer, person, kCtx);
+    }
+
+    // Nor by changing the competition: age groups, the year, the discipline.
+    v1::SetAgeGroupsRequest other;
+    other.add_age_groups()->set_max_age(8);
+    other.add_age_groups()->set_min_age(9);
+    CHECK_THROWS_AS(f.store.setAgeGroups(f.competition, other, kCtx), ValidationError);
+    v1::UpdateCompetitionRequest update;
+    update.set_name("Meet");
+    update.set_date("2027-06-01");
+    CHECK_THROWS_AS(f.store.updateCompetition(f.competition, update, kCtx), ValidationError);
+    v1::UpdateDisciplineRequest discipline;
+    discipline.set_distance_m(50);
+    discipline.set_stroke(v1::STROKE_FREESTYLE);
+    discipline.set_lane_count(3);  // Anna swims in lane 4
+    CHECK_THROWS_AS(f.store.updateDiscipline(f.discipline, discipline, kCtx), ValidationError);
+    discipline.set_lane_count(4);
+    discipline.set_distance_m(100);
+    CHECK_THROWS_AS(f.store.updateDiscipline(f.discipline, discipline, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.deleteDiscipline(f.discipline, kCtx), ValidationError);
+    CHECK(lanes() == 2);
+
+    // Anna keeps a lane: she can be moved, not taken out; clearing the heats is refused.
+    v1::SetHeatsRequest moved;
+    *moved.add_heats() = heat(0, v1::GENDER_FEMALE, {{2, anna}});
+    f.store.setHeats(f.discipline, moved, kCtx);  // Bea leaves the heat: she has no time
+    CHECK(lanes() == 1);
+    v1::SetHeatsRequest without;
+    *without.add_heats() = heat(0, v1::GENDER_FEMALE, {{2, bea}});
+    CHECK_THROWS_AS(f.store.setHeats(f.discipline, without, kCtx), ValidationError);
+    CHECK_THROWS_AS(f.store.setHeats(f.discipline, v1::SetHeatsRequest(), kCtx), ValidationError);
+    f.store.seedHeats(f.discipline, kCtx);  // everybody keeps a lane
+
+    // Swimmers without a time stay editable.
+    f.store.deleteParticipant(bea, kCtx);
+    CHECK(f.store.listResults(f.competition).results_size() == 2);
 }
 
 DROGON_TEST(StoreHeatsCascade)

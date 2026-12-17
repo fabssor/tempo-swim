@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <map>
 #include <random>
+#include <set>
 
 namespace tempo::storage {
 
@@ -110,9 +111,53 @@ void Store::pruneHeats(const v1::Competition& competition, const v1::Discipline&
     if (!pruned) {
         return;
     }
+    requireTimedLanesKept(discipline, old, *pruned);
     const auto result = writeHeats(discipline, *pruned, revision);
     writeAudit(revision, context, kEntity, discipline.id(), "prune", &old, &result);
     *event.add_heats() = result;
+}
+
+void Store::requireTimedLanesKept(const v1::Discipline& discipline, const v1::DisciplineHeats& before,
+                                  const std::vector<v1::Heat>& after)
+{
+    std::set<std::int64_t> kept;
+    for (const auto& heat : after) {
+        for (const auto& entry : heat.lanes()) {
+            kept.insert(entry.participant_id());
+        }
+    }
+    const auto timed = resultParticipantsIn(discipline.id());
+    for (const auto& heat : before.heats()) {
+        for (const auto& entry : heat.lanes()) {
+            if (timed.contains(entry.participant_id()) && !kept.contains(entry.participant_id())) {
+                throw ValidationError(detail::displayName(requireParticipant(entry.participant_id())) +
+                                      " has a time in the discipline and keeps their lane");
+            }
+        }
+    }
+}
+
+void Store::requireTimedCategoriesKept(const v1::Competition& before, const v1::Competition& after)
+{
+    const auto now = domain::currentYear();
+    const auto yearBefore = domain::referenceYear(before.date(), now);
+    const auto yearAfter = domain::referenceYear(after.date(), now);
+    auto stmt = db_.prepare(
+        "SELECT DISTINCT r.participant_id FROM result r JOIN discipline d ON d.id = r.discipline_id "
+        "WHERE d.competition_id = ? ORDER BY r.participant_id");
+    stmt.bind(1, before.id());
+    std::vector<std::int64_t> timed;
+    while (stmt.step()) {
+        timed.push_back(stmt.columnInt64(0));
+    }
+    for (const auto participantId : timed) {
+        const auto participant = requireParticipant(participantId);
+        if (domain::categoryOf(before.age_groups(), yearBefore, participant) !=
+            domain::categoryOf(after.age_groups(), yearAfter, participant)) {
+            throw ValidationError(detail::displayName(participant) +
+                                  " has a time, so their category cannot change");
+        }
+    }
 }
 
 std::vector<std::int64_t> Store::heatDisciplinesOf(std::int64_t participantId)
@@ -144,10 +189,8 @@ v1::DisciplineHeats Store::seedHeats(std::int64_t disciplineId, const ChangeCont
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto discipline = requireDiscipline(disciplineId);
         const auto competition = requireCompetition(discipline.competition_id());
+        detail::requireSetup(competition, "the heats cannot be changed");
         const auto old = readHeats(discipline);
-        if (old.heats_size() > 0) {
-            detail::requireSetup(competition, "the heats cannot be reseeded");
-        }
 
         std::vector<domain::SeedEntry> swimmers;
         for (const auto& [participantId, category] : registeredCategories(db_, competition, disciplineId)) {
@@ -158,6 +201,7 @@ v1::DisciplineHeats Store::seedHeats(std::int64_t disciplineId, const ChangeCont
         std::mt19937 rng(std::random_device{}());
         const auto heats = domain::seedHeats(std::move(swimmers), discipline.lane_count(), rng);
 
+        requireTimedLanesKept(discipline, old, heats);
         auto result = writeHeats(discipline, heats, revision);
         writeAudit(revision, context, kEntity, disciplineId, "seed", &old, &result);
         *event.mutable_heats_changed()->mutable_heats() = result;
@@ -171,6 +215,7 @@ v1::DisciplineHeats Store::setHeats(std::int64_t disciplineId, const v1::SetHeat
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto discipline = requireDiscipline(disciplineId);
         const auto competition = requireCompetition(discipline.competition_id());
+        detail::requireSetup(competition, "the heats cannot be changed");
         domain::validateHeats(request.heats(), discipline.lane_count(), competition.age_groups_size(),
                               registeredCategories(db_, competition, disciplineId));
 
@@ -183,9 +228,7 @@ v1::DisciplineHeats Store::setHeats(std::int64_t disciplineId, const v1::SetHeat
         }
 
         const auto old = readHeats(discipline);
-        if (heats.empty() && old.heats_size() > 0) {
-            detail::requireSetup(competition, "the heats cannot be cleared");
-        }
+        requireTimedLanesKept(discipline, old, heats);
         auto result = writeHeats(discipline, heats, revision);
         writeAudit(revision, context, kEntity, disciplineId, heats.empty() ? "clear" : "set", &old, &result);
         *event.mutable_heats_changed()->mutable_heats() = result;

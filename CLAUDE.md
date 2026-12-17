@@ -3,7 +3,7 @@
 Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) and
 [README.md](README.md) (build, run, API overview) first.
 
-## Status (2026-12-13)
+## Status (2026-12-17)
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
 age groups) end to end; competitions are edited and deleted from the list of competitions. Clubs, participants, registrations and import from a previous
@@ -12,20 +12,15 @@ indigo sidebar (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use
 new sections are sidebar entries). Competition sections, in the sidebar groups Setup: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
 group) → Heats (random seeding per category, manual editing by drag and drop or tap; the
 setup is locked once the competition is started, requirements §4.5). Execution: "Start competition" on the Times page locks the
-setup; setup changes trim heats (`pruneHeats`, mirrored by `lanesLost` on the client; trimmed heats travel in `Event.heats`). Times (one heat per
+whole setup (`detail::requireSetup` on every setup write); "Back to setup" is always possible
+and then no times can be entered. Setup changes trim heats (`pruneHeats`, mirrored by `lanesLost` on the client; trimmed heats travel in `Event.heats`). Times (one heat per
 page, `domain/time_entry.dart`, also for swimmers without a lane; unlikely times need a
 confirmation) → Results (leaderboards per discipline and overall,
-ranked on the client in `domain/results.dart`; scoreboard view). A swimmer with a result
-cannot be deleted or unregistered from that discipline. Start page: "On this computer" (client starts the bundled server for a chosen data
+ranked on the client in `domain/results.dart`; scoreboard view). Times are never lost in the
+setup: a swimmer with a result is not deleted, unregistered, taken out of the heats or moved
+to another category (server `requireTimedLanesKept`/`requireTimedCategoriesKept`, client
+`timesAtStake`/`timedLanesLost` in `domain/heats.dart`). Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
-
-Known gap: the locking after the start is not complete. Only disciplines, age groups,
-the year of the date, reseeding and clearing heats are locked; participants,
-registrations, heats, clubs and imports can still be changed. Decided rule (requirements
-§5 item 17): started = the whole setup locked; only "Back to setup" unlocks it (also with
-times), and then times cannot be entered; swimmers with a time can never be removed in
-the setup, new swimmers and those without a time stay editable. Server
-(`detail::requireSetup`) and client.
 
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements 4.8 and §5:
@@ -35,8 +30,8 @@ Next, in this order (see requirements §5):
      is valid; plain error messages
    - confirm in the competition dialog when a changed date (year) would remove lanes
      (client `lanesLost`; the server trims the heats before the start and rejects the
-     change after it)
-   - complete the locking (known gap above, requirements §5 item 17)
+     change after it); also refuse it up front when a swimmer with a time would change
+     category (client `timesAtStake`, the server rejects it)
    - closing the hosting app asks first while other devices are connected
    - language dropdown with flags, also on the start page
 2. Multi-device integration test (requirements §7, Testing).

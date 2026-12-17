@@ -138,6 +138,57 @@ void main() {
     expect(lost(c: Competition(date: '2026-06-01')), 1);
   });
 
+  test('times at stake: the changes the server refuses for swimmers with a time', () {
+    final competition = Competition(date: '2026-06-01', ageGroups: [AgeGroup(maxAge: 9), AgeGroup(minAge: 10)]);
+    final discipline = Discipline(id: Int64(10), laneCount: 4);
+    Participant swimmer(int id, int birthYear, {bool registered = true}) => Participant(
+        id: Int64(id), birthYear: birthYear, gender: female, disciplineIds: [if (registered) Int64(10)]);
+    // 1 has a time and lane 3; 2 has a time and no lane; 3 has a lane only.
+    final participants = [swimmer(1, 2017), swimmer(2, 2017), swimmer(3, 2017)];
+    final heats = [heat(1, {3: 1, 4: 3})];
+    List<int> stake({
+      Competition? after,
+      Map<Int64, Participant?> changes = const {},
+      List<Discipline>? disciplines,
+    }) =>
+        timesAtStake(
+          before: competition,
+          after: after,
+          participants: participants,
+          changes: changes,
+          disciplines: disciplines ?? [discipline],
+          heatsOf: (_) => heats,
+          hasTime: (p, d) => d == discipline.id && (p == Int64(1) || p == Int64(2)),
+        ).map((p) => p.id.toInt()).toList();
+
+    expect(stake(), isEmpty);
+    // Deleted, unregistered or moved to another category.
+    expect(stake(changes: {Int64(1): null}), [1]);
+    expect(stake(changes: {Int64(2): swimmer(2, 2017, registered: false)}), [2]);
+    expect(stake(changes: {Int64(2): swimmer(2, 2014)}), [2]);
+    expect(stake(changes: {Int64(2): swimmer(2, 2018)}), isEmpty); // 8 instead of 9: same group
+    // Swimmers without a time can go.
+    expect(stake(changes: {Int64(3): null}), isEmpty);
+    // Another year, other age groups, a lower lane count, a deleted discipline.
+    expect(stake(after: Competition(date: '2027-06-01', ageGroups: competition.ageGroups)), [1, 2]);
+    expect(stake(after: Competition(date: '2026-06-01', ageGroups: [AgeGroup(maxAge: 9)])), isEmpty);
+    expect(stake(after: Competition(date: '2026-06-01', ageGroups: [AgeGroup(maxAge: 8), AgeGroup(minAge: 9)])),
+        [1, 2]);
+    expect(stake(disciplines: [Discipline(id: Int64(10), laneCount: 2)]), [1]);
+    expect(stake(disciplines: const []), [1, 2]);
+  });
+
+  test('timed lanes lost: swimmers with a time keep a lane', () {
+    final before = [heat(1, {1: 1, 2: 2}), heat(2, {1: 3})];
+    bool hasTime(Int64 id) => id != Int64(3);
+    expect(timedLanesLost(before, before, hasTime), isEmpty);
+    // Moved to another heat: fine.
+    expect(timedLanesLost(before, [heat(1, {2: 2}), heat(2, {1: 3, 2: 1})], hasTime), isEmpty);
+    // Taken out, or the heats cleared.
+    expect(timedLanesLost(before, [heat(1, {1: 1})], hasTime), [Int64(2)]);
+    expect(timedLanesLost(before, const [], hasTime), [Int64(1), Int64(2)]);
+  });
+
   test('validation mirrors the server', () {
     final girl = Category(0, AgeGroup(), female);
     final registered = <Int64, Category?>{

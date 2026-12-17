@@ -147,6 +147,52 @@ int lanesLost({
   return lost;
 }
 
+/// Swimmers with a time whose time a change of the setup would put at stake:
+/// they would be deleted, unregistered from the discipline, moved to another
+/// category or lose their lane to a lower lane count. The server refuses such a
+/// change (times are never lost, requirements §4.5).
+///
+/// [before] and [participants] are as they are now; [after], [changes] (id →
+/// the participant as they would be, null: deleted; the others stay) and
+/// [disciplines] (a deleted one missing) as they would be. [heatsOf] are the
+/// heats as they are now. Returns the participants, each once.
+List<Participant> timesAtStake({
+  required Competition before,
+  Competition? after,
+  required Iterable<Participant> participants,
+  Map<Int64, Participant?> changes = const {},
+  required List<Discipline> disciplines,
+  required List<Heat> Function(Int64 disciplineId) heatsOf,
+  required bool Function(Int64 participantId, Int64 disciplineId) hasTime,
+}) {
+  final changedCompetition = after ?? before;
+  final byId = {for (final d in disciplines) d.id: d};
+  final result = <Participant>[];
+  for (final p in participants) {
+    final changed = changes.containsKey(p.id) ? changes[p.id] : p;
+    final stake = p.disciplineIds.where((d) => hasTime(p.id, d)).any((disciplineId) {
+      final discipline = byId[disciplineId];
+      if (changed == null || discipline == null || !changed.disciplineIds.contains(disciplineId)) return true;
+      if (categoryOf(before, p) != categoryOf(changedCompetition, changed)) return true;
+      final lane = findSwimmer(heatsOf(disciplineId), p.id)?.lane;
+      return lane != null && lane > discipline.laneCount;
+    });
+    if (stake) result.add(p);
+  }
+  return result;
+}
+
+/// Swimmers with a time in the discipline who have a lane in [before] but
+/// none in [after]. The same rule as the server's `requireTimedLanesKept`.
+List<Int64> timedLanesLost(List<Heat> before, List<Heat> after, bool Function(Int64 participantId) hasTime) {
+  final kept = {for (final h in after) for (final e in h.lanes) e.participantId};
+  return [
+    for (final h in before)
+      for (final e in h.lanes)
+        if (hasTime(e.participantId) && !kept.contains(e.participantId)) e.participantId,
+  ];
+}
+
 /// Checks heats before they are sent (SetHeatsRequest). [registered] maps
 /// every participant registered for the discipline to their category (null:
 /// no category). Returns an error message or null.

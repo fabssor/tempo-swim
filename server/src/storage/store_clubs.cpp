@@ -94,7 +94,7 @@ v1::Club Store::createClub(std::int64_t competitionId, const v1::CreateClubReque
     domain::validateClubName(name);
 
     return write([&](std::int64_t revision, v1::Event& event) {
-        requireCompetition(competitionId);
+        detail::requireSetup(requireCompetition(competitionId), "no club can be added");
         if (findClubByName(competitionId, name, 0)) {
             throw ValidationError("a club named \"" + name + "\" already exists");
         }
@@ -112,6 +112,7 @@ v1::Club Store::updateClub(std::int64_t clubId, const v1::UpdateClubRequest& req
 
     return write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireClub(clubId);
+        detail::requireSetup(requireCompetition(old.competition_id()), "the clubs cannot be changed");
         if (findClubByName(old.competition_id(), name, clubId)) {
             throw ValidationError("a club named \"" + name + "\" already exists");
         }
@@ -133,6 +134,7 @@ void Store::deleteClub(std::int64_t clubId, const ChangeContext& context)
 {
     write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireClub(clubId);
+        detail::requireSetup(requireCompetition(old.competition_id()), "no club can be deleted");
         auto used = db_.prepare("SELECT COUNT(*) FROM participant WHERE club_id = ?");
         used.bind(1, clubId);
         used.step();

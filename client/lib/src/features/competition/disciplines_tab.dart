@@ -5,12 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/disciplines.dart';
 import '../../domain/participants.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
+import '../../generated/tempo/v1/heat.pb.dart';
+import '../../generated/tempo/v1/participant.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../../domain/heats.dart';
 import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
+import '../results/results_provider.dart';
 import 'competition_provider.dart';
 import 'discipline_dialog.dart';
 import '../../l10n/l10n.dart';
@@ -49,15 +52,38 @@ class DisciplinesTab extends ConsumerWidget {
     );
     if (input == null || !context.mounted) return;
     final l = context.l10n;
+    final changedRace = input.distanceM != d.distanceM || input.stroke != d.stroke;
+    final disciplines = [
+      for (final x in setup.disciplines) x.id == d.id ? (x.deepCopy()..laneCount = input.laneCount) : x,
+    ];
+    final participants = ref.read(rosterProvider(competitionId)).value?.participants ?? const [];
+    final heatsOf = ref.read(heatsProvider(competitionId)).value?.of ?? (_) => const <Heat>[];
+    // Times stay with their race and their swimmers keep their lanes.
+    if (_hasTimes(ref, d) && changedRace) {
+      showError(context, l.errorSaveDiscipline, l.disciplineHasTimes);
+      return;
+    }
+    final results = ref.read(resultsProvider(competitionId)).value;
+    final stake = results == null
+        ? const <Participant>[]
+        : timesAtStake(
+            before: setup.competition,
+            participants: participants,
+            disciplines: disciplines,
+            heatsOf: heatsOf,
+            hasTime: results.has,
+          );
+    if (stake.isNotEmpty) {
+      showError(context, l.errorSaveDiscipline, l.timesKeptMessage(stake.map(fullName).join(', ')));
+      return;
+    }
     // What the change does to swimmers and heats: say so first.
-    final newRace = registered > 0 && (input.distanceM != d.distanceM || input.stroke != d.stroke);
+    final newRace = registered > 0 && changedRace;
     final lost = lanesLost(
       competition: setup.competition,
-      disciplines: [
-        for (final x in setup.disciplines) x.id == d.id ? (x.deepCopy()..laneCount = input.laneCount) : x,
-      ],
-      participants: ref.read(rosterProvider(competitionId)).value?.participants ?? const [],
-      heatsOf: ref.read(heatsProvider(competitionId)).value?.of ?? (_) => const [],
+      disciplines: disciplines,
+      participants: participants,
+      heatsOf: heatsOf,
     );
     if (newRace || lost > 0) {
       final ok = await confirm(
@@ -80,8 +106,16 @@ class DisciplinesTab extends ConsumerWidget {
     }
   }
 
+  /// True if a swimmer has a time in [d].
+  bool _hasTimes(WidgetRef ref, Discipline d) =>
+      ref.read(resultsProvider(competitionId)).value?.all.keys.any((k) => k.$1 == d.id) ?? false;
+
   Future<void> _delete(BuildContext context, WidgetRef ref, Discipline d, int registered) async {
     final l = context.l10n;
+    if (_hasTimes(ref, d)) {
+      showError(context, l.errorDeleteDiscipline, l.disciplineHasTimes);
+      return;
+    }
     final ok = await confirm(context,
         title: l.disciplineDeleteTitle,
         message: registered > 0
@@ -126,6 +160,9 @@ class DisciplinesTab extends ConsumerWidget {
 
     // Unknown while the roster loads.
     final participants = ref.watch(rosterProvider(competitionId)).value?.participants ?? const [];
+    // Loaded for the checks before a change, without rebuilding the list.
+    ref.listen(heatsProvider(competitionId), (_, _) {});
+    ref.listen(resultsProvider(competitionId), (_, _) {});
     return SectionPage(
       title: l.tabDisciplines,
       subtitle: l.disciplinesSubtitle(disciplines.length),

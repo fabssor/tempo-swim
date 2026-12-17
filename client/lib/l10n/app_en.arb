@@ -905,18 +905,7 @@
     }
   },
   "ageGroupsLocked": "Age groups are fixed while the competition is running",
-  "ageGroupsLockedDetail": "Under Times you can go back to setup, as long as no time is entered.",
-  "registrationInHeat": "{name} swims in a heat of {discipline}. Remove them from the heat first.",
-  "@registrationInHeat": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "discipline": {
-        "type": "String"
-      }
-    }
-  },
+  "ageGroupsLockedDetail": "Under Times you can go back to setup; entered times are kept.",
   "settingsTitle": "Settings",
   "settingsLanguage": "Language",
   "settingsAppearance": "Appearance",
@@ -963,17 +952,28 @@
   "timesUnlikelyCorrect": "Correct it",
   "timesUnlikelySave": "Save anyway",
   "startTitle": "Start the competition?",
-  "startMessage": "The setup is locked on all devices: disciplines and age groups cannot change and heats cannot be reseeded. Late swimmers can still be added and moved between lanes. You can go back to setup until the first time is entered.",
+  "startMessage": "The whole setup is locked on all devices: disciplines, age groups, participants, clubs, registrations and heats. You can go back to setup under Times at any time; entered times are kept.",
   "startAction": "Start competition",
   "reopenTitle": "Go back to setup?",
-  "reopenMessage": "Disciplines, age groups and heats can be changed again on all devices. Times can only be entered once the competition is started again.",
+  "reopenMessage": "The setup can be changed again on all devices; entered times are kept and their swimmers stay. No times can be entered until the competition is started again.",
   "reopenAction": "Back to setup",
   "errorStart": "Could not start the competition",
   "errorReopen": "Could not go back to setup",
   "timesNotStartedTitle": "The competition has not started",
   "timesNotStartedMessage": "Start it to enter times. This locks the setup.",
+  "timesNoSwimmers": "Nobody is registered yet. Go back to setup to add disciplines and register swimmers.",
   "setupLockedTitle": "The competition is running: the setup is locked",
-  "disciplinesLockedDetail": "Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup, as long as no time is entered.",
+  "setupLockedDetail": "Under Times you can go back to setup; entered times are kept.",
+  "timesKeptMessage": "Swimmers with a time stay registered, in their heats and in their category: {names}.",
+  "@timesKeptMessage": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "disciplineHasTimes": "The discipline has times: it cannot be deleted, and its distance and stroke cannot change.",
+  "disciplinesLockedDetail": "Disciplines cannot be added, changed, deleted or reordered. Under Times you can go back to setup.",
   "lanesLostTitle": "Take swimmers out of their heats?",
   "lanesLostMessage": "{count, plural, =1{1 swimmer loses their lane} other{{count} swimmers lose their lanes}} in the heats because of this change. Place them again afterwards, or seed anew.",
   "@lanesLostMessage": {
@@ -1004,7 +1004,7 @@
       }
     }
   },
-  "participantDeleteLocked": "{name} has a lane or a time. Take them out of the heats and clear their times first.",
+  "participantDeleteLocked": "{name} has a time and cannot be deleted. Times can only be cleared while the competition is running.",
   "@participantDeleteLocked": {
     "placeholders": {
       "name": {
@@ -1012,7 +1012,6 @@
       }
     }
   },
-  "heatsRunningInfo": "The competition is running: heats are not reseeded, but swimmers can still be moved.",
   "timesRegistered": "Registered swimmers",
   "timesEntered": "{done} of {total} entered",
   "@timesEntered": {
@@ -1073,7 +1072,7 @@
   "scoreboardFollow": "Latest results",
   "scoreboardView": "View",
   "scoreboardClose": "Close scoreboard",
-  "registrationHasResult": "{name} has a result in {discipline}. Clear it first.",
+  "registrationHasResult": "{name} has a time in {discipline} and stays registered.",
   "@registrationHasResult": {
     "placeholders": {
       "name": {

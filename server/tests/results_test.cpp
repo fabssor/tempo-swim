@@ -120,12 +120,16 @@ DROGON_TEST(ResultsAreEnteredOnceTheCompetitionStarted)
     startCompetition(f.store, f.competition);
     f.store.setResult(f.discipline, f.swimmer, result(v1::RESULT_STATUS_OK, 30000), kCtx);
 
-    // Back to setup only without results; the revision and event follow the rules.
-    CHECK_THROWS_AS(startCompetition(f.store, f.competition, false), ValidationError);
-    CHECK(f.store.getCompetitionDetails(f.competition).competition().started());
-    f.store.deleteResult(f.discipline, f.swimmer, kCtx);
+    // Back to setup keeps the times, but none can be entered or cleared there.
     startCompetition(f.store, f.competition, false);
     CHECK(!f.store.getCompetitionDetails(f.competition).competition().started());
+    CHECK(f.store.listResults(f.competition).results_size() == 1);
+    CHECK_THROWS_AS(f.store.setResult(f.discipline, f.swimmer, result(v1::RESULT_STATUS_DNS), kCtx),
+                    ValidationError);
+    CHECK_THROWS_AS(f.store.deleteResult(f.discipline, f.swimmer, kCtx), ValidationError);
+    startCompetition(f.store, f.competition);
+    f.store.deleteResult(f.discipline, f.swimmer, kCtx);
+    CHECK(f.store.listResults(f.competition).results_size() == 0);
 }
 
 DROGON_TEST(ResultsLockTheRegistration)
@@ -133,10 +137,15 @@ DROGON_TEST(ResultsLockTheRegistration)
     Fixture f;
     f.store.setResult(f.discipline, f.swimmer, result(v1::RESULT_STATUS_DNF), kCtx);
 
+    // Also in setup, a swimmer with a time stays registered and is not deleted.
+    startCompetition(f.store, f.competition, false);
     CHECK_THROWS_AS(f.store.setRegistrations(f.swimmer, v1::SetRegistrationsRequest{}, kCtx), ValidationError);
     CHECK_THROWS_AS(f.store.deleteParticipant(f.swimmer, kCtx), ValidationError);
+    CHECK(f.store.listResults(f.competition).results_size() == 1);
 
+    startCompetition(f.store, f.competition);
     f.store.deleteResult(f.discipline, f.swimmer, kCtx);
+    startCompetition(f.store, f.competition, false);
     f.store.deleteParticipant(f.swimmer, kCtx);
 
     // Deleting a competition takes its results with it.

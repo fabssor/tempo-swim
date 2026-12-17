@@ -17,6 +17,7 @@ import '../../widgets/messages.dart';
 import '../../widgets/swimmer_label.dart';
 import '../competition/competition_provider.dart';
 import '../participants/participants_provider.dart';
+import '../results/results_provider.dart';
 import 'heats_provider.dart';
 
 /// Heats and lanes per discipline: seeding, reseeding and manual editing.
@@ -43,6 +44,20 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
   Int64? _selected;
 
   bool _busy = false;
+
+  /// Swimmers with a time keep their lane.
+  CompetitionResults? _results;
+
+  /// Once the competition runs, the heats are fixed.
+  bool get _locked => widget.setup.competition.started;
+
+  /// Names of the swimmers with a time who would lose their lane in [d] if
+  /// its heats became [after]; null if none. The server refuses that.
+  String? _timedLanesLost(Roster roster, Discipline d, List<Heat> before, List<Heat> after) {
+    final lost = timedLanesLost(before, after, (id) => _results?.has(id, d.id) ?? false);
+    if (lost.isEmpty) return null;
+    return lost.map((id) => roster.participant(id)).nonNulls.map(fullName).join(', ');
+  }
 
   HeatsNotifier get _notifier => ref.read(heatsProvider(widget.competitionId).notifier);
 
@@ -73,8 +88,12 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
     await _run(l.errorSeedHeats, () => _notifier.seed(d.id));
   }
 
-  Future<void> _clear(Discipline d) async {
+  Future<void> _clear(Roster roster, Discipline d, List<Heat> heats) async {
     final l = context.l10n;
+    if (_timedLanesLost(roster, d, heats, const []) case final names?) {
+      showError(context, l.errorSaveHeats, l.timesKeptMessage(names));
+      return;
+    }
     if (!await confirm(context,
         title: l.heatsClearTitle(disciplineName(l, d)), message: l.heatsClearMessage, action: l.heatsClear)) {
       return;
@@ -83,8 +102,15 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
     await _run(l.errorSaveHeats, () => _notifier.clear(d.id));
   }
 
-  Future<void> _clearAll() async {
+  Future<void> _clearAll(Roster roster, CompetitionHeats all) async {
     final l = context.l10n;
+    final names = [
+      for (final d in widget.setup.disciplines) ?_timedLanesLost(roster, d, all.of(d.id), const []),
+    ];
+    if (names.isNotEmpty) {
+      showError(context, l.errorSaveHeats, l.timesKeptMessage(names.join(', ')));
+      return;
+    }
     if (!await confirm(context, title: l.heatsClearAllTitle, message: l.heatsClearAllMessage, action: l.heatsClear)) {
       return;
     }
@@ -96,6 +122,14 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
   Future<void> _save(Discipline d, List<Heat> heats, List<Participant> registered) async {
     final l = context.l10n;
     final competition = widget.setup.competition;
+    final roster = ref.read(rosterProvider(widget.competitionId)).value;
+    final before = ref.read(heatsProvider(widget.competitionId)).value?.of(d.id) ?? const <Heat>[];
+    if (roster != null) {
+      if (_timedLanesLost(roster, d, before, heats) case final names?) {
+        showError(context, l.errorSaveHeats, l.timesKeptMessage(names));
+        return;
+      }
+    }
     final error = validateHeats(
       l,
       heats,
@@ -118,6 +152,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
   Widget build(BuildContext context) {
     final heats = ref.watch(heatsProvider(widget.competitionId));
     final roster = ref.watch(rosterProvider(widget.competitionId));
+    _results = ref.watch(resultsProvider(widget.competitionId)).value;
     return AsyncValueView(
       value: heats,
       onRetry: () => ref.invalidate(heatsProvider(widget.competitionId)),
@@ -158,7 +193,11 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
             }),
           ),
           const SizedBox(height: Space.m),
-          _toolbar(all, discipline, heats, registered),
+          if (_locked) ...[
+            InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.setupLockedDetail),
+            const SizedBox(height: Space.s),
+          ],
+          _toolbar(all, discipline, heats, registered, roster),
           if (selectedSwimmer != null) ...[
             const SizedBox(height: Space.s),
             _selectionBanner(selectedSwimmer),
@@ -178,7 +217,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
                 competition: widget.setup.competition,
                 roster: roster,
                 selected: _selected,
-                onTap: (id) => setState(() => _selected = _selected == id ? null : id),
+                onTap: _locked ? null : (id) => setState(() => _selected = _selected == id ? null : id),
               );
               if (constraints.maxWidth >= _wideLayout) {
                 return Row(
@@ -200,13 +239,10 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
     );
   }
 
-  Widget _toolbar(CompetitionHeats all, Discipline d, List<Heat> heats, List<Participant> registered) {
+  Widget _toolbar(CompetitionHeats all, Discipline d, List<Heat> heats, List<Participant> registered, Roster roster) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final competition = widget.setup.competition;
-    // Once the competition runs, heats are not reseeded or cleared; swimmers
-    // can still be moved.
-    final started = competition.started;
     final groupCount = competition.ageGroups.isEmpty ? 1 : competition.ageGroups.length;
     final categories = [
       for (var i = 0; i < groupCount; i++)
@@ -225,18 +261,15 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
             child: Text(l.heatsSummary(heats.length, d.laneCount),
                 style: theme.textTheme.bodyMedium?.copyWith(fontFeatures: tabularFigures)),
           ),
-        if (started && heats.isNotEmpty)
-          Text(l.heatsRunningInfo,
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-        if (heats.isEmpty)
+        if (!_locked && heats.isEmpty)
           FilledButton.icon(
             onPressed: _busy || registered.isEmpty ? null : () => _seed(d, reseed: false),
             icon: const Icon(Icons.shuffle),
             label: BusyLabel(busy: _busy, label: l.heatsSeed),
           )
-        else ...[
+        else if (!_locked) ...[
           OutlinedButton.icon(
-            onPressed: _busy || started ? null : () => _seed(d, reseed: true),
+            onPressed: _busy ? null : () => _seed(d, reseed: true),
             icon: const Icon(Icons.shuffle),
             label: BusyLabel(busy: _busy, label: l.heatsReseed),
           ),
@@ -256,7 +289,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
           ),
         ],
         // Also offered on a discipline without heats: clears the others.
-        if (all.any && !started)
+        if (all.any && !_locked)
           MenuAnchor(
             builder: (context, controller, _) => TextButton.icon(
               onPressed: _busy ? null : () => controller.isOpen ? controller.close() : controller.open(),
@@ -268,10 +301,10 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
             ),
             menuChildren: [
               MenuItemButton(
-                onPressed: heats.isEmpty ? null : () => _clear(d),
+                onPressed: heats.isEmpty ? null : () => _clear(roster, d, heats),
                 child: Text(l.heatsClearThis),
               ),
-              MenuItemButton(onPressed: _clearAll, child: Text(l.heatsClearEvery)),
+              MenuItemButton(onPressed: () => _clearAll(roster, all), child: Text(l.heatsClearEvery)),
             ],
           ),
       ],
@@ -329,6 +362,8 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
               roster: roster,
               selected: selected,
               isTarget: selectedCategory != null && heatHasCategory(heats[h], selectedCategory),
+              locked: _locked,
+              hasTime: (id) => _results?.has(id, d.id) ?? false,
               accepts: (id) => fits(id, heats[h]),
               onTapLane: (lane) {
                 final occupant = swimmerInLane(heats[h], lane);
@@ -345,7 +380,7 @@ class _HeatsTabState extends ConsumerState<HeatsTab> {
                 setState(() => _selected = null);
                 _save(d, removeSwimmer(heats, id), registered);
               },
-              onDelete: heats[h].lanes.isEmpty ? () => _save(d, removeHeat(heats, h), registered) : null,
+              onDelete: heats[h].lanes.isEmpty && !_locked ? () => _save(d, removeHeat(heats, h), registered) : null,
             ),
           ),
         ...footer,
@@ -363,6 +398,8 @@ class _HeatCard extends StatelessWidget {
     required this.roster,
     required this.selected,
     required this.isTarget,
+    required this.locked,
+    required this.hasTime,
     required this.accepts,
     required this.onTapLane,
     required this.onDrop,
@@ -378,6 +415,12 @@ class _HeatCard extends StatelessWidget {
 
   /// The selected swimmer may be placed in this heat.
   final bool isTarget;
+
+  /// The competition runs: nothing can be moved.
+  final bool locked;
+
+  /// A swimmer with a time in the discipline keeps a lane.
+  final bool Function(Int64 participantId) hasTime;
   final bool Function(Int64 participantId) accepts;
   final void Function(int lane) onTapLane;
   final void Function(Int64 participantId, int lane) onDrop;
@@ -441,7 +484,7 @@ class _HeatCard extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
 
     return DragTarget<Int64>(
-      onWillAcceptWithDetails: (details) => details.data != occupantId && accepts(details.data),
+      onWillAcceptWithDetails: (details) => !locked && details.data != occupantId && accepts(details.data),
       onAcceptWithDetails: (details) => onDrop(details.data, lane),
       builder: (context, candidates, _) {
         final hovering = candidates.isNotEmpty;
@@ -456,7 +499,7 @@ class _HeatCard extends StatelessWidget {
                     ? scheme.secondaryContainer
                     : Colors.transparent,
             child: InkWell(
-              onTap: () => onTapLane(lane),
+              onTap: locked ? null : () => onTapLane(lane),
               child: SizedBox(
                 height: 48,
                 child: Row(
@@ -470,6 +513,8 @@ class _HeatCard extends StatelessWidget {
                     Expanded(
                       child: occupant == null
                           ? Text(occupantId == null ? l.laneFree : '#$occupantId', style: muted)
+                          : locked
+                          ? SwimmerLabel(occupant, roster)
                           : Draggable<Int64>(
                               data: occupant.id,
                               feedback: _DragFeedback(participant: occupant),
@@ -477,7 +522,7 @@ class _HeatCard extends StatelessWidget {
                               child: SwimmerLabel(occupant, roster),
                             ),
                     ),
-                    if (occupantId != null)
+                    if (occupantId != null && !locked && !hasTime(occupantId))
                       IconButton(
                         tooltip: l.heatsRemoveSwimmer,
                         icon: const Icon(Icons.remove_circle_outline),
@@ -509,7 +554,9 @@ class _UnassignedPanel extends StatelessWidget {
   final Competition competition;
   final Roster roster;
   final Int64? selected;
-  final void Function(Int64 participantId) onTap;
+
+  /// Null while the heats are locked.
+  final void Function(Int64 participantId)? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -543,12 +590,12 @@ class _UnassignedPanel extends StatelessWidget {
               ),
             ),
             for (final p in group)
-              category == null
-                  ? ListTile(dense: true, enabled: false, title: SwimmerLabel(p, roster))
+              category == null || onTap == null
+                  ? ListTile(dense: true, enabled: category != null, title: SwimmerLabel(p, roster))
                   : Material(
                       color: p.id == selected ? scheme.secondaryContainer : Colors.transparent,
                       child: InkWell(
-                        onTap: () => onTap(p.id),
+                        onTap: () => onTap!(p.id),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: Space.m, vertical: Space.s),
                           child: Draggable<Int64>(

@@ -117,6 +117,11 @@ v1::Discipline Store::updateDiscipline(std::int64_t disciplineId, const v1::Upda
         const auto competition = requireCompetition(old.competition_id());
         detail::requireSetup(competition, "the disciplines cannot be changed");
         checkDuplicateDiscipline(old.competition_id(), request.distance_m(), request.stroke(), disciplineId);
+        // A time belongs to the race it was swum in.
+        if ((request.distance_m() != old.distance_m() || request.stroke() != old.stroke()) &&
+            !resultParticipantsIn(disciplineId).empty()) {
+            throw ValidationError("the discipline has times, so its distance and stroke cannot change");
+        }
 
         auto discipline = old;
         discipline.set_distance_m(request.distance_m());
@@ -143,6 +148,10 @@ void Store::deleteDiscipline(std::int64_t disciplineId, const ChangeContext& con
     write([&](std::int64_t revision, v1::Event& event) {
         const auto old = requireDiscipline(disciplineId);
         detail::requireSetup(requireCompetition(old.competition_id()), "no discipline can be deleted");
+        // The results would go with it (ON DELETE CASCADE).
+        if (!resultParticipantsIn(disciplineId).empty()) {
+            throw ValidationError("the discipline has times and cannot be deleted");
+        }
         // Registrations and heats go with it (ON DELETE CASCADE); the audit
         // log keeps what they were.
         for (const auto& participant : queryParticipants(old.competition_id())) {

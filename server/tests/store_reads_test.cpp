@@ -185,14 +185,14 @@ DROGON_TEST(UnknownIdsAreNotFound)
     CHECK_THROWS_AS(store.deleteResult(d, unknown, kCtx), NotFoundError);
 
     // References inside a request are part of the input: invalid, not "not found".
-    startCompetition(store, c);
-    CHECK_THROWS_AS(store.setResult(d, unknown, resultRequest(v1::RESULT_STATUS_DNS), kCtx), ValidationError);
     import.set_source_competition_id(unknown);
     CHECK_THROWS_AS(store.importParticipants(c, import, kCtx), ValidationError);
     CHECK_THROWS_AS(store.createParticipant(c, personRequest("Ben", "Berg", 2014, v1::GENDER_MALE, unknown), kCtx),
                     ValidationError);
     CHECK_THROWS_AS(store.createParticipant(c, personRequest("Ben", "Berg", 2014, v1::GENDER_MALE, 0, {unknown}), kCtx),
                     ValidationError);
+    startCompetition(store, c);
+    CHECK_THROWS_AS(store.setResult(d, unknown, resultRequest(v1::RESULT_STATUS_DNS), kCtx), ValidationError);
 }
 
 DROGON_TEST(IdsAreNeverReused)

@@ -76,26 +76,29 @@ leaderboards. Several devices on the local network share one server.
 ### 4.5 Starting the competition and locking the setup
 Nothing is locked while the competition is **set up**. A button **Start competition**
 (on the Times page) starts the **execution** and locks the setup on all devices. Times can
-only be entered once it has started. **Back to setup** is possible as long as no result has
-been entered. *(all enforced by the server, in the transaction of the change)*
+only be entered (and cleared) once it has started. **Back to setup** (on the Times page) is
+always possible, also when times have been entered; while the competition is set up, no
+times can be entered. *(all enforced by the server, in the transaction of the change)*
 
-- **Before the start:** everything can be changed: disciplines (also distance and stroke with
+- **Started: the whole setup is locked:** disciplines (creating, changing, deleting,
+  reordering), age groups, the year of the date, participants (adding, changing, deleting,
+  importing), clubs, registrations and heats (seeding, reseeding, moving, adding, clearing).
+  Name, location and day of the competition's date can still be changed.
+- **Set up: everything can be changed:** disciplines (also distance and stroke with
   registrations, and deleting one, which unregisters its swimmers and removes its heats),
-  age groups, the year of the date, registrations, participants. A change that makes heats
-  wrong removes only what no longer fits, in the same write: the lane of an unregistered or
-  deleted swimmer, of a swimmer whose category changed (birth year, gender, age groups, year)
-  and lanes above a lowered lane count; heats that lose their last swimmer disappear. The
-  client asks for confirmation first and says how many swimmers lose their lane. The
-  changed heats travel in the event of the change.
-- **After the start, locked:** creating, changing, deleting and reordering disciplines;
-  age groups; the year of the date; reseeding and clearing heats (a discipline without heats
-  can still be seeded).
-- **After the start, still possible:** late entries (new participants, import, registrations
-  added), moving swimmers between lanes and heats, adding heats, name, club and
-  other personal data, clubs, name, location and day of the competition's date.
-- **A swimmer with a lane or a result** cannot be deleted, unregistered from that discipline
-  or moved to another category (take them out of the heat and clear the result first).
-  Without a lane or result, a swimmer (e.g. a wrong late entry) can be corrected or deleted.
+  age groups, the year of the date, registrations, participants, clubs, heats. A change that
+  makes heats wrong removes only what no longer fits, in the same write: the lane of an
+  unregistered or deleted swimmer, of a swimmer whose category changed (birth year, gender,
+  age groups, year) and lanes above a lowered lane count; heats that lose their last swimmer
+  disappear. The client asks for confirmation first and says how many swimmers lose their
+  lane. The changed heats travel in the event of the change.
+- **Times are never lost** by going back to setup: a swimmer with a time in a discipline
+  cannot be deleted, unregistered from that discipline, taken out of its heats (moving them
+  to another lane or heat is fine) or moved to another category (birth year, gender, age
+  groups, year). A discipline with times cannot be deleted, and its distance and stroke
+  cannot change. To remove such a swimmer, start the competition, clear the time, go back to
+  setup. New swimmers can be added, and swimmers without a time can be changed and removed
+  as above.
 - Existing databases: a competition that already has results counts as started.
 
 ### 4.6 Heats and lanes
@@ -192,20 +195,9 @@ been entered. *(all enforced by the server, in the transaction of the change)*
     first says how many swimmers would lose their lane and asks for confirmation, like the
     age group and registration changes do (the server trims the heats in the same write).
     After the start the dialog does not allow a changed year (the server rejects it).
-17. **Complete the locking (decided 2026-12-17, replaces the rules in §4.5 when done):**
-    today only part of the setup is locked after the start (disciplines, age groups, the
-    year of the date, reseeding and clearing heats); participants, registrations, heats,
-    clubs and imports can still be changed. New rule:
-    - **Started:** everything in the setup is locked, on the server and the client.
-    - Only an explicit button (**Back to setup**) unlocks the setup again, also when times
-      have been entered. While the setup is unlocked, the execution is locked (no times
-      can be entered).
-    - **Times are never lost** by going back to setup: a swimmer with an entered time cannot
-      be removed anywhere in the setup (not deleted, not unregistered from that discipline,
-      not taken out of their heat or moved to another category). New swimmers can be added,
-      and swimmers without a time can be changed and removed as before.
-    - Update §4.5 and the client (hide or disable setup actions while started, the Times
-      page while in setup).
+17. **Complete the locking (decided 2026-12-17):** started = the whole setup locked; only
+    Back to setup unlocks it, also with times, and then no times can be entered; times are
+    never lost in the setup. The rules are in §4.5. *(done)*
 
 All connected clients see changes **live**.
 

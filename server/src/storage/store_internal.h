@@ -52,6 +52,12 @@ inline std::string trimmed(std::string_view s)
     return std::string(s.substr(begin, end - begin + 1));
 }
 
+// "First Last (2015)", for error messages.
+inline std::string displayName(const v1::Participant& p)
+{
+    return p.first_name() + " " + p.last_name() + " (" + std::to_string(p.birth_year()) + ")";
+}
+
 // Rejects a change that is only allowed while the competition is set up.
 inline void requireSetup(const v1::Competition& competition, std::string_view what)
 {

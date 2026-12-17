@@ -49,8 +49,6 @@ class _TimesTabState extends ConsumerState<TimesTab> {
   final _selectedChip = GlobalKey();
   final _selectedDiscipline = GlobalKey();
 
-  bool _noResults = false;
-
   /// All pages and the one shown, as of the last build.
   List<TimeEntryPage> _pages = const [];
   TimeEntryPage? _page;
@@ -205,8 +203,6 @@ class _TimesTabState extends ConsumerState<TimesTab> {
     // them themselves, so a new time does not rebuild the whole page.
     final resultsLoaded = ref.watch(resultsProvider(widget.competitionId)
         .select((r) => r.hasValue ? const AsyncData(true) : r.whenData((_) => true)));
-    // Setup can be reopened as long as nothing is entered.
-    _noResults = ref.watch(resultsProvider(widget.competitionId).select((r) => r.value?.all.isEmpty ?? false));
     final loaded = (heats.value, roster.value, resultsLoaded.value);
     if (loaded case (final heats?, final roster?, true)) return _content(heats, roster);
     // Still loading, or failed.
@@ -235,9 +231,19 @@ class _TimesTabState extends ConsumerState<TimesTab> {
     _pages = timeEntryPages(widget.setup.disciplines, heats.of, roster.registeredFor);
     final page = _page = findTimeEntryPage(_pages, _current);
     if (page == null || !roster.hasRegistrations) {
+      // Started without swimmers: only the way back to setup helps.
       return SectionPage(
         title: l.tabTimes,
-        child: EmptyState(icon: Icons.timer_outlined, title: l.resultsNone, message: l.heatsNeedDisciplines),
+        child: EmptyState(
+          icon: Icons.timer_outlined,
+          title: l.resultsNone,
+          message: l.timesNoSwimmers,
+          action: FilledButton.icon(
+            onPressed: () => _setStarted(started: false),
+            icon: const Icon(Icons.undo),
+            label: Text(l.reopenAction),
+          ),
+        ),
       );
     }
     // Stays on this page, whatever changes around it.
@@ -269,8 +275,8 @@ class _TimesTabState extends ConsumerState<TimesTab> {
           l.timesSubtitle,
         ].join(' · '),
         actions: [
-          if (_noResults)
-            TextButton(onPressed: () => _setStarted(started: false), child: Text(l.reopenAction)),
+          // Always possible; the times are kept.
+          TextButton(onPressed: () => _setStarted(started: false), child: Text(l.reopenAction)),
           button(
             -1,
             l.timesPreviousKey,

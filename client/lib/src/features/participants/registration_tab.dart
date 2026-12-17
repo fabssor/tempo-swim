@@ -38,10 +38,10 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
   /// Participants with a request in flight; their checkboxes are disabled.
   final _pending = <Int64>{};
 
-  /// Swimmers with a lane cannot be unregistered from that discipline.
+  /// Unregistering a swimmer takes them out of the heat.
   CompetitionHeats? _heats;
 
-  /// Nor can swimmers with a result.
+  /// Swimmers with a result cannot be unregistered from that discipline.
   CompetitionResults? _results;
 
   RosterNotifier get _notifier => ref.read(rosterProvider(widget.competitionId).notifier);
@@ -85,10 +85,8 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
 
   bool _hasResult(Participant p, Discipline d) => _results?.has(p.id, d.id) ?? false;
 
-  /// The server refuses to unregister such a swimmer once the competition
-  /// runs; while setting up, it takes them out of the heat.
-  bool _isLocked(Participant p, Discipline d) =>
-      ((_heats?.isAssigned(p.id, d.id) ?? false) && widget.setup.competition.started) || _hasResult(p, d);
+  /// Once the competition runs, nothing can be changed.
+  bool get _locked => widget.setup.competition.started;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +128,12 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
             subtitle: l.registrationSubtitle(registrations),
           ),
           const SizedBox(height: Space.s),
+          if (_locked) ...[
+            ContentWidth(
+              child: InlineMessage(l.setupLockedTitle, kind: MessageKind.info, detail: l.setupLockedDetail),
+            ),
+            const SizedBox(height: Space.s),
+          ],
           Wrap(
             spacing: Space.m,
             runSpacing: Space.s,
@@ -272,28 +276,26 @@ class _RegistrationTabState extends ConsumerState<RegistrationTab> {
               tristate: true,
               value: count == 0 ? false : (count == disciplines.length ? true : null),
               semanticLabel: l.registrationAllFor(name),
-              onChanged: busy
+              onChanged: busy || _locked
                   ? null
                   : (_) => _set(p, [
                         for (final d in disciplines)
-                          if (count != disciplines.length || _isLocked(p, d)) d.id,
+                          if (count != disciplines.length || _hasResult(p, d)) d.id,
                       ]),
             ),
           ),
           for (final d in disciplines)
             SizedBox(
               width: _cellWidth,
-              child: _isLocked(p, d)
+              child: _hasResult(p, d)
                   ? Tooltip(
-                      message: _hasResult(p, d)
-                          ? l.registrationHasResult(name, disciplineName(l, d))
-                          : l.registrationInHeat(name, disciplineName(l, d)),
+                      message: l.registrationHasResult(name, disciplineName(l, d)),
                       child: Checkbox(value: true, semanticLabel: '$name: ${disciplineName(l, d)}', onChanged: null),
                     )
                   : Checkbox(
                       value: registered.contains(d.id),
                       semanticLabel: '$name: ${disciplineName(l, d)}',
-                      onChanged: busy
+                      onChanged: busy || _locked
                           ? null
                           : (v) => _set(p, [
                               for (final x in disciplines)

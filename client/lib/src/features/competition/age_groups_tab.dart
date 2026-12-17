@@ -6,11 +6,13 @@ import '../../domain/age_groups.dart';
 import '../../domain/heats.dart';
 import '../../domain/participants.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
+import '../../generated/tempo/v1/heat.pb.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/layout.dart';
 import '../../widgets/messages.dart';
 import '../heats/heats_provider.dart';
 import '../participants/participants_provider.dart';
+import '../results/results_provider.dart';
 import 'age_group_editor.dart';
 import 'competition_provider.dart';
 import '../../l10n/l10n.dart';
@@ -31,14 +33,34 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
 
   Future<void> _save(List<AgeGroup> groups) async {
     final l = context.l10n;
+    final changed = widget.competition.deepCopy()
+      ..ageGroups.clear()
+      ..ageGroups.addAll(groups);
+    final disciplines = ref.read(competitionProvider(widget.competitionId)).value?.disciplines ?? const [];
+    final participants = ref.read(rosterProvider(widget.competitionId)).value?.participants ?? const [];
+    final heatsOf = ref.read(heatsProvider(widget.competitionId)).value?.of ?? (_) => const <Heat>[];
+    // Swimmers with a time keep their category.
+    final results = ref.read(resultsProvider(widget.competitionId)).value;
+    if (results != null) {
+      final stake = timesAtStake(
+        before: widget.competition,
+        after: changed,
+        participants: participants,
+        disciplines: disciplines,
+        heatsOf: heatsOf,
+        hasTime: results.has,
+      );
+      if (stake.isNotEmpty) {
+        showError(context, l.errorSaveAgeGroups, l.timesKeptMessage(stake.map(fullName).join(', ')));
+        return;
+      }
+    }
     // New age groups can take swimmers out of their heats: say so first.
     final lost = lanesLost(
-      competition: widget.competition.deepCopy()
-        ..ageGroups.clear()
-        ..ageGroups.addAll(groups),
-      disciplines: ref.read(competitionProvider(widget.competitionId)).value?.disciplines ?? const [],
-      participants: ref.read(rosterProvider(widget.competitionId)).value?.participants ?? const [],
-      heatsOf: ref.read(heatsProvider(widget.competitionId)).value?.of ?? (_) => const [],
+      competition: changed,
+      disciplines: disciplines,
+      participants: participants,
+      heatsOf: heatsOf,
     );
     if (lost > 0 &&
         !await confirm(context,
@@ -57,6 +79,9 @@ class _AgeGroupsTabState extends ConsumerState<AgeGroupsTab> {
   Widget build(BuildContext context) {
     final year = referenceYear(widget.competition);
     final participants = ref.watch(rosterProvider(widget.competitionId)).value?.participants ?? const [];
+    // Loaded for the checks before a change, without rebuilding the page.
+    ref.listen(heatsProvider(widget.competitionId), (_, _) {});
+    ref.listen(resultsProvider(widget.competitionId), (_, _) {});
     // Fixed once the competition runs.
     final locked = widget.competition.started;
     if (_editing && !locked) {
