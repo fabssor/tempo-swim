@@ -1,15 +1,24 @@
 # UI review and redesign plan
 
-Status: review of the client UI at commit `b4bf208` (2026-12-17). Nothing in this plan is
-implemented yet. Items marked **Owner decides** reverse a recorded decision: ask before
+Status: first review at the commit "Add --release to run.sh" (2026-12-17); second pass at
+`7006c6d` "Lock the whole setup once the competition is started" (2026-12-17). Nothing in this
+plan is implemented yet. Items marked **Owner decides** reverse a recorded decision: ask before
 building them.
+
+Second pass, in short: the setup locking (§5.17) is done, so every setup page now has a locked
+state, and the age groups show swimmers per group. The lock is consistent in what it blocks but
+not yet in how it looks: 3.9 is rewritten, 6.11 is new, and the wording table has three new rows
+(one of them a text that is now wrong). Everything else in the first review still holds; apart
+from the lock, the age group counts and "Back to setup" on the Times page, the screens are
+unchanged.
 
 How the review was done: every main screen was rendered with a throwaway widget test against a
 fake server holding a realistic meet (4 disciplines, 30 swimmers from 4 clubs, 3 age groups,
 heats of 6 lanes; 50 m freestyle complete with one DSQ and one DNS, 50 m breaststroke half
 entered). Sizes: 1366×768 (the laptop target of requirements §5.5), the scoreboard at
 1920×1080, plus dark mode, German at 960×720 (icon-only sidebar) and the Add participant
-dialog. The review followed the `frontend-design` skill: ground the design in the subject,
+dialog. The second pass added each setup page before the start, so both states are seen. The
+review followed the `frontend-design` skill: ground the design in the subject,
 spend boldness in one place, avoid generic defaults. Section 11 says how to render the screens
 again.
 
@@ -45,7 +54,7 @@ Three situations, one design system:
 
 ## 3. Findings
 
-Ordered by impact. Line numbers refer to `b4bf208`.
+Ordered by impact. Line numbers refer to `7006c6d`.
 
 ### 3.1 The scoreboard is the operator view in dark mode
 
@@ -86,21 +95,22 @@ Ordered by impact. Line numbers refer to `b4bf208`.
   - the pool avatar on each competition
     ([competitions_page.dart:152-158](../client/lib/src/features/competitions/competitions_page.dart#L152-L158))
   - the group icon on each age group
-    ([age_groups_tab.dart:125](../client/lib/src/features/competition/age_groups_tab.dart#L125))
+    ([age_groups_tab.dart:150](../client/lib/src/features/competition/age_groups_tab.dart#L150))
   - pencil and bin on each participant
-    ([participants_tab.dart:367-373](../client/lib/src/features/participants/participants_tab.dart#L367-L373))
+    ([participants_tab.dart:399-400](../client/lib/src/features/participants/participants_tab.dart#L399-L400))
   - pencil, ⋮ and drag handle on each discipline
+    ([disciplines_tab.dart:280-322](../client/lib/src/features/competition/disciplines_tab.dart#L280-L322))
 - Every empty state and the start page use an icon in a circle
-  ([messages.dart:75-81](../client/lib/src/widgets/messages.dart#L75-L81),
-  [connect_page.dart:181-189](../client/lib/src/features/connect/connect_page.dart#L181-L189)).
+  ([messages.dart:76](../client/lib/src/widgets/messages.dart#L75-L81),
+  [connect_page.dart:183](../client/lib/src/features/connect/connect_page.dart#L183)).
 
 ### 3.4 Details joined with " · "
 
-Swimmer lines ("2018 · TSV Gütersloh"), subtitles ("4 disciplines in running order · drag to
+Swimmer lines ("2018 · TSV Gütersloh"), the new age group counts ("6 female · 4 male"), subtitles ("4 disciplines in running order · drag to
 reorder"), the competition subtitle
 ([competition_page.dart:84-89](../client/lib/src/features/competition/competition_page.dart#L84-L89))
 and the overall results
-([ranking_view.dart:97](../client/lib/src/features/results/ranking_view.dart#L97)):
+([ranking_view.dart:97](../client/lib/src/features/results/ranking_view.dart#L97), unchanged):
 "0:43.95 · 0:59.24 · – · –". In the overall ranking the times of one discipline cannot be
 compared down a column.
 
@@ -128,13 +138,18 @@ totals of requirements §4.8 replace it.
 ### 3.7 Times page
 
 - Two rows of chips, one for disciplines and one for heats
-  ([times_tab.dart:303-311](../client/lib/src/features/results/times_tab.dart#L303-L311)).
+  ([times_tab.dart:313](../client/lib/src/features/results/times_tab.dart#L313),
+  [376](../client/lib/src/features/results/times_tab.dart#L376),
+  [429](../client/lib/src/features/results/times_tab.dart#L429)).
 - Every time field is the same outlined box, whether empty, saved or being edited. Only focus
   changes it.
 - Lane numbers are plain `titleMedium` text
-  ([times_tab.dart:469-474](../client/lib/src/features/results/times_tab.dart#L469-L474)).
+  ([times_tab.dart:477-479](../client/lib/src/features/results/times_tab.dart#L477-L479)).
 - The subtitle mixes the category (status) with the input help ("Female ≤ 9 · Enter saves:
-  10245 means 1:02.45. DNS, DNF and DSQ work too.", lines 261–270).
+  10245 means 1:02.45. DNS, DNF and DSQ work too.", lines 272–276).
+- New since the first review: "Back to setup" as a text button in the header, left of
+  Previous and Next heat (lines 278–279). Right place and right weight; it is the way back
+  out of the competition day, so 6.2 keeps it.
 - DNS, DNF and DSQ work by typing or through the ⋮ menu. That is fine, but the DSQ reason is a
   small red text after the club.
 
@@ -148,26 +163,51 @@ totals of requirements §4.8 replace it.
 - A returning user sees the last folder inside a field and still has to find the button. The
   folder is not the main action.
 
-### 3.9 Locked states send mixed signals
+### 3.9 Locked states: consistent rules, mixed signals
 
-- Disciplines after the start: an info banner and a disabled "Add discipline", but the subtitle
-  still says "drag to reorder", the drag handles look active
-  ([disciplines_tab.dart:274-287](../client/lib/src/features/competition/disciplines_tab.dart#L274-L287)),
-  and the ⋮ menu opens with every item disabled.
-- Registration: locked cells are disabled grey checkboxes
-  ([registration_tab.dart:286-292](../client/lib/src/features/participants/registration_tab.dart#L286-L292)).
-  They read as "not available"; the reason is only in a tooltip.
-- Requirements §5.17 will lock more items, so one consistent locked treatment is needed.
+Since `7006c6d` a started competition locks the whole setup, and every setup page says so with
+the same info banner ("The competition is running: the setup is locked" / "Under Times you can
+go back to setup; entered times are kept"). What is blocked is now consistent. How it looks is
+not:
+
+- **The banner is heavy and in the wrong colour.** A 66 px lavender `InlineMessage` on five
+  pages (Disciplines, Participants, Registration, Age groups, Heats), between the header and the
+  content. The lavender is the generic seed colour of 3.2, and "info" reads as news, while the
+  lock is a state. It also tells the way back ("Under Times…") instead of offering it.
+- **Instructions stay while locked.** The subtitles still say "drag to reorder"
+  (Disciplines), "Drag a swimmer onto a lane, or tap the swimmer and then the lane" (Heats) and
+  "tick the disciplines each swimmer takes part in" (Registration).
+- **Dead controls stay drawn.** Disciplines: the drag handles look active and the ⋮ menu
+  opens with every item disabled
+  ([disciplines_tab.dart:286-322](../client/lib/src/features/competition/disciplines_tab.dart#L286-L322)).
+  Participants: a greyed pencil and bin on every row
+  ([participants_tab.dart:399-400](../client/lib/src/features/participants/participants_tab.dart#L399-L400)).
+  The header actions (Clubs, Import, Add participant, Add discipline, Edit age groups) are
+  disabled, which is fine.
+- **Registration shows two kinds of grey.** While locked, every cell is a disabled grey
+  checkbox. Before the start, cells of swimmers with a time are the same grey checkbox
+  ([registration_tab.dart:289-293](../client/lib/src/features/participants/registration_tab.dart#L289-L293)),
+  with the reason only in a tooltip.
+- **One text is now wrong.** Next to the search, Registration says "Once the competition runs,
+  swimmers with a lane or a time stay registered for that discipline"
+  (`registrationLockInfo`, line 162). Since `7006c6d` the rule is different: before the start
+  only a time keeps a swimmer registered (a lane does not), and after the start nothing can be
+  changed at all. While locked it contradicts the banner above it.
+- **Heats** drops its toolbar while locked (good), so the page has no actions and the banner
+  is the only sign of the state.
+
+The design for all of this is 6.11.
 
 ### 3.10 Layout inconsistencies
 
 - Heats and Registration do not use `SectionPage`
-  ([heats_tab.dart:143-161](../client/lib/src/features/heats/heats_tab.dart#L143-L161),
-  [registration_tab.dart:123-131](../client/lib/src/features/participants/registration_tab.dart#L123-L131)).
+  ([heats_tab.dart:178-200](../client/lib/src/features/heats/heats_tab.dart#L178-L200),
+  [registration_tab.dart:121-131](../client/lib/src/features/participants/registration_tab.dart#L121-L131)).
   The Heats actions sit in a toolbar row below the chips instead of the header, against the
   page layout rule in CLAUDE.md.
 - The "Not in a heat (0)" panel takes 320 px even when it is empty
-  ([heats_tab.dart:183-191](../client/lib/src/features/heats/heats_tab.dart#L183-L191)).
+  ([heats_tab.dart:38](../client/lib/src/features/heats/heats_tab.dart#L38),
+  [228](../client/lib/src/features/heats/heats_tab.dart#L228)).
 - Registration: the fixed 120 px discipline columns leave the right part of the table empty on
   wide screens. The tri-state "All" column is drawn in the primary colour, which makes it the
   strongest element of the grid although it is the least important.
@@ -186,6 +226,8 @@ totals of requirements §4.8 replace it.
   that wraps ([app_shell.dart:263-339](../client/lib/src/widgets/app_shell.dart#L263-L339)).
   The host has to read it out to the people at the other devices.
 - On the competitions page the 248 px sidebar holds a single entry.
+- The footer first shows "Others connect on port 8080" and then the full address once it is
+  known, so it grows by a line and pushes Settings up.
 
 ### 3.13 Error text
 
@@ -413,12 +455,17 @@ the left edge marks the current row; ▐n▌ is a lane tile.
 - **Disciplines:** the order number stays (the running order is a real sequence). Columns for
   lanes and registrations instead of icons. While locked, hide the drag handles and the "drag
   to reorder" text.
-- **Age groups:** a table Group | Born | Female | Male, without icons.
+- **Age groups:** a table Group | Born | Female | Male, without icons. The new counts become
+  the two number columns instead of "6 female · 4 male".
 
 ### 6.7 Registration
 
 - On `SectionPage`.
-- Locked cells show a small lock, with the reason as tooltip, instead of a disabled checkbox.
+- Cells kept by a time (before the start) show a check mark with a small lock, the reason as
+  tooltip, instead of a disabled checkbox. While the setup is locked, the grid shows plain
+  check marks with no boxes: a read-only list, not a broken form (6.11).
+- `registrationLockInfo` goes: the rule it states is outdated (3.9). The lock in the cells
+  and its tooltip say what is needed.
 - The discipline columns share the free width (at least 120 px each). The All column in a
   neutral colour.
 - The name column stays visible when the grid scrolls sideways.
@@ -449,6 +496,37 @@ the left edge marks the current row; ▐n▌ is a lane tile.
 - `InlineMessage` keeps its role and picks up the new colours (info becomes light blue).
 - Plain error messages, with a "Details" disclosure for the technical text (§5.13).
 
+### 6.11 Locked setup
+
+One treatment for every setup page while the competition is started (requirements §4.5,
+§5.17):
+
+```
+ Participants                               [Clubs] [Import…] [Add participant]
+ 30 participants, 4 clubs
+ 🔒 Locked while the competition runs.                         [Back to setup]
+ ─────────────────────────────────────────────────────────────────────────────
+ Name               Born  Category      Club                 Disciplines
+ Schneider, Emma    2018  Female ≤ 9    SV Neptun Bielefeld  2
+```
+
+- **A lock line instead of the banner:** one 40 px row under the header, neutral surface,
+  lock icon, "Locked while the competition runs." and a "Back to setup" text button on the
+  right (the same action and name as on the Times page, with the same confirmation if it
+  has one). No lavender, no second sentence.
+- **Header actions** stay where they are, disabled, so the page keeps its shape between the
+  two states.
+- **Row controls are hidden, not greyed:** no drag handles or ⋮ on disciplines, no pencil and
+  bin on participants, no remove buttons in heats; rows do not react to clicks. A disabled
+  control that is still drawn invites a click.
+- **Subtitles state facts only** (counts). Instructions ("drag to reorder", "tick the
+  disciplines…", "Drag a swimmer onto a lane…") are shown only while they can be followed.
+- **Registration** as a read-only grid (6.7).
+- **Sidebar:** a small lock after the Setup group label, so the state is visible from Times
+  and Results too.
+- Colour: neutral only. The lock is not an error (red), not "now" (yellow) and not done
+  (green), so per the colour rule of section 4 it gets none.
+
 ## 7. Checked against generic looks
 
 What changed after checking the first ideas against the skill's list of generic defaults:
@@ -463,6 +541,9 @@ What changed after checking the first ideas against the skill's list of generic 
 - **Sidebar.** A dark sidebar is still a standard admin frame. Kept on purpose: the frame
   should stay quiet. The identity comes from the lane tiles, the times, the running-order strip
   and the scoreboard.
+- **Locked state (second pass).** The first idea was a full-width tinted banner with an icon,
+  title and detail line, which is what the app has now: the generic SaaS alert. Now one quiet
+  line with the action in it, and the controls that cannot be used are gone.
 - **Joins and labels.** Columns replace the " · " joins. No all-caps labels, and numbering
   only for real sequences (lanes, places, running order).
 
@@ -488,6 +569,9 @@ What changed after checking the first ideas against the skill's list of generic 
 | `timesSubtitle` | category and input help in one line | category only; the help as a line under the table |
 | `disciplinesSubtitle` | "… in running order · drag to reorder" | the count only; the drag hint only while reordering is possible |
 | `registrationSubtitle` | "95 registrations · tick the disciplines …" | the count only; the instruction in the empty state |
+| `registrationLockInfo` | "Once the competition runs, swimmers with a lane or a time stay registered …" | remove; it is outdated since `7006c6d` (3.9) |
+| `setupLockedTitle`, `setupLockedDetail` | "The competition is running: the setup is locked" + "Under Times you can go back to setup; entered times are kept." | "Locked while the competition runs." / "Gesperrt, solange der Wettkampf läuft." with a "Back to setup" button (6.11) |
+| `heatsSubtitle` | the drag instruction, also while locked | the heat count; the instruction only while editing is possible |
 | `connectAcronym` | "Track *Times, manage *Entries, …" | remove (**Owner decides**) |
 
 Every text goes into both `app_en.arb` and `app_de.arb`, with ICU plurals for counts.
@@ -507,8 +591,9 @@ directly in the new design, so nothing is built twice.
 3. **Results page.** [ranking_view.dart](../client/lib/src/features/results/ranking_view.dart)
    as tables (6.5).
 4. **Frame, lists and meet-day pages.** AppShell (6.1), setup lists (6.6), Registration
-   (6.7), Heats (6.8), Times (6.2). The locked treatment together with §5.17, disabled form
-   buttons with §5.12.
+   (6.7), Heats (6.8), Times (6.2), the locked treatment (6.11; §5.17 itself is done),
+   disabled form buttons with §5.12.
+   The wrong `registrationLockInfo` text (3.9) can go right away, before any phase.
 5. **Wording and start page.** The wording pass (9), the start page (6.9), the flag dropdown
    (§5.15), plain errors (§5.13).
 
@@ -542,5 +627,8 @@ Constraints from CLAUDE.md and the tests:
   in-memory shared preferences for the start page.
 - The fake server must send `content-type: application/json; charset=utf-8`, or names with
   umlauts fail with a FormatException.
-- The screenshots and the script from 2026-12-17 were in a temporary folder
-  (`/tmp/claude-1000/s/217892765436/scratchpad/shots/`) and may be gone.
+- The second pass also renders Disciplines, Participants, Registration and Heats with
+  `started: false`, so both states are seen.
+- The screenshots and the script of both passes were in temporary folders
+  (`/tmp/claude-1000/s/217892765436/scratchpad/shots/`, second pass
+  `/tmp/claude-1000/s/666622775248/scratchpad/`) and may be gone.

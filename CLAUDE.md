@@ -94,6 +94,17 @@ passes, `flutter analyze` is clean, `flutter test` and the integration tests pas
   take `AppLocalizations` as first argument (e.g. `disciplineName(l, d)`). German terms:
   Wettkampf, Disziplin, Lage, Bahn, Lauf, Altersklasse, Jahrgang, Verein, Meldung.
 
+## UI design
+
+- For any UI work (a new page, dialog or widget, restyling, layout changes, a design
+  review), load the `frontend-design` skill first and follow it.
+- [docs/ui-review.md](docs/ui-review.md) is the agreed review and redesign plan (palette,
+  type, target screens, phases). Build new UI in that direction, and update the review when a
+  change makes a finding obsolete or adds a new one. Items marked **Owner decides** need the
+  owner's OK first.
+- To look at screens without the app, render them with a throwaway widget test in a scratch
+  copy of `client/` (ui-review §11).
+
 ## Gotchas
 
 - Flutter 3.50: Material is imported from `package:material_ui/material_ui.dart`, not
