@@ -230,6 +230,10 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
 25. **Heat navigation on the Times page:** the owner finds the running-order strip
     (scrolling) inconvenient and liked the earlier heat badges better. Rethink it: badges
     again, or something better that shows every heat without scrolling.
+26. **Fill a free lane from the lane:** tapping a free lane while no swimmer is picked
+    (today nothing happens) opens a picker for that lane: the swimmers of the discipline
+    without a lane first, with search, then those in other heats (moved). Swimmers that do
+    not fit the heat follow the rules of §5.24. Choosing one puts them into the lane.
 
 All connected clients see changes **live**.
 
