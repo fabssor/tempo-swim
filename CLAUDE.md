@@ -51,6 +51,14 @@ Next, in this order (see requirements §5):
    - Times: replace the scrolling running-order strip, e.g. badges again (§5.25)
    - other devices show "host closed" instead of reconnecting forever, and the confirm dialog
      names the connected devices (open in §5.14, together with §5.21)
+   - the host shows how to connect: its address(es) and port (and the password, if set),
+     e.g. on the screen of connected devices or in the sidebar, so others can type it in
+   - mDNS (Bonjour/Zeroconf): the hosting app announces itself on the local network and
+     clients find it and connect automatically (list of found servers on the start page);
+     check the library per platform (Linux avahi, Windows, Android NSD, iOS Bonjour and its
+     local-network permission) and that it is permissive (item 6)
+   - app icon: one icon for the app and the installers on Linux, Windows, Android and iOS
+     (and the window/taskbar icon); needs a design (`frontend-design`), Lane line blue
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view.
 4. Releases and Windows (the pipeline is built, see docs/development.md): `ci.yml`,
