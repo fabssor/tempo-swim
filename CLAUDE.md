@@ -49,15 +49,26 @@ Next, in this order (see requirements §5):
      allow mixing age groups in a heat after a confirmation (§5.24, changes §4.6);
      tapping a free lane opens a picker to fill it (§5.26)
    - Times: replace the scrolling running-order strip, e.g. badges again (§5.25)
+   - other devices show "host closed" instead of reconnecting forever, and the confirm dialog
+     names the connected devices (open in §5.14, together with §5.21)
 2. Multi-device integration test (requirements §7, Testing).
-3. Printing/PDF on the client, change log view. Windows build: written (`scripts/build.ps1`, CMake
-   for MSVC/vcpkg, UTF-8 arguments in `main.cpp`) but untested on Windows; first run on a
-   Windows machine will need fixes.
-4. GitHub pipeline: written in `.github/workflows/` but never run yet (`ci.yml` runs
-   `scripts/check.sh` on every push and pull request, Drogon build and Flutter cached;
-   `release.yml` builds client and server for Linux and Windows on a `v*` tag and creates the
-   GitHub release). Open: watch the first runs and fix them; the Windows steps of
-   `release.yml` call `scripts/build.ps1` and have never run on a runner.
+3. Printing/PDF on the client, change log view.
+4. Releases and Windows (the pipeline is built, see docs/development.md): `ci.yml`,
+   `windows.yml` (server builds and its tests pass on MSVC), `mobile.yml` are green on GitHub.
+   Open:
+   - first release: `v0.0.1` failed (the Windows server did not build then, so no GitHub
+     release exists); `windows-client.yml` has not finished its first run (the first time
+     `flutter build windows` runs anywhere); then tag `v0.0.2` (the tag must equal the version
+     in `pubspec.yaml` and `server/CMakeLists.txt`) and check the release has the Linux tar.gz
+     and the Windows zip; the Windows steps of `release.yml` (`scripts/build.ps1`) have never
+     run on a runner
+   - Windows on a real machine, not only CI: the client starts `tempo_server.exe` next to
+     itself, data folder with umlauts, firewall prompt for other devices, shutdown through
+     stdin EOF; `server/tests/test_support.h` uses `temp_directory_path().string()`, which is
+     only ANSI-safe
+   - `ilammy/msvc-dev-cmd@v1` still runs on Node 20 (warning on every Windows run): replace
+     it if upstream does not update
+   - mobile builds as release assets (APK), signing and store publishing (item 8)
 5. Static analysis and code style (requirements §7, Testing): today only `flutter analyze`
    with the default `flutter_lints` and the compiler warnings of the server
    (`-Wall -Wextra -Wpedantic`). Add the stricter checks for Dart and C++, in

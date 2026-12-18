@@ -107,6 +107,25 @@ underscores are not allowed there), display name "Tempo", version from `pubspec.
 - The layouts of the other pages are made for desktop windows and not yet adapted to
   phones.
 
+### Trying the Android app on an emulator (WSL2)
+
+Everything lives in the home folder, no root needed except for the `kvm` group:
+
+- JDK 17 (`JAVA_HOME`), the Android command line tools and the packages `platform-tools`,
+  `emulator`, `platforms/android-36`, `build-tools/36.0.0` and
+  `system-images/android-36/google_apis/x86_64`, installed with
+  `cmdline-tools/latest/bin/android sdk install <package>`; `flutter config --android-sdk <dir>
+  --jdk-dir <jdk>`; create a device with `avdmanager create avd -n tempo_pixel -k
+  "system-images;android-36;google_apis;x86_64" -d pixel_7`.
+- The emulator needs `/dev/kvm`: `sudo usermod -aG kvm $USER`, then `wsl --shutdown` once.
+- `emulator -avd tempo_pixel -no-window -no-audio -gpu swiftshader_indirect` (or without
+  `-no-window` to see it with WSLg), then `flutter run -d emulator-5554` or
+  `flutter build apk --debug` and `adb install -r build/app/outputs/flutter-apk/app-debug.apk`.
+- The emulator reaches the host as `10.0.2.2`: start `tempo_server --port 8099`, enter
+  `10.0.2.2` and `8099` on the start page.
+- Memory: the emulator (about 2 GB) and a Gradle build at the same time can starve each other
+  (the emulator then shows "System UI isn't responding"); build first, then start the emulator.
+
 ## GitHub Actions
 
 Workflows are in `.github/workflows/` (written without being run yet; the first runs may
