@@ -2141,6 +2141,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 swimmer loses their lane} other{{count} swimmers lose their lanes}} in the heats because of this change. Place them again afterwards, or seed anew.'**
   String lanesLostMessage(int count);
 
+  /// No description provided for @competitionYearLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The year of the date cannot change while the competition has started: the swimmers\' ages, and so their categories, would change.'**
+  String get competitionYearLocked;
+
+  /// No description provided for @competitionYearTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'A different year changes the category of swimmers who already have a time: {names}. Their times stay as they are, so the date keeps its year.'**
+  String competitionYearTimes(String names);
+
   /// No description provided for @lanesLostAction.
   ///
   /// In en, this message translates to:

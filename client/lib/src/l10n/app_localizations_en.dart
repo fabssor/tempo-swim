@@ -1327,6 +1327,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get competitionYearLocked =>
+      'The year of the date cannot change while the competition has started: the swimmers\' ages, and so their categories, would change.';
+
+  @override
+  String competitionYearTimes(String names) {
+    return 'A different year changes the category of swimmers who already have a time: $names. Their times stay as they are, so the date keeps its year.';
+  }
+
+  @override
   String get lanesLostAction => 'Continue';
 
   @override

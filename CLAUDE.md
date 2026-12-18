@@ -7,7 +7,7 @@ Read [docs/requirements.md](docs/requirements.md) (agreed scope and decisions) a
 ## Status (2026-12-18)
 
 Done: server/client skeleton with live sync; competition setup (competitions, disciplines,
-age groups) end to end; competitions are edited and deleted from the list of competitions. Clubs, participants, registrations and import from a previous
+age groups) end to end; competitions are edited and deleted from the list of competitions (a changed year asks first when lanes would go, and is refused when a swimmer with a time would change category or after the start; `_checkDate` in `competitions_page.dart`). Clubs, participants, registrations and import from a previous
 competition end to end. Navigation is a sidebar in
 Lane line blue (`widgets/app_shell.dart`, icon-only below 1000 px; new pages use `AppShell`,
 new sections are sidebar entries). Competition sections, in the sidebar groups Setup: Disciplines → Participants → Registration → Age groups (age groups show swimmers per
@@ -31,10 +31,6 @@ flags (`widgets/language_dropdown.dart`).
 
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements §5:
-   - confirm in the competition dialog when a changed date (year) would remove lanes
-     (client `lanesLost`; the server trims the heats before the start and rejects the
-     change after it); also refuse it up front when a swimmer with a time would change
-     category (client `timesAtStake`, the server rejects it)
    - closing the hosting app asks first while other devices are connected
    - Times page after "Back to setup": "Resume competition" instead of "Start competition"
      and the not-started text only before the first start (§5.18)

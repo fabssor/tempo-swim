@@ -985,6 +985,15 @@
       }
     }
   },
+  "competitionYearLocked": "The year of the date cannot change while the competition has started: the swimmers' ages, and so their categories, would change.",
+  "competitionYearTimes": "A different year changes the category of swimmers who already have a time: {names}. Their times stay as they are, so the date keeps its year.",
+  "@competitionYearTimes": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "lanesLostAction": "Continue",
   "disciplineChangeTitle": "Change the discipline?",
   "disciplineChangeRace": "{count, plural, =1{1 swimmer is} other{{count} swimmers are}} registered for it and will swim the changed race.",
