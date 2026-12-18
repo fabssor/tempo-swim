@@ -52,6 +52,7 @@ const Competition$json = {
       '10': 'ageGroups'
     },
     {'1': 'started', '3': 7, '4': 1, '5': 8, '10': 'started'},
+    {'1': 'was_started', '3': 8, '4': 1, '5': 8, '10': 'wasStarted'},
   ],
 };
 
@@ -60,7 +61,8 @@ final $typed_data.Uint8List competitionDescriptor = $convert.base64Decode(
     'CgtDb21wZXRpdGlvbhIOCgJpZBgBIAEoA1ICaWQSEgoEbmFtZRgCIAEoCVIEbmFtZRISCgRkYX'
     'RlGAMgASgJUgRkYXRlEhoKCGxvY2F0aW9uGAQgASgJUghsb2NhdGlvbhIaCghyZXZpc2lvbhgF'
     'IAEoA1IIcmV2aXNpb24SMQoKYWdlX2dyb3VwcxgGIAMoCzISLnRlbXBvLnYxLkFnZUdyb3VwUg'
-    'lhZ2VHcm91cHMSGAoHc3RhcnRlZBgHIAEoCFIHc3RhcnRlZA==');
+    'lhZ2VHcm91cHMSGAoHc3RhcnRlZBgHIAEoCFIHc3RhcnRlZBIfCgt3YXNfc3RhcnRlZBgIIAEo'
+    'CFIKd2FzU3RhcnRlZA==');
 
 @$core.Deprecated('Use ageGroupDescriptor instead')
 const AgeGroup$json = {

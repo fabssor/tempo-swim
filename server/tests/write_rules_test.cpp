@@ -245,6 +245,9 @@ DROGON_TEST(EveryWriteHasOneRevisionOneEventAndOneAuditEntry)
         f.store.setStarted(c, start, kCtx);
         return c;
     });
+    // Back to setup: paused, not "not started".
+    CHECK(!f.store.getCompetitionDetails(c).competition().started());
+    CHECK(f.store.getCompetitionDetails(c).competition().was_started());
 
     // Import into another competition (the entity id is the target).
     const auto other = newCompetition(f.store, "Next year");
@@ -394,12 +397,15 @@ DROGON_TEST(CompetitionsWithResultsCountAsStartedAfterAnUpgrade)
     {
         // The database as the version before the flag left it.
         Database db(file.path());
+        db.exec("ALTER TABLE competition DROP COLUMN was_started");
         db.exec("ALTER TABLE competition DROP COLUMN started");
         db.exec("PRAGMA user_version = 5");
     }
     Store upgraded(file.path());
     CHECK(upgraded.getCompetitionDetails(running).competition().started());
     CHECK(!upgraded.getCompetitionDetails(planned).competition().started());
+    CHECK(upgraded.getCompetitionDetails(running).competition().was_started());
+    CHECK(!upgraded.getCompetitionDetails(planned).competition().was_started());
 }
 
 DROGON_TEST(ADatabaseFromANewerServerIsRefused)

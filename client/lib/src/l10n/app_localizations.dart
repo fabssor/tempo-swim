@@ -2105,6 +2105,30 @@ abstract class AppLocalizations {
   /// **'Start it to enter times. This locks the setup.'**
   String get timesNotStartedMessage;
 
+  /// No description provided for @resumeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume the competition?'**
+  String get resumeTitle;
+
+  /// No description provided for @resumeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume competition'**
+  String get resumeAction;
+
+  /// No description provided for @timesPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The competition is paused for setup changes'**
+  String get timesPausedTitle;
+
+  /// No description provided for @timesPausedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume it to enter times again. This locks the setup; entered times are kept.'**
+  String get timesPausedMessage;
+
   /// No description provided for @timesNoSwimmers.
   ///
   /// In en, this message translates to:

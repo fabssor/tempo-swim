@@ -1315,6 +1315,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Starte ihn, um Zeiten zu erfassen. Dabei wird die Vorbereitung gesperrt.';
 
   @override
+  String get resumeTitle => 'Wettkampf fortsetzen?';
+
+  @override
+  String get resumeAction => 'Wettkampf fortsetzen';
+
+  @override
+  String get timesPausedTitle =>
+      'Der Wettkampf ist für Änderungen an der Vorbereitung unterbrochen';
+
+  @override
+  String get timesPausedMessage =>
+      'Setze ihn fort, um wieder Zeiten zu erfassen. Dabei wird die Vorbereitung gesperrt; erfasste Zeiten bleiben erhalten.';
+
+  @override
   String get timesNoSwimmers =>
       'Noch niemand ist gemeldet. Geh zurück zur Vorbereitung, um Disziplinen anzulegen und Schwimmer zu melden.';
 

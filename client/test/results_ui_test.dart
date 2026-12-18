@@ -79,6 +79,7 @@ class FakeServer {
       writes.add('started ${body.started}');
       competition = competition.deepCopy()
         ..started = body.started
+        ..wasStarted = competition.wasStarted || body.started
         ..revision = Int64(++revision);
       return http.Response(json(competition), 200);
     }
@@ -356,7 +357,15 @@ void main() {
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Back to setup')));
     await tester.pumpAndSettle();
     expect(server.writes.last, 'started false');
-    expect(find.text('The competition has not started'), findsOneWidget);
+    expect(find.text('The competition is paused for setup changes'), findsOneWidget);
+    expect(find.text('The competition has not started'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Resume competition'));
+    await tester.pumpAndSettle();
+    expect(find.text('Resume the competition?'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Resume competition')));
+    await tester.pumpAndSettle();
+    expect(server.writes.last, 'started true');
+    expect(fields, findsNWidgets(2));
   });
 
   testWidgets('started without swimmers, the way back to setup is offered', (tester) async {

@@ -206,7 +206,7 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
     "The competition has not started yet" with "Start competition" only before its first
     start. After "Back to setup" it says that the competition is paused for setup changes,
     and the button reads "Resume competition" ("Wettkampf fortsetzen"). The competition
-    has to remember that it was started once (today it only has `started`).
+    remembers that it was started once (`was_started`). *(done)*
 19. **Optional password for other devices:** when the host opens the data with "allow
     other devices", they can set a password or leave it empty. With a password, another
     device enters it once when it connects, and the server refuses requests and live
