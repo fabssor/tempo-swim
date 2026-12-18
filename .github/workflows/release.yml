@@ -1,5 +1,5 @@
-# Pushing a version tag (e.g. v1.0.0) builds client and server for Linux and Windows
-# and creates the GitHub release for that tag with the builds attached.
+# Pushing a version tag (e.g. v1.0.0) builds client and server for Linux and Windows and the
+# Android app, and creates the GitHub release for that tag with the builds attached.
 name: Release
 
 on:
@@ -59,8 +59,13 @@ jobs:
       - name: Build
         run: scripts/build.sh --release
 
+      # tempo-0.0.2-linux-x64.tar.gz unpacks into one folder tempo-0.0.2-linux-x64/
+      # (run client/TEMPO; tempo_server sits next to client/).
       - name: Package
-        run: tar -C dist/linux -czf "tempo-${GITHUB_REF_NAME}-linux-x64.tar.gz" .
+        run: |
+          name="tempo-${GITHUB_REF_NAME#v}-linux-x64"
+          mkdir stage && cp -r dist/linux "stage/$name"
+          tar -C stage -czf "$name.tar.gz" "$name"
 
       - uses: actions/upload-artifact@v6
         with:
@@ -94,22 +99,62 @@ jobs:
           arch: x64
 
       # Builds tempo_server.exe (vcpkg x64-windows-static + Drogon via FetchContent) and the
-      # client, and packages both into dist\windows. Never run on a runner yet.
+      # client, and packages both into dist\windows.
       - name: Build client and server
         shell: pwsh
         run: scripts/build.ps1 -NoTests -Vcpkg $env:VCPKG_INSTALLATION_ROOT
 
+      # tempo-0.0.2-windows-x64.zip unpacks into one folder tempo-0.0.2-windows-x64\
+      # (TEMPO.exe and tempo_server.exe side by side).
       - name: Package
         shell: bash
-        run: 7z a "tempo-${GITHUB_REF_NAME}-windows-x64.zip" ./dist/windows/*
+        run: |
+          name="tempo-${GITHUB_REF_NAME#v}-windows-x64"
+          mkdir stage && cp -r dist/windows "stage/$name"
+          (cd stage && 7z a "../$name.zip" "$name")
 
       - uses: actions/upload-artifact@v6
         with:
           name: windows
           path: tempo-*-windows-x64.zip
 
+  # Phones only connect to a server. Signed with the debug key (installable, not for the
+  # Play Store); a real signing key comes with the store release.
+  android:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build APK
+        run: |
+          cd client
+          flutter pub get
+          flutter build apk --release
+
+      - name: Package
+        run: cp client/build/app/outputs/flutter-apk/app-release.apk "tempo-${GITHUB_REF_NAME#v}-android.apk"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android
+          path: tempo-*-android.apk
+          if-no-files-found: error
+
   release:
-    needs: [linux, windows]
+    needs: [linux, windows, android]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v7
@@ -123,4 +168,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" assets/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "$GITHUB_REF_NAME" --generate-notes
+            --title "Tempo ${GITHUB_REF_NAME#v}" --generate-notes

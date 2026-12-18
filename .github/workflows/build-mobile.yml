@@ -1,7 +1,7 @@
 # Skeleton builds of the client for Android and iOS (phones only connect to a server,
 # they cannot host one). Unsigned debug builds, no store upload, no secrets: they only
-# show that the mobile projects still compile. Not part of the release yet.
-name: Mobile
+# show that the mobile projects still compile. The release (release.yml) builds the Android APK itself.
+name: Build mobile
 
 on:
   workflow_dispatch:

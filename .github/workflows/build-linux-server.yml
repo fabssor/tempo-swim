@@ -1,0 +1,54 @@
+# Builds the server for Linux in Release mode (scripts/build.sh --release server) and uploads
+# it, without making a release. Runs when the server or the build script changes, and by
+# hand. The tests are in ci.yml. The client is built by build-linux-client.yml.
+name: Build Linux server
+
+on:
+  push:
+    paths:
+      - "server/**"
+      - "protocol/**"
+      - "scripts/build.sh"
+      - "scripts/common.sh"
+      - ".github/workflows/build-linux-server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-linux-server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang cmake ninja-build pkg-config git curl \
+            protobuf-compiler libprotobuf-dev libsqlite3-dev libjsoncpp-dev \
+            uuid-dev zlib1g-dev libssl-dev
+
+      # Same cache key as release.yml.
+      - name: Cache server build (Drogon)
+        uses: actions/cache@v5
+        with:
+          path: server/build-release
+          key: server-release-${{ runner.os }}-${{ hashFiles('server/CMakeLists.txt', 'server/cmake/**') }}-${{ hashFiles('protocol/proto/**') }}
+          restore-keys: |
+            server-release-${{ runner.os }}-
+
+      - name: Build server
+        run: scripts/build.sh --release server
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tempo-linux-server
+          path: server/build-release/tempo_server
+          if-no-files-found: error

@@ -34,7 +34,7 @@ About page (`features/about/`, sidebar entry in `AppShell`, on every page): clie
 "Contribute" links through `linkOpenerProvider`. Version: one number in `client/pubspec.yaml` and
 `project(... VERSION)` in `server/CMakeLists.txt`, kept equal by `scripts/check.sh`; a release tag `vX.Y.Z`
 must match it.
-Android and iOS skeleton: `client/android`, `client/ios`, `.github/workflows/mobile.yml`. Phones
+Android and iOS skeleton: `client/android`, `client/ios`, `.github/workflows/build-mobile.yml`. Phones
 only connect to a server (`canHostServerProvider`, `connection/platform_support.dart`; the start
 page shows only "Connect to server"); never use `dart:io` Process or `window_manager` outside
 that check. Debug APK builds locally; iOS needs a Mac (never built).
@@ -54,8 +54,8 @@ Next, in this order (see requirements §5):
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view.
 4. Releases and Windows (the pipeline is built, see docs/development.md): `ci.yml`,
-   `windows.yml` (server builds and its tests pass on MSVC), `windows-client.yml` (client builds)
-   and `mobile.yml` are green on GitHub. Open:
+   `build-windows-server.yml` (server builds and its tests pass on MSVC), `build-windows-client.yml` (client builds)
+   and `build-mobile.yml` are green on GitHub. Open:
    - first release: `v0.0.1` failed (the Windows server did not build then, so no GitHub
      release exists); tag `v0.0.2` next (the tag must equal the version
      in `pubspec.yaml` and `server/CMakeLists.txt`) and check the release has the Linux tar.gz
@@ -67,7 +67,7 @@ Next, in this order (see requirements §5):
      only ANSI-safe
    - `ilammy/msvc-dev-cmd@v1` still runs on Node 20 (warning on every Windows run): replace
      it if upstream does not update
-   - mobile builds as release assets (APK), signing and store publishing (item 8)
+   - the release also has the Android APK (debug-signed); iOS, real signing and store publishing (item 8)
    - open questions for the owner (asked, not answered yet): should release notes be written
      from the commits or a change log file (today GitHub generates them from the pull requests
      and commits, `--generate-notes`), and should the stale `v0.0.1` tag be deleted (it exists
@@ -89,7 +89,7 @@ Next, in this order (see requirements §5):
    `10.0.2.2`, About page works); found: no safe area (the language dropdown and the sidebar
    logo sit under the status bar, so handle system bars/edge-to-edge), the "TEMPO" logo wraps
    to "TEMP/O" in the icon-only sidebar, and the sidebar is always a rail beside the page
-   (a bottom bar or drawer would suit phones better). Then signing and store release (the skeleton and `mobile.yml` exist, see
+   (a bottom bar or drawer would suit phones better). Then signing and store release (the skeleton and `build-mobile.yml` exist, see
    docs/development.md; the workflow has never run).
 9. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).

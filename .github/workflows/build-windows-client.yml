@@ -1,6 +1,6 @@
 # Builds the Windows client (flutter build windows) without making a release. Runs when the
-# client or the Windows build script changes, and by hand. The server is built by windows.yml.
-name: Windows client
+# client or the Windows build script changes, and by hand. The server is built by build-windows-server.yml.
+name: Build Windows client
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
       - "client/**"
       - "protocol/**"
       - "scripts/build.ps1"
-      - ".github/workflows/windows-client.yml"
+      - ".github/workflows/build-windows-client.yml"
   workflow_dispatch:
 
 env:

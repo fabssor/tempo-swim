@@ -1,0 +1,54 @@
+# Builds the Linux client (flutter build linux --release) and uploads the bundle, without
+# making a release. Runs when the client or the build script changes, and by hand. The
+# checks and tests are in ci.yml. The server is built by build-linux-server.yml.
+name: Build Linux client
+
+on:
+  push:
+    paths:
+      - "client/**"
+      - "protocol/**"
+      - "scripts/build.sh"
+      - "scripts/common.sh"
+      - ".github/workflows/build-linux-client.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-linux-client-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with ci.yml and the local Flutter (CLAUDE.md).
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang cmake ninja-build pkg-config git curl \
+            libgtk-3-dev libx11-dev libxi-dev liblzma-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build client
+        run: scripts/build.sh --release client
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tempo-linux-client
+          path: client/build/linux/x64/release/bundle
+          if-no-files-found: error

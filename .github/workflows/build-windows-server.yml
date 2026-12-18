@@ -1,6 +1,6 @@
 # Builds the server on Windows (MSVC, vcpkg) and runs its unit tests, without making a
 # release. Runs when the server or the Windows build script changes, and by hand.
-name: Windows server
+name: Build Windows server
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
       - "server/**"
       - "protocol/**"
       - "scripts/build.ps1"
-      - ".github/workflows/windows.yml"
+      - ".github/workflows/build-windows-server.yml"
   workflow_dispatch:
 
 jobs:

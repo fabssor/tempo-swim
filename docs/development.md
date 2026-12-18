@@ -101,9 +101,10 @@ underscores are not allowed there), display name "Tempo", version from `pubspec.
 - Servers on the local network speak plain HTTP, so Android allows cleartext traffic
   (`usesCleartextTraffic`) and iOS has `NSAllowsLocalNetworking` plus a local network usage
   text in `Info.plist`; both go away once the communication is encrypted.
-- `.github/workflows/mobile.yml` (manual, and on push to main) builds an unsigned Android
+- `.github/workflows/build-mobile.yml` (manual, and on push to main) builds an unsigned Android
   debug APK and an unsigned iOS build. Signing (Android keystore, Apple certificates and
-  profiles) and store publishing are open; the mobile builds are not in `release.yml` yet.
+  profiles) and store publishing are open; the release has the Android APK (signed with the debug key, installable but not for the
+  Play Store), iOS is not in `release.yml`.
 - The layouts of the other pages are made for desktop windows and not yet adapted to
   phones.
 
@@ -135,15 +136,20 @@ need fixes).
   Linux" and Flutter 3.50.3 (pinned in `FLUTTER_VERSION`, change it together with the
   local Flutter), then runs `scripts/check.sh`. The server build folder (Drogon) and the
   Flutter/pub caches are cached.
-- `windows.yml` and `windows-client.yml`: build and test the Windows server (MSVC, vcpkg) and
+- `build-linux-server.yml` and `build-linux-client.yml`: the release builds for Linux
+  (`scripts/build.sh --release server` / `client`) when their files change, and by hand; the
+  results are workflow artifacts.
+- `build-windows-server.yml` and `build-windows-client.yml`: build and test the Windows server (MSVC, vcpkg) and
   build the Windows client (`flutter build windows`) when their files change, and by hand,
   without making a release.
 - `release.yml`: pushing a tag like `v1.0.0` builds client and server for Linux
-  (`scripts/build.sh --release`, tar.gz) and Windows (zip with `tempo_server.exe` next to
-  the client) and creates the GitHub release with both attached:
+  (`scripts/build.sh --release`, `tempo-1.0.0-linux-x64.tar.gz`) and Windows
+  (`tempo-1.0.0-windows-x64.zip`, `tempo_server.exe` next to `TEMPO.exe`) and the Android app
+  (`tempo-1.0.0-android.apk`) and creates the
+  GitHub release "Tempo 1.0.0" with all three attached. Each archive unpacks into one folder named
+  like the archive:
 
   ```bash
   git tag v1.0.0 && git push origin v1.0.0
   ```
 
-  The Windows server step is marked TODO until the Windows server build is merged.
