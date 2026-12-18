@@ -72,6 +72,14 @@ Only add fields with new numbers; never reuse or renumber existing ones.
 
 ## Building on Windows
 
-Not set up yet. The client builds with `flutter build windows`. For the server the
-plan is CMake with protobuf and SQLite from vcpkg; Drogon is fetched by CMake as on
-Linux.
+`scripts\build.ps1` (PowerShell, on Windows itself, not WSL) builds `tempo_server.exe` and the
+client and packages them into `dist\windows\` (`TEMPO.exe` and `tempo_server.exe` in one
+folder; the client looks for the server next to itself, `TEMPO_SERVER_BINARY` overrides).
+Needs Visual Studio 2022 (C++ workload), CMake, Ninja, git and Flutter. The server's
+dependencies (protobuf, sqlite3, jsoncpp, zlib, openssl) come from vcpkg with the
+`x64-windows-static` triplet (so there are no extra DLLs); the script clones vcpkg to `.vcpkg`
+unless `VCPKG_ROOT` is set. Drogon is fetched and built by CMake as on Linux.
+
+Status: the Windows build is written but **untested** (no Windows machine so far); expect to fix
+small things on the first run. The server takes its arguments as UTF-8 from the UTF-16 command
+line, so data folders with umlauts work.

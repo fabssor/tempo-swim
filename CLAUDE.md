@@ -47,8 +47,9 @@ Next, in this order (see requirements §5):
      tapping a free lane opens a picker to fill it (§5.26)
    - Times: replace the scrolling running-order strip, e.g. badges again (§5.25)
 2. Multi-device integration test (requirements §7, Testing).
-3. Printing/PDF on the client, change log view, Windows build of the server (and ship
-   `tempo_server.exe` next to the client).
+3. Printing/PDF on the client, change log view. Windows build: written (`scripts/build.ps1`, CMake
+   for MSVC/vcpkg, UTF-8 arguments in `main.cpp`) but untested on Windows; first run on a
+   Windows machine will need fixes.
 4. GitHub pipeline (none yet, no `.github/`): Actions that run `scripts/check.sh` on every
    push and pull request (server without warnings, `tempo_tests`, `flutter analyze`,
    `flutter test`, integration tests). Releases come from tags: pushing a version tag
