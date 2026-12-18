@@ -16,7 +16,7 @@ jobs:
   version:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Tag matches the version of client and server
         run: |
           tag="${GITHUB_REF_NAME#v}"
@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install packages
         run: |
@@ -48,7 +48,7 @@ jobs:
           cache: true
 
       - name: Cache server build (Drogon)
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: server/build-release
           key: server-release-${{ runner.os }}-${{ hashFiles('server/CMakeLists.txt', 'server/cmake/**') }}-${{ hashFiles('protocol/proto/**') }}
@@ -62,7 +62,7 @@ jobs:
       - name: Package
         run: tar -C dist/linux -czf "tempo-${GITHUB_REF_NAME}-linux-x64.tar.gz" .
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: linux
           path: tempo-*-linux-x64.tar.gz
@@ -72,7 +72,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: subosito/flutter-action@v2
         with:
@@ -81,7 +81,7 @@ jobs:
           cache: true
 
       - name: Cache vcpkg binary packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~\AppData\Local\vcpkg\archives
           key: vcpkg-${{ runner.os }}-${{ hashFiles('scripts/build.ps1', 'server/CMakeLists.txt') }}
@@ -103,7 +103,7 @@ jobs:
         shell: bash
         run: 7z a "tempo-${GITHUB_REF_NAME}-windows-x64.zip" ./dist/windows/*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: windows
           path: tempo-*-windows-x64.zip
@@ -112,7 +112,7 @@ jobs:
     needs: [linux, windows]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: assets
           merge-multiple: true
