@@ -17,6 +17,12 @@ option(TEMPO_BUILD_TESTS "Build unit tests" ON)
 # libbrotli-dev libhiredis-dev libyaml-cpp-dev to be usable from CMake.
 option(TEMPO_USE_SYSTEM_DROGON "Use an installed Drogon package" OFF)
 
+# Windows (MSVC): protobuf, SQLite and Drogon's dependencies (jsoncpp, zlib, openssl)
+# come from vcpkg, e.g. -DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake
+# -DVCPKG_TARGET_TRIPLET=x64-windows-static (no DLLs next to tempo_server.exe; also
+# pass -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>).
+# scripts/build.ps1 does all of this.
+
 # --- Dependencies -----------------------------------------------------------
 
 # SQLite first: Drogon's package config adds its own FindSQLite3 module to the
@@ -91,12 +97,19 @@ target_link_libraries(tempo_core PUBLIC tempo_proto Drogon::Drogon SQLite::SQLit
 target_compile_definitions(tempo_core PUBLIC TEMPO_SERVER_VERSION="${PROJECT_VERSION}")
 if(MSVC)
   target_compile_options(tempo_core PRIVATE /W4)
+  # Sources are UTF-8 (umlauts in texts); keep windows.h from defining min/max.
+  target_compile_options(tempo_core PUBLIC /utf-8 /bigobj)
+  target_compile_definitions(tempo_core PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
 else()
   target_compile_options(tempo_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 add_executable(tempo_server src/main.cpp)
 target_link_libraries(tempo_server PRIVATE tempo_core)
+if(WIN32)
+  # main.cpp uses CommandLineToArgvW (shell32).
+  target_link_libraries(tempo_server PRIVATE shell32)
+endif()
 
 # --- Tests -------------------------------------------------------------------
 

@@ -11,8 +11,48 @@
 #include <random>
 #include <string>
 #include <thread>
+#include <vector>
+
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+// clang-format off
+#include <windows.h>
+#include <shellapi.h>
+// clang-format on
+#endif
 
 namespace {
+
+// The program arguments as UTF-8. On Windows argv is in the ANSI code page, which
+// breaks data folders with umlauts (C:\Users\Jürgen); the command line is taken
+// as UTF-16 and converted instead. SQLite and the std::string paths expect UTF-8.
+std::vector<std::string> commandLine(int argc, char** argv)
+{
+    std::vector<std::string> args;
+#ifdef _WIN32
+    (void)argc;
+    (void)argv;
+    int count = 0;
+    wchar_t** wide = CommandLineToArgvW(GetCommandLineW(), &count);
+    if (wide) {
+        for (int i = 0; i < count; ++i) {
+            const int size = WideCharToMultiByte(CP_UTF8, 0, wide[i], -1, nullptr, 0, nullptr, nullptr);
+            std::string utf8(size > 1 ? static_cast<std::size_t>(size - 1) : 0, '\0');
+            if (size > 1) {
+                WideCharToMultiByte(CP_UTF8, 0, wide[i], -1, utf8.data(), size, nullptr, nullptr);
+            }
+            args.push_back(std::move(utf8));
+        }
+        LocalFree(wide);
+        return args;
+    }
+#endif
+    for (int i = 0; i < argc; ++i) {
+        args.emplace_back(argv[i]);
+    }
+    return args;
+}
 
 struct Config {
     std::string host = "0.0.0.0";
@@ -23,7 +63,7 @@ struct Config {
     bool exitOnStdinEof = false;
 };
 
-void printUsage(const char* program)
+void printUsage(const std::string& program)
 {
     std::cout << "Usage: " << program << " [options]\n"
               << "  --host <address>   listen address (default 0.0.0.0)\n"
@@ -50,17 +90,18 @@ Number parseNumber(const std::string& text, Number min, Number max)
     return number;
 }
 
-Config parseArgs(int argc, char** argv)
+Config parseArgs(const std::vector<std::string>& args)
 {
     Config config;
+    const auto argc = static_cast<int>(args.size());
     for (int i = 1; i < argc; ++i) {
-        const std::string arg = argv[i];
+        const std::string& arg = args[static_cast<std::size_t>(i)];
         auto value = [&]() -> std::string {
             if (i + 1 >= argc) {
                 std::cerr << "missing value for " << arg << "\n";
                 std::exit(2);
             }
-            return argv[++i];
+            return args[static_cast<std::size_t>(++i)];
         };
         try {
             if (arg == "--host") {
@@ -77,11 +118,11 @@ Config parseArgs(int argc, char** argv)
             } else if (arg == "--exit-on-stdin-eof") {
                 config.exitOnStdinEof = true;
             } else if (arg == "--help" || arg == "-h") {
-                printUsage(argv[0]);
+                printUsage(args[0]);
                 std::exit(0);
             } else {
                 std::cerr << "unknown option " << arg << "\n";
-                printUsage(argv[0]);
+                printUsage(args[0]);
                 std::exit(2);
             }
         } catch (const std::logic_error&) {
@@ -90,6 +131,13 @@ Config parseArgs(int argc, char** argv)
         }
     }
     return config;
+}
+
+// C++20 path::u8string() is a std::u8string; the rest of the code uses UTF-8 in std::string.
+std::string utf8Path(const std::filesystem::path& path)
+{
+    const auto text = path.u8string();
+    return {reinterpret_cast<const char*>(text.data()), text.size()};
 }
 
 std::string randomInstanceId()
@@ -108,7 +156,13 @@ std::string randomInstanceId()
 
 int main(int argc, char** argv)
 {
-    const auto config = parseArgs(argc, argv);
+#ifdef _WIN32
+    // UTF-8 console output (the app reads it as UTF-8), and no CRLF translation on
+    // the pipe the app uses to signal that it is gone.
+    SetConsoleOutputCP(CP_UTF8);
+    _setmode(_fileno(stdin), _O_BINARY);
+#endif
+    const auto config = parseArgs(commandLine(argc, argv));
 
     std::shared_ptr<tempo::storage::Store> store;
     try {
@@ -129,7 +183,7 @@ int main(int argc, char** argv)
         .setLogLevel(trantor::Logger::kInfo)
         // Drogon creates its upload folder at startup, by default in the working
         // directory, which is the user's data folder. There are no uploads.
-        .setUploadPath((std::filesystem::temp_directory_path() / "tempo-server-uploads").string());
+        .setUploadPath(utf8Path(std::filesystem::temp_directory_path() / "tempo-server-uploads"));
 
     // Keep SSE connections alive and detect disconnected clients.
     app.getLoop()->runEvery(15.0, [hub] { hub->heartbeat(); });
