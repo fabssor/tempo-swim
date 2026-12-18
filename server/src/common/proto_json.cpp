@@ -28,6 +28,9 @@ bool fromJson(std::string_view json, google::protobuf::Message& message, std::st
     options.ignore_unknown_fields = true;
     // A std::string converts to the parameter type of every protobuf version (StringPiece in
     // 3.x, absl::string_view in newer ones, where StringPiece no longer exists).
+    // Parsing replaces what the message held. Older protobuf cleared it itself, newer versions
+    // merge into it, so do it here.
+    message.Clear();
     const std::string text(json);
     auto status = google::protobuf::util::JsonStringToMessage(text, &message, options);
     if (!status.ok()) {
