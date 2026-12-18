@@ -116,6 +116,9 @@ need fixes).
   Linux" and Flutter 3.50.3 (pinned in `FLUTTER_VERSION`, change it together with the
   local Flutter), then runs `scripts/check.sh`. The server build folder (Drogon) and the
   Flutter/pub caches are cached.
+- `windows.yml` and `windows-client.yml`: build and test the Windows server (MSVC, vcpkg) and
+  build the Windows client (`flutter build windows`) when their files change, and by hand,
+  without making a release.
 - `release.yml`: pushing a tag like `v1.0.0` builds client and server for Linux
   (`scripts/build.sh --release`, tar.gz) and Windows (zip with `tempo_server.exe` next to
   the client) and creates the GitHub release with both attached:

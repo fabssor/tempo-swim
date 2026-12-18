@@ -1,0 +1,39 @@
+# Builds the Windows client (flutter build windows) without making a release. Runs when the
+# client or the Windows build script changes, and by hand. The server is built by windows.yml.
+name: Windows client
+
+on:
+  push:
+    paths:
+      - "client/**"
+      - "protocol/**"
+      - "scripts/build.ps1"
+      - ".github/workflows/windows-client.yml"
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  client:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build client
+        shell: pwsh
+        run: scripts/build.ps1 -What client
+
+      - name: The client executable exists
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem client\build\windows\x64\runner\Release -Filter *.exe
+          if (-not $exe) { throw 'no executable in the Release folder' }
+          $exe | ForEach-Object { Write-Host "$($_.Name) $($_.Length) bytes" }
