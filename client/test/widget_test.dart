@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tempo_client/src/app.dart';
+import 'package:tempo_client/src/connection/platform_support.dart';
 import 'package:tempo_client/src/connection/server_connection.dart';
 import 'package:tempo_client/src/features/connect/start_settings.dart';
 
@@ -24,6 +25,8 @@ Future<FakeStartSettingsStore> pumpApp(WidgetTester tester,
     overrides: [
       clientNameProvider.overrideWithValue('test'),
       startSettingsStoreProvider.overrideWithValue(store),
+      // flutter test runs as Android by default, which cannot host: these tests are desktop.
+      canHostServerProvider.overrideWithValue(true),
       serverBinaryProvider.overrideWithValue(serverBinary),
     ],
     child: const TempoApp(),

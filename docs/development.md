@@ -84,6 +84,29 @@ Status: the Windows build is written but **untested** (no Windows machine so far
 small things on the first run. The server takes its arguments as UTF-8 from the UTF-16 command
 line, so data folders with umlauts work.
 
+## Android and iOS (skeleton)
+
+`client/android` and `client/ios` exist so that the client compiles for phones. Phones and
+tablets only connect to a server: the start page shows just "Connect to server"
+(`canHostServerProvider` in `connection/platform_support.dart`), the scoreboard full screen
+uses the system immersive mode instead of `window_manager`. Application id is
+`dev.tempo.tempo_client` on Android (as on Linux; iOS bundle id `dev.tempo.tempoClient`,
+underscores are not allowed there), display name "Tempo", version from `pubspec.yaml`.
+
+- Android: needs the Android SDK (Android Studio, or the command line tools plus
+  `flutter config --android-sdk`) and JDK 17. `cd client && flutter build apk --debug` (verified locally; the first run downloads
+  Gradle plus NDK, CMake and an extra platform, about 3 GB and 15 minutes).
+- iOS: needs a Mac with Xcode. `cd client && flutter build ios --release --no-codesign`.
+  Cannot be built on Linux or Windows.
+- Servers on the local network speak plain HTTP, so Android allows cleartext traffic
+  (`usesCleartextTraffic`) and iOS has `NSAllowsLocalNetworking` plus a local network usage
+  text in `Info.plist`; both go away once the communication is encrypted.
+- `.github/workflows/mobile.yml` (manual, and on push to main) builds an unsigned Android
+  debug APK and an unsigned iOS build. Signing (Android keystore, Apple certificates and
+  profiles) and store publishing are open; the mobile builds are not in `release.yml` yet.
+- The layouts of the other pages are made for desktop windows and not yet adapted to
+  phones.
+
 ## GitHub Actions
 
 Workflows are in `.github/workflows/` (written without being run yet; the first runs may

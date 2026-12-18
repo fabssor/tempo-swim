@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../connection/local_server.dart';
+import '../../connection/platform_support.dart';
 import '../../connection/server_connection.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/language_dropdown.dart';
@@ -188,6 +189,9 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
     // Shown when the local data closed on its own (e.g. the process crashed).
     final lostError = ref.watch(connectionProvider.select((c) => c.error));
     final l = context.l10n;
+    // Phones and tablets cannot host data: only "Connect to server" is offered.
+    final canHost = ref.watch(canHostServerProvider);
+    final mode = canHost ? settings?.mode : StartMode.remote;
     return Scaffold(
       body: Stack(
         children: [
@@ -203,7 +207,7 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                 const Center(child: Wordmark(size: 64)),
                 const SizedBox(height: Space.m),
                 Text(
-                  l.connectIntro,
+                  canHost ? l.connectIntro : l.connectIntroRemoteOnly,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
                 ),
@@ -212,7 +216,8 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                 if (settings == null)
                   const Center(child: CircularProgressIndicator())
                 else ...[
-                  SegmentedButton<StartMode>(
+                  if (canHost) ...[
+                    SegmentedButton<StartMode>(
                     segments: [
                       ButtonSegment(
                         value: StartMode.local,
@@ -230,11 +235,12 @@ class _ConnectPageState extends ConsumerState<ConnectPage> {
                     onSelectionChanged:
                         _busy ? null : (s) => _update((old) => _with(old, mode: s.single)),
                   ),
-                  const SizedBox(height: Space.m),
+                    const SizedBox(height: Space.m),
+                  ],
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(Space.l),
-                      child: settings.mode == StartMode.local
+                      child: mode == StartMode.local
                           ? _buildLocal(theme, settings, lostError)
                           : _buildRemote(theme),
                     ),

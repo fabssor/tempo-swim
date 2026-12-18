@@ -938,6 +938,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep the competition on this computer, or join one that runs elsewhere on the network.';
 
   @override
+  String get connectIntroRemoteOnly =>
+      'Join a competition that runs on a computer elsewhere on the network.';
+
+  @override
   String get connectModeLocal => 'On this computer';
 
   @override

@@ -952,6 +952,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Den Wettkampf auf diesem Computer führen oder einem Wettkampf beitreten, der woanders im Netzwerk läuft.';
 
   @override
+  String get connectIntroRemoteOnly =>
+      'Einem Wettkampf beitreten, der auf einem Computer im Netzwerk läuft.';
+
+  @override
   String get connectModeLocal => 'Auf diesem Computer';
 
   @override

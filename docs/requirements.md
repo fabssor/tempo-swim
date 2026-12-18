@@ -264,7 +264,7 @@ All connected clients see changes **live**.
 | Schema | Protobuf `.proto` files as the single source of truth; code is generated for C++ and Dart |
 | Wire format | proto3 **JSON mapping** (SSE carries only text; JSON is easy to debug) |
 | Times | integer milliseconds |
-| Client | Flutter, desktop first (Windows + Linux), web later |
+| Client | Flutter, desktop first (Windows + Linux), web later. Android and iOS: skeleton only; they connect to a server and cannot host one (no "On this computer"); phone layouts, signing and store release are open |
 | Client state management | Riverpod (without code generation) |
 | PDF / printing | client side (Flutter `pdf` package) |
 | Repository | monorepo: `protocol/`, `server/`, `client/`, `docs/`; possibly public on GitHub |
