@@ -18,6 +18,12 @@ for arg in "$@"; do
   esac
 done
 
+step "Versions of client and server agree"
+client_version="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' "$CLIENT_DIR/pubspec.yaml")"
+server_version="$(sed -n 's/^project(tempo_server VERSION \([0-9.]*\).*/\1/p' "$SERVER_DIR/CMakeLists.txt")"
+[[ -n "$client_version" && "$client_version" == "$server_version" ]] ||
+  fail "client version ($client_version, pubspec.yaml) and server version ($server_version, server/CMakeLists.txt) differ"
+
 configure_and_build "$SERVER_DIR/build" Debug
 
 step "Server unit tests"

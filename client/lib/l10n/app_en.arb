@@ -1185,5 +1185,29 @@
         "type": "String"
       }
     }
-  }
+  },
+  "aboutTitle": "About",
+  "aboutSubtitle": "Version, bug reports and how to contribute",
+  "aboutVersions": "Versions",
+  "aboutClient": "This app",
+  "aboutServer": "Server",
+  "aboutServerNone": "Not connected to a server",
+  "aboutServerUnknown": "Unknown",
+  "aboutVersionDiffers": "The app and the server have different versions. Update the older one if something does not work.",
+  "aboutBugTitle": "Something not working?",
+  "aboutBugText": "Tell us what happened and what you expected. Please mention both versions above.",
+  "aboutBugButton": "Report a bug",
+  "aboutContributeTitle": "Contribute",
+  "aboutContributeText": "Tempo is open source. Fixes, translations and ideas are welcome on GitHub.",
+  "aboutContributeButton": "Open repository",
+  "aboutLicense": "Licensed under the GNU Affero General Public License, version 3 only.",
+  "aboutOpenFailed": "Could not open {url}. Copy the address into a browser.",
+  "@aboutOpenFailed": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBack": "Back"
 }

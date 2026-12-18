@@ -398,5 +398,29 @@
   "registrationHasResult": "{name} hat eine Zeit in {discipline} und bleibt gemeldet.",
   "scoreboardFullScreen": "Vollbild",
   "scoreboardExitFullScreen": "Vollbild beenden",
-  "disciplineShort": "{distance} {stroke}"
+  "disciplineShort": "{distance} {stroke}",
+  "aboutTitle": "Info",
+  "aboutSubtitle": "Version, Fehler melden und mitmachen",
+  "aboutVersions": "Versionen",
+  "aboutClient": "Diese App",
+  "aboutServer": "Server",
+  "aboutServerNone": "Mit keinem Server verbunden",
+  "aboutServerUnknown": "Unbekannt",
+  "aboutVersionDiffers": "App und Server haben unterschiedliche Versionen. Aktualisiere die ältere, wenn etwas nicht funktioniert.",
+  "aboutBugTitle": "Etwas funktioniert nicht?",
+  "aboutBugText": "Beschreibe, was passiert ist und was du erwartet hast. Nenne bitte beide Versionen von oben.",
+  "aboutBugButton": "Fehler melden",
+  "aboutContributeTitle": "Mitmachen",
+  "aboutContributeText": "Tempo ist Open Source. Korrekturen, Übersetzungen und Ideen sind auf GitHub willkommen.",
+  "aboutContributeButton": "Repository öffnen",
+  "aboutLicense": "Lizenziert unter der GNU Affero General Public License, nur Version 3.",
+  "aboutOpenFailed": "{url} konnte nicht geöffnet werden. Kopiere die Adresse in einen Browser.",
+  "@aboutOpenFailed": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutBack": "Zurück"
 }

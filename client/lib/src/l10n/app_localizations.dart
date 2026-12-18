@@ -2488,6 +2488,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} {stroke}'**
   String disciplineShort(int distance, String stroke);
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, bug reports and how to contribute'**
+  String get aboutSubtitle;
+
+  /// No description provided for @aboutVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get aboutVersions;
+
+  /// No description provided for @aboutClient.
+  ///
+  /// In en, this message translates to:
+  /// **'This app'**
+  String get aboutClient;
+
+  /// No description provided for @aboutServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get aboutServer;
+
+  /// No description provided for @aboutServerNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to a server'**
+  String get aboutServerNone;
+
+  /// No description provided for @aboutServerUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get aboutServerUnknown;
+
+  /// No description provided for @aboutVersionDiffers.
+  ///
+  /// In en, this message translates to:
+  /// **'The app and the server have different versions. Update the older one if something does not work.'**
+  String get aboutVersionDiffers;
+
+  /// No description provided for @aboutBugTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something not working?'**
+  String get aboutBugTitle;
+
+  /// No description provided for @aboutBugText.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened and what you expected. Please mention both versions above.'**
+  String get aboutBugText;
+
+  /// No description provided for @aboutBugButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a bug'**
+  String get aboutBugButton;
+
+  /// No description provided for @aboutContributeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribute'**
+  String get aboutContributeTitle;
+
+  /// No description provided for @aboutContributeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Tempo is open source. Fixes, translations and ideas are welcome on GitHub.'**
+  String get aboutContributeText;
+
+  /// No description provided for @aboutContributeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open repository'**
+  String get aboutContributeButton;
+
+  /// No description provided for @aboutLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensed under the GNU Affero General Public License, version 3 only.'**
+  String get aboutLicense;
+
+  /// No description provided for @aboutOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open {url}. Copy the address into a browser.'**
+  String aboutOpenFailed(String url);
+
+  /// No description provided for @aboutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get aboutBack;
 }
 
 class _AppLocalizationsDelegate

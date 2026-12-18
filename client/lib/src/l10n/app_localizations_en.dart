@@ -1551,4 +1551,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String disciplineShort(int distance, String stroke) {
     return '$distance $stroke';
   }
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String get aboutSubtitle => 'Version, bug reports and how to contribute';
+
+  @override
+  String get aboutVersions => 'Versions';
+
+  @override
+  String get aboutClient => 'This app';
+
+  @override
+  String get aboutServer => 'Server';
+
+  @override
+  String get aboutServerNone => 'Not connected to a server';
+
+  @override
+  String get aboutServerUnknown => 'Unknown';
+
+  @override
+  String get aboutVersionDiffers =>
+      'The app and the server have different versions. Update the older one if something does not work.';
+
+  @override
+  String get aboutBugTitle => 'Something not working?';
+
+  @override
+  String get aboutBugText =>
+      'Tell us what happened and what you expected. Please mention both versions above.';
+
+  @override
+  String get aboutBugButton => 'Report a bug';
+
+  @override
+  String get aboutContributeTitle => 'Contribute';
+
+  @override
+  String get aboutContributeText =>
+      'Tempo is open source. Fixes, translations and ideas are welcome on GitHub.';
+
+  @override
+  String get aboutContributeButton => 'Open repository';
+
+  @override
+  String get aboutLicense =>
+      'Licensed under the GNU Affero General Public License, version 3 only.';
+
+  @override
+  String aboutOpenFailed(String url) {
+    return 'Could not open $url. Copy the address into a browser.';
+  }
+
+  @override
+  String get aboutBack => 'Back';
 }
