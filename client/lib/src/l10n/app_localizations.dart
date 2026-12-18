@@ -2524,6 +2524,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{distance} {stroke}'**
   String disciplineShort(int distance, String stroke);
+
+  /// No description provided for @closeWithDevicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close for everyone?'**
+  String get closeWithDevicesTitle;
+
+  /// No description provided for @closeWithDevicesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 other device is} other{{count} other devices are}} connected to the data on this computer. Closing Tempo ends their connection.'**
+  String closeWithDevicesMessage(int count);
+
+  /// No description provided for @closeWithDevicesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close Tempo'**
+  String get closeWithDevicesAction;
 }
 
 class _AppLocalizationsDelegate

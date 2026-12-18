@@ -1592,4 +1592,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String disciplineShort(int distance, String stroke) {
     return '$distance $stroke';
   }
+
+  @override
+  String get closeWithDevicesTitle => 'Für alle schließen?';
+
+  @override
+  String closeWithDevicesMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Geräte sind',
+      one: 'Ein weiteres Gerät ist',
+    );
+    return '$_temp0 mit den Daten auf diesem Computer verbunden. Beim Schließen von Tempo wird ihre Verbindung beendet.';
+  }
+
+  @override
+  String get closeWithDevicesAction => 'Tempo schließen';
 }

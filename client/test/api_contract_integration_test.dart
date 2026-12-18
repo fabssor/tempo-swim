@@ -114,6 +114,8 @@ void main() {
       final hello = jsonDecode(messages.current.data) as Map<String, dynamic>;
       expect(messages.current.id, isNull);
       expect(hello['hello']['instanceId'], info['instanceId']);
+      // This open stream is one connected device.
+      expect(json(await send('GET', 'connections'))['count'], greaterThanOrEqualTo(1));
 
       // Our change is among the replayed ones, with its revision as id.
       String? replayedId;

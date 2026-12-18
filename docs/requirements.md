@@ -185,10 +185,11 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
     with SocketException: Connection refused …") is shown only on request. *(done)*
 14. **Closing the hosting app:** with "On this computer", closing the app stops the server
     for every device. With no other device connected it closes right away; otherwise it
-    names the connected devices and closes only after the user confirms. The other devices
-    then show that the host closed the connection, instead of trying to reconnect
-    ("Reconnecting…"). The server reports the connected devices and announces that it
-    is closing.
+    shows how many devices are connected and closes only after the user confirms. *(done;
+    the count comes from `GET /api/v1/connections`, the open event streams.)* Still open:
+    naming the devices (with §5.21) and the other devices showing that the host closed the
+    connection, instead of trying to reconnect ("Reconnecting…"); the server would
+    announce that it is closing.
 15. **Language:** English and German; the app follows the system language unless one is
     chosen in the settings. *(done)*
     - **Dropdown with flags** (System, English with the British flag, Deutsch with the

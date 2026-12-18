@@ -21,7 +21,7 @@ ranked on the client in `domain/results.dart`, with gaps and running totals; sco
 that alternates latest results and next heats). Times are never lost in the
 setup: a swimmer with a result is not deleted, unregistered, taken out of the heats or moved
 to another category (server `requireTimedLanesKept`/`requireTimedCategoriesKept`, client
-`timesAtStake`/`timedLanesLost` in `domain/heats.dart`). Start page: "On this computer" (client starts the bundled server for a chosen data
+`timesAtStake`/`timedLanesLost` in `domain/heats.dart`). Closing the hosting app asks first while other devices are connected (count from `GET /api/v1/connections`, `TempoApp._confirmClose`). Start page: "On this computer" (client starts the bundled server for a chosen data
 folder; checkbox to allow other devices, otherwise loopback only) or "Connect to server".
 The UI redesign of [docs/ui-review.md](docs/ui-review.md) is built (phases 1–5): lane-rope
 palette, tables (`widgets/plain_table.dart`), one lock line (`SetupLockLine`), Times with a
@@ -31,7 +31,6 @@ flags (`widgets/language_dropdown.dart`).
 
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements §5:
-   - closing the hosting app asks first while other devices are connected
    - devices and rights (§5.19–22): an optional password set by the host that other
      devices enter when they connect; only the host sees and changes the setup, other devices
      enter times; a screen of connected devices with their metadata, where the host can

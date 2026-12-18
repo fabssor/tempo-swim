@@ -24,6 +24,7 @@
 | Endpoint | Description |
 |---|---|
 | `GET /api/v1/info` | Server name, version, instance id, current revision |
+| `GET /api/v1/connections` | Number of open live connections (devices, the caller included) |
 | `GET /api/v1/events` | Live event stream (`?since=<revision>` or `Last-Event-ID`) |
 | `GET /api/v1/competitions` | List competitions |
 | `POST /api/v1/competitions` | Create a competition |
