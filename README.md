@@ -22,6 +22,14 @@ leaderboard.
 
 The app is available in English and German.
 
+## Screenshots
+
+![The Heats page: four heats of a 50 m Freestyle race with swimmers on their lanes](docs/images/heats.png)
+
+![The Results page: leaderboards per age group with places, times and gaps](docs/images/results.png)
+
+(Sample data with made-up names.)
+
 ## Trying it out
 
 Tempo currently builds on Linux (Windows is planned). With the
