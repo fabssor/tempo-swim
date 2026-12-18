@@ -36,6 +36,7 @@ v1::Competition readCompetitionRow(Database& db, const Statement& stmt)
     c.set_location(stmt.columnText(3));
     c.set_revision(stmt.columnInt64(4));
     c.set_started(stmt.columnInt64(5) != 0);
+    c.set_was_started(stmt.columnInt64(6) != 0);
     readAgeGroups(db, c);
     return c;
 }
@@ -57,7 +58,7 @@ void applyFields(const Request& request, v1::Competition& competition)
 
 std::optional<v1::Competition> Store::findCompetition(std::int64_t competitionId)
 {
-    auto stmt = db_.prepare("SELECT id, name, date, location, revision, started FROM competition WHERE id = ?");
+    auto stmt = db_.prepare("SELECT id, name, date, location, revision, started, was_started FROM competition WHERE id = ?");
     stmt.bind(1, competitionId);
     if (!stmt.step()) {
         return std::nullopt;
@@ -77,7 +78,7 @@ v1::Competition Store::requireCompetition(std::int64_t competitionId)
 std::vector<v1::Competition> Store::listCompetitions()
 {
     std::lock_guard lock(mutex_);
-    auto stmt = db_.prepare("SELECT id, name, date, location, revision, started FROM competition ORDER BY date DESC, id DESC");
+    auto stmt = db_.prepare("SELECT id, name, date, location, revision, started, was_started FROM competition ORDER BY date DESC, id DESC");
     std::vector<v1::Competition> result;
     while (stmt.step()) {
         result.push_back(readCompetitionRow(db_, stmt));
@@ -211,13 +212,15 @@ v1::Competition Store::setStarted(std::int64_t competitionId, const v1::SetStart
     return write([&](std::int64_t revision, v1::Event& event) {
         // Back to setup keeps the times; the setup then cannot remove them.
         const auto old = requireCompetition(competitionId);
-        db_.prepare("UPDATE competition SET started = ?, revision = ? WHERE id = ?")
+        db_.prepare("UPDATE competition SET started = ?, was_started = was_started OR ?, revision = ? WHERE id = ?")
             .bind(1, request.started() ? 1 : 0)
-            .bind(2, revision)
-            .bind(3, competitionId)
+            .bind(2, request.started() ? 1 : 0)
+            .bind(3, revision)
+            .bind(4, competitionId)
             .run();
         auto competition = old;
         competition.set_started(request.started());
+        competition.set_was_started(old.was_started() || request.started());
         competition.set_revision(revision);
         writeAudit(revision, context, kEntity, competitionId, request.started() ? "start" : "reopen_setup", &old,
                    &competition);

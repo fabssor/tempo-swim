@@ -36,8 +36,6 @@ Next, in this order (see requirements §5):
      change after it); also refuse it up front when a swimmer with a time would change
      category (client `timesAtStake`, the server rejects it)
    - closing the hosting app asks first while other devices are connected
-   - Times page after "Back to setup": "Resume competition" instead of "Start competition"
-     and the not-started text only before the first start (§5.18)
    - devices and rights (§5.19–22): an optional password set by the host that other
      devices enter when they connect; only the host sees and changes the setup, other devices
      enter times; a screen of connected devices with their metadata, where the host can

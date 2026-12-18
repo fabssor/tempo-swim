@@ -1297,6 +1297,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start it to enter times. This locks the setup.';
 
   @override
+  String get resumeTitle => 'Resume the competition?';
+
+  @override
+  String get resumeAction => 'Resume competition';
+
+  @override
+  String get timesPausedTitle => 'The competition is paused for setup changes';
+
+  @override
+  String get timesPausedMessage =>
+      'Resume it to enter times again. This locks the setup; entered times are kept.';
+
+  @override
   String get timesNoSwimmers =>
       'Nobody is registered yet. Go back to setup to add disciplines and register swimmers.';
 

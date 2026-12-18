@@ -11,13 +11,13 @@ import 'competition_provider.dart';
 /// a confirmation. The one way to do it, from the Times page and from the
 /// lock line of every setup page.
 Future<void> setCompetitionStarted(BuildContext context, WidgetRef ref, Int64 competitionId,
-    {required bool started}) async {
+    {required bool started, bool resume = false}) async {
   final l = context.l10n;
   final ok = await confirm(
     context,
-    title: started ? l.startTitle : l.reopenTitle,
+    title: started ? (resume ? l.resumeTitle : l.startTitle) : l.reopenTitle,
     message: started ? l.startMessage : l.reopenMessage,
-    action: started ? l.startAction : l.reopenAction,
+    action: started ? (resume ? l.resumeAction : l.startAction) : l.reopenAction,
     icon: started ? Icons.play_arrow_outlined : Icons.undo,
     destructive: false,
   );

@@ -20,6 +20,9 @@ message Competition {
   // results can be entered. True once it is running: the setup is locked
   // (see api.proto).
   bool started = 7;
+  // True once the competition has been started at least once; stays true after
+  // going back to setup. Tells "not started yet" from "paused for setup changes".
+  bool was_started = 8;
 }
 
 // Age range in years, both bounds inclusive. A missing bound means open.

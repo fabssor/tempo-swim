@@ -31,6 +31,7 @@ class Competition extends $pb.GeneratedMessage {
     $fixnum.Int64? revision,
     $core.Iterable<AgeGroup>? ageGroups,
     $core.bool? started,
+    $core.bool? wasStarted,
   }) {
     final result = Competition._();
     if (id != null) result.id = id;
@@ -40,6 +41,7 @@ class Competition extends $pb.GeneratedMessage {
     if (revision != null) result.revision = revision;
     if (ageGroups != null) result.ageGroups.addAll(ageGroups);
     if (started != null) result.started = started;
+    if (wasStarted != null) result.wasStarted = wasStarted;
     return result;
   }
 
@@ -64,6 +66,7 @@ class Competition extends $pb.GeneratedMessage {
     ..pPM<AgeGroup>(6, _omitFieldNames ? '' : 'ageGroups',
         subBuilder: AgeGroup.$_createMessage)
     ..aOB(7, _omitFieldNames ? '' : 'started')
+    ..aOB(8, _omitFieldNames ? '' : 'wasStarted')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -153,6 +156,17 @@ class Competition extends $pb.GeneratedMessage {
   $core.bool hasStarted() => $_has(6);
   @$pb.TagNumber(7)
   void clearStarted() => $_clearField(7);
+
+  /// True once the competition has been started at least once; stays true after
+  /// going back to setup. Tells "not started yet" from "paused for setup changes".
+  @$pb.TagNumber(8)
+  $core.bool get wasStarted => $_getBF(7);
+  @$pb.TagNumber(8)
+  set wasStarted($core.bool value) => $_setBool(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasWasStarted() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearWasStarted() => $_clearField(8);
 }
 
 /// Age range in years, both bounds inclusive. A missing bound means open.

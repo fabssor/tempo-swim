@@ -159,23 +159,24 @@ class _TimesTabState extends ConsumerState<TimesTab> {
   }
 
 
-  Future<void> _setStarted({required bool started}) =>
-      setCompetitionStarted(context, ref, widget.competitionId, started: started);
+  Future<void> _setStarted({required bool started, bool resume = false}) =>
+      setCompetitionStarted(context, ref, widget.competitionId, started: started, resume: resume);
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     if (!widget.setup.competition.started) {
+      final paused = widget.setup.competition.wasStarted;
       return SectionPage(
         title: l.tabTimes,
         child: EmptyState(
           icon: Icons.timer_outlined,
-          title: l.timesNotStartedTitle,
-          message: l.timesNotStartedMessage,
+          title: paused ? l.timesPausedTitle : l.timesNotStartedTitle,
+          message: paused ? l.timesPausedMessage : l.timesNotStartedMessage,
           action: FilledButton.icon(
-            onPressed: widget.setup.disciplines.isEmpty ? null : () => _setStarted(started: true),
+            onPressed: widget.setup.disciplines.isEmpty ? null : () => _setStarted(started: true, resume: paused),
             icon: const Icon(Icons.play_arrow),
-            label: Text(l.startAction),
+            label: Text(paused ? l.resumeAction : l.startAction),
           ),
         ),
       );
