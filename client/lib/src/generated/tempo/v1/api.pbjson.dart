@@ -32,6 +32,18 @@ final $typed_data.Uint8List serverInfoDescriptor = $convert.base64Decode(
     '4YAiABKAlSB3ZlcnNpb24SHwoLaW5zdGFuY2VfaWQYAyABKAlSCmluc3RhbmNlSWQSGgoIcmV2'
     'aXNpb24YBCABKANSCHJldmlzaW9u');
 
+@$core.Deprecated('Use connectionCountDescriptor instead')
+const ConnectionCount$json = {
+  '1': 'ConnectionCount',
+  '2': [
+    {'1': 'count', '3': 1, '4': 1, '5': 5, '10': 'count'},
+  ],
+};
+
+/// Descriptor for `ConnectionCount`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List connectionCountDescriptor = $convert
+    .base64Decode('Cg9Db25uZWN0aW9uQ291bnQSFAoFY291bnQYASABKAVSBWNvdW50');
+
 @$core.Deprecated('Use competitionListDescriptor instead')
 const CompetitionList$json = {
   '1': 'CompetitionList',

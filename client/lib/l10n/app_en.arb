@@ -1185,5 +1185,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "closeWithDevicesTitle": "Close for everyone?",
+  "closeWithDevicesMessage": "{count, plural, =1{1 other device is} other{{count} other devices are}} connected to the data on this computer. Closing Tempo ends their connection.",
+  "@closeWithDevicesMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeWithDevicesAction": "Close Tempo"
 }

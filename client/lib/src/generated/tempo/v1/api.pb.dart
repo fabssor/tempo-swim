@@ -117,6 +117,66 @@ class ServerInfo extends $pb.GeneratedMessage {
   void clearRevision() => $_clearField(4);
 }
 
+/// GET /api/v1/connections
+class ConnectionCount extends $pb.GeneratedMessage {
+  factory ConnectionCount({
+    $core.int? count,
+  }) {
+    final result = ConnectionCount._();
+    if (count != null) result.count = count;
+    return result;
+  }
+
+  ConnectionCount._();
+
+  factory ConnectionCount.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ConnectionCount()..mergeFromBuffer(data, registry);
+  factory ConnectionCount.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ConnectionCount()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ConnectionCount',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'tempo.v1'),
+      createEmptyInstance: ConnectionCount.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'count')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConnectionCount clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConnectionCount copyWith(void Function(ConnectionCount) updates) =>
+      super.copyWith((message) => updates(message as ConnectionCount))
+          as ConnectionCount;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ConnectionCount() / ConnectionCount.new instead')
+  static ConnectionCount create() => ConnectionCount._();
+  static $pb.GeneratedMessage $_createMessage() => ConnectionCount._();
+  @$core.override
+  ConnectionCount createEmptyInstance() => ConnectionCount._();
+  @$core.pragma('dart2js:noInline')
+  static ConnectionCount getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ConnectionCount>(
+          ConnectionCount.$_createMessage);
+  static ConnectionCount? _defaultInstance;
+
+  /// Open live event streams, one per connected device, including the caller's
+  /// own. Not a data change, so it has no revision.
+  @$pb.TagNumber(1)
+  $core.int get count => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set count($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCount() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCount() => $_clearField(1);
+}
+
 /// GET /api/v1/competitions
 class CompetitionList extends $pb.GeneratedMessage {
   factory CompetitionList({

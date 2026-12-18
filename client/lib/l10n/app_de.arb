@@ -398,5 +398,8 @@
   "registrationHasResult": "{name} hat eine Zeit in {discipline} und bleibt gemeldet.",
   "scoreboardFullScreen": "Vollbild",
   "scoreboardExitFullScreen": "Vollbild beenden",
-  "disciplineShort": "{distance} {stroke}"
+  "disciplineShort": "{distance} {stroke}",
+  "closeWithDevicesTitle": "Für alle schließen?",
+  "closeWithDevicesMessage": "{count, plural, =1{Ein weiteres Gerät ist} other{{count} weitere Geräte sind}} mit den Daten auf diesem Computer verbunden. Beim Schließen von Tempo wird ihre Verbindung beendet.",
+  "closeWithDevicesAction": "Tempo schließen"
 }

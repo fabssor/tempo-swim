@@ -1,4 +1,4 @@
-// GET /api/v1/info and the live event stream GET /api/v1/events.
+// GET /api/v1/info, GET /api/v1/connections and the live event stream GET /api/v1/events.
 
 #include "api/http_util.h"
 #include "api/route_groups.h"
@@ -41,6 +41,17 @@ void registerServerRoutes(const ServerOptions& options, std::shared_ptr<storage:
                 info.set_instance_id(hub->instanceId());
                 info.set_revision(store->revision());
                 return jsonResponse(info);
+            });
+        },
+        {drogon::Get});
+
+    app.registerHandler(
+        "/api/v1/connections",
+        [hub](const HttpRequestPtr&, Callback&& callback) {
+            respond(callback, [&] {
+                v1::ConnectionCount count;
+                count.set_count(static_cast<int>(hub->subscriberCount()));
+                return jsonResponse(count);
             });
         },
         {drogon::Get});

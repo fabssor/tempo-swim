@@ -22,6 +22,13 @@ message ServerInfo {
   int64 revision = 4;
 }
 
+// GET /api/v1/connections
+message ConnectionCount {
+  // Open live event streams, one per connected device, including the caller's
+  // own. Not a data change, so it has no revision.
+  int32 count = 1;
+}
+
 // GET /api/v1/competitions
 message CompetitionList {
   repeated Competition competitions = 1;

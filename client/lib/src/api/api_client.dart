@@ -60,6 +60,10 @@ class ApiClient {
 
   Future<ServerInfo> getInfo() => _send('GET', 'info', result: ServerInfo());
 
+  /// Number of devices with an open live connection, this one included.
+  Future<int> getConnectionCount() async =>
+      (await _send('GET', 'connections', result: ConnectionCount())).count;
+
   // --- Competitions ---
 
   Future<List<Competition>> listCompetitions() async =>
