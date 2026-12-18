@@ -54,11 +54,10 @@ Next, in this order (see requirements §5):
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view.
 4. Releases and Windows (the pipeline is built, see docs/development.md): `ci.yml`,
-   `windows.yml` (server builds and its tests pass on MSVC), `mobile.yml` are green on GitHub.
-   Open:
+   `windows.yml` (server builds and its tests pass on MSVC), `windows-client.yml` (client builds)
+   and `mobile.yml` are green on GitHub. Open:
    - first release: `v0.0.1` failed (the Windows server did not build then, so no GitHub
-     release exists); `windows-client.yml` has not finished its first run (the first time
-     `flutter build windows` runs anywhere); then tag `v0.0.2` (the tag must equal the version
+     release exists); tag `v0.0.2` next (the tag must equal the version
      in `pubspec.yaml` and `server/CMakeLists.txt`) and check the release has the Linux tar.gz
      and the Windows zip; the Windows steps of `release.yml` (`scripts/build.ps1`) have never
      run on a runner
