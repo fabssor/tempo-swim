@@ -29,7 +29,7 @@ running-order strip, form buttons disabled until valid, plain errors (`describeE
 `widgets/messages.dart`, technical text behind "Details"), language dropdown with painted
 flags (`widgets/language_dropdown.dart`).
 
-About page (`features/about/`, sidebar entry in `AppShell`, on every page): client version (pubspec, via
+About dialog (`features/about/about_dialog.dart`, opened from the sidebar in `AppShell` like the settings, on every page): client version (pubspec, via
 `package_info_plus`), server version (`ServerInfo.version`), "Report a bug" (GitHub issues) and
 "Contribute" links through `linkOpenerProvider`. Version: one number in `client/pubspec.yaml` and
 `project(... VERSION)` in `server/CMakeLists.txt`, kept equal by `scripts/check.sh`; a release tag `vX.Y.Z`
@@ -86,7 +86,7 @@ Next, in this order (see requirements §5):
    the last result on `main`.
 8. Phones: usable layouts for Android and iOS and mobile polishing (only the start page is
    phone-ready). Tried on the Android 16 emulator (connects to a server on the host through
-   `10.0.2.2`, About page works); found: no safe area (the language dropdown and the sidebar
+   `10.0.2.2`, About dialog works); found: no safe area (the language dropdown and the sidebar
    logo sit under the status bar, so handle system bars/edge-to-edge), the "TEMPO" logo wraps
    to "TEMP/O" in the icon-only sidebar, and the sidebar is always a rail beside the page
    (a bottom bar or drawer would suit phones better). Then signing and store release (the skeleton and `build-mobile.yml` exist, see

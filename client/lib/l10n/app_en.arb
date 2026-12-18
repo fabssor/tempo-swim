@@ -1211,7 +1211,6 @@
   },
   "closeWithDevicesAction": "Close Tempo",
   "aboutTitle": "About",
-  "aboutSubtitle": "Version, bug reports and how to contribute",
   "aboutVersions": "Versions",
   "aboutClient": "This app",
   "aboutServer": "Server",
@@ -1232,6 +1231,5 @@
         "type": "String"
       }
     }
-  },
-  "aboutBack": "Back"
+  }
 }

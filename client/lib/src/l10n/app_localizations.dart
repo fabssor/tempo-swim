@@ -2555,12 +2555,6 @@ abstract class AppLocalizations {
   /// **'About'**
   String get aboutTitle;
 
-  /// No description provided for @aboutSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Version, bug reports and how to contribute'**
-  String get aboutSubtitle;
-
   /// No description provided for @aboutVersions.
   ///
   /// In en, this message translates to:
@@ -2644,12 +2638,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open {url}. Copy the address into a browser.'**
   String aboutOpenFailed(String url);
-
-  /// No description provided for @aboutBack.
-  ///
-  /// In en, this message translates to:
-  /// **'Back'**
-  String get aboutBack;
 }
 
 class _AppLocalizationsDelegate

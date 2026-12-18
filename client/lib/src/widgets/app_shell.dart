@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../connection/local_server.dart';
 import '../connection/server_connection.dart';
-import '../features/about/about_page.dart';
+import '../features/about/about_dialog.dart';
 import '../features/settings/settings_dialog.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -57,7 +57,6 @@ class AppShell extends StatelessWidget {
     this.back,
     required this.entries,
     required this.body,
-    this.showAbout = true,
   });
 
   static const sidebarWidth = 248.0;
@@ -75,9 +74,6 @@ class AppShell extends StatelessWidget {
 
   final Widget body;
 
-  /// The "About" entry at the bottom of the sidebar (not on the About page).
-  final bool showAbout;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -87,7 +83,7 @@ class AppShell extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Sidebar(compact: compact, head: head, back: back, entries: entries, showAbout: showAbout),
+          _Sidebar(compact: compact, head: head, back: back, entries: entries),
           Expanded(child: Scaffold(body: body)),
         ],
       ),
@@ -96,13 +92,12 @@ class AppShell extends StatelessWidget {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.compact, this.head, this.back, required this.entries, required this.showAbout});
+  const _Sidebar({required this.compact, this.head, this.back, required this.entries});
 
   final bool compact;
   final SidebarHead? head;
   final SidebarEntry? back;
   final List<SidebarEntry> entries;
-  final bool showAbout;
 
   @override
   Widget build(BuildContext context) {
@@ -147,14 +142,14 @@ class _Sidebar extends StatelessWidget {
               // so that every entry fits on a laptop screen.
               if (compact) ...[
                 const SizedBox(height: Space.s),
-                if (showAbout) _SidebarButton(compact: compact, entry: _aboutEntry(context)),
+                _SidebarButton(compact: compact, entry: _aboutEntry(context)),
                 _SidebarButton(
                   compact: compact,
                   entry: SidebarEntry(icon: Icons.settings_outlined, label: context.l10n.settingsTitle, onTap: () => _openSettings(context)),
                 ),
               ],
               Divider(height: Space.m, color: colors.divider),
-              _ConnectionFooter(compact: compact, showAbout: showAbout),
+              _ConnectionFooter(compact: compact),
             ],
           ),
         ),
@@ -166,8 +161,11 @@ class _Sidebar extends StatelessWidget {
 SidebarEntry _aboutEntry(BuildContext context) => SidebarEntry(
       icon: Icons.info_outline,
       label: context.l10n.aboutTitle,
-      onTap: () => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const AboutPage())),
+      onTap: () => _openAbout(context),
     );
+
+void _openAbout(BuildContext context) =>
+    showDialog<void>(context: context, builder: (_) => const TempoAboutDialog());
 
 void _openSettings(BuildContext context) =>
     showDialog<void>(context: context, builder: (_) => const SettingsDialog());
@@ -328,10 +326,9 @@ final networkAddressesProvider = FutureProvider.autoDispose<List<String>>((ref) 
 
 /// Bottom of the sidebar: live status, where the data is, and leaving it.
 class _ConnectionFooter extends ConsumerWidget {
-  const _ConnectionFooter({required this.compact, required this.showAbout});
+  const _ConnectionFooter({required this.compact});
 
   final bool compact;
-  final bool showAbout;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -382,13 +379,12 @@ class _ConnectionFooter extends ConsumerWidget {
           Row(
             children: [
               Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: first)),
-              if (showAbout)
-                IconButton(
-                  tooltip: l.aboutTitle,
-                  color: colors.text,
-                  icon: const Icon(Icons.info_outline, size: 20),
-                  onPressed: () => _aboutEntry(context).onTap(),
-                ),
+              IconButton(
+                tooltip: l.aboutTitle,
+                color: colors.text,
+                icon: const Icon(Icons.info_outline, size: 20),
+                onPressed: () => _openAbout(context),
+              ),
               IconButton(
                 tooltip: l.settingsTitle,
                 color: colors.text,

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tempo_client/src/connection/server_connection.dart';
-import 'package:tempo_client/src/features/about/about_page.dart';
+import 'package:tempo_client/src/features/about/about_dialog.dart';
 import 'package:tempo_client/src/features/about/about_providers.dart';
 import 'package:tempo_client/src/generated/tempo/v1/api.pb.dart';
 import 'package:tempo_client/src/theme/app_theme.dart';
@@ -58,10 +58,18 @@ Future<FakeOpener> pumpAbout(
       child: MaterialApp(
         localizationsDelegates: localizationsDelegates,
         theme: AppTheme.light(),
-        home: const AboutPage(),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(context: context, builder: (_) => const TempoAboutDialog()),
+              child: const Text('open'),
+            ),
+          ),
+        ),
       ),
     ),
   );
+  await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   return opener;
 }
@@ -111,7 +119,7 @@ void main() {
     expect(find.textContaining('Could not open'), findsOneWidget);
   });
 
-  testWidgets('the sidebar of every page leads to the About page', (
+  testWidgets('the sidebar of every page opens the About dialog', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -134,7 +142,7 @@ void main() {
     await tester.tap(find.byTooltip('About'));
     await tester.pumpAndSettle();
     expect(find.text('Report a bug'), findsOneWidget);
-    await tester.tap(find.text('Back'));
+    await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     expect(find.text('Report a bug'), findsNothing);
   });

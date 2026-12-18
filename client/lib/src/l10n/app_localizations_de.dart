@@ -1618,9 +1618,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutTitle => 'Info';
 
   @override
-  String get aboutSubtitle => 'Version, Fehler melden und mitmachen';
-
-  @override
   String get aboutVersions => 'Versionen';
 
   @override
@@ -1667,7 +1664,4 @@ class AppLocalizationsDe extends AppLocalizations {
   String aboutOpenFailed(String url) {
     return '$url konnte nicht geöffnet werden. Kopiere die Adresse in einen Browser.';
   }
-
-  @override
-  String get aboutBack => 'Zurück';
 }
