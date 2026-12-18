@@ -91,6 +91,11 @@ Next, in this order (see requirements §5):
    to "TEMP/O" in the icon-only sidebar, and the sidebar is always a rail beside the page
    (a bottom bar or drawer would suit phones better). Then signing and store release (the skeleton and `build-mobile.yml` exist, see
    docs/development.md; the workflow has never run).
+   Bug (found 2026-12-18, not fixed yet): the links in the About dialog ("Report a bug",
+   "Contribute", `LinkOpener` in `features/about/about_providers.dart`) cannot be opened.
+   Find out on which platform (Linux needs `xdg-open`, which is missing on this WSL; Android
+   11+ may need a `<queries>` entry for `https` VIEW in `AndroidManifest.xml`), fix it, and
+   make the dialog's fallback (the address to copy) work everywhere.
 9. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 
