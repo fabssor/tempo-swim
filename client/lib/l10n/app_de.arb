@@ -345,6 +345,8 @@
   "disciplineHasTimes": "Die Disziplin hat Zeiten: Sie kann nicht gelöscht und Strecke und Lage können nicht geändert werden.",
   "lanesLostTitle": "Schwimmer aus ihren Läufen nehmen?",
   "lanesLostMessage": "{count, plural, =1{1 Schwimmer verliert seine Bahn} other{{count} Schwimmer verlieren ihre Bahn}} in den Läufen. Danach neu einteilen oder neu auslosen.",
+  "competitionYearLocked": "Das Jahr des Datums kann nicht geändert werden, solange der Wettkampf gestartet ist: Das Alter der Schwimmer und damit ihre Wertungsklasse würde sich ändern.",
+  "competitionYearTimes": "Ein anderes Jahr ändert die Wertungsklasse von Schwimmern, die schon eine Zeit haben: {names}. Ihre Zeiten bleiben erhalten, deshalb behält das Datum sein Jahr.",
   "lanesLostAction": "Weiter",
   "disciplineChangeTitle": "Disziplin ändern?",
   "disciplineChangeRace": "{count, plural, =1{1 Schwimmer ist} other{{count} Schwimmer sind}} dafür gemeldet und schwimmen die geänderte Strecke.",

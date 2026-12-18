@@ -1,7 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/age_groups.dart';
 import '../../domain/dates.dart';
+import '../../domain/heats.dart';
+import '../../domain/participants.dart';
+import '../competition/competition_provider.dart';
+import '../heats/heats_provider.dart';
+import '../participants/participants_provider.dart';
+import '../results/results_provider.dart';
 import '../../l10n/l10n.dart';
 import '../../generated/tempo/v1/competition.pb.dart';
 import '../../theme/app_theme.dart';
@@ -37,20 +44,73 @@ class CompetitionsPage extends ConsumerWidget {
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, Competition c) async {
-    final input = await showDialog<CompetitionInput>(
-      context: context,
-      builder: (_) => CompetitionDialog(
-          initial: CompetitionInput(name: c.name, date: c.date, location: c.location),
-          onDelete: () => _delete(context, ref, c)),
-    );
-    if (input == null) return;
-    try {
-      await ref
-          .read(competitionsProvider.notifier)
-          .updateDetails(c.id, name: input.name, date: input.date, location: input.location);
-    } catch (e) {
-      if (context.mounted) showError(context, context.l10n.errorSaveCompetition, e);
+    var initial = CompetitionInput(name: c.name, date: c.date, location: c.location);
+    while (true) {
+      if (!context.mounted) return;
+      final input = await showDialog<CompetitionInput>(
+        context: context,
+        builder: (_) => CompetitionDialog(initial: initial, onDelete: () => _delete(context, ref, c)),
+      );
+      if (input == null || !context.mounted) return;
+      final l = context.l10n;
+      try {
+        switch (await _checkDate(ref, c, input.date)) {
+          case _Refused(:final message):
+            // Plain reason, then the dialog again with what was entered.
+            showError(context, l.errorSaveCompetition, message(l));
+            initial = input;
+            continue;
+          case _LanesLost(:final count):
+            if (!context.mounted ||
+                !await confirm(context,
+                    title: l.lanesLostTitle,
+                    message: l.lanesLostMessage(count),
+                    action: l.actionSave,
+                    icon: Icons.edit_outlined)) {
+              return;
+            }
+          case _Fine():
+        }
+        await ref
+            .read(competitionsProvider.notifier)
+            .updateDetails(c.id, name: input.name, date: input.date, location: input.location);
+        return;
+      } catch (e) {
+        if (context.mounted) showError(context, l.errorSaveCompetition, e);
+        return;
+      }
     }
+  }
+
+  /// What a changed [date] does to the setup. Only a changed year matters
+  /// (ages, so categories, depend on it); the server decides the same way.
+  Future<_DateCheck> _checkDate(WidgetRef ref, Competition c, String date) async {
+    final changed = c.deepCopy()..date = date;
+    if (referenceYear(changed) == referenceYear(c)) return const _Fine();
+    if (c.started) return _Refused((l) => l.competitionYearLocked);
+    final setup = await ref.read(competitionProvider(c.id).future);
+    final participants = (await ref.read(rosterProvider(c.id).future)).participants;
+    final heats = await ref.read(heatsProvider(c.id).future);
+    final results = await ref.read(resultsProvider(c.id).future);
+    final stake = timesAtStake(
+      before: setup.competition,
+      after: changed,
+      participants: participants,
+      disciplines: setup.disciplines,
+      heatsOf: heats.of,
+      hasTime: results.has,
+    );
+    if (stake.isNotEmpty) {
+      final names = stake.map(fullName).join(', ');
+      return _Refused((l) => l.competitionYearTimes(names));
+    }
+    final lost = lanesLost(
+      competition: changed,
+      disciplines: setup.disciplines,
+      participants: participants,
+      heatsOf: heats.of,
+    );
+    return lost > 0 ? _LanesLost(lost) : const _Fine();
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref, Competition c) async {
@@ -168,4 +228,25 @@ class CompetitionsPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+sealed class _DateCheck {
+  const _DateCheck();
+}
+
+class _Fine extends _DateCheck {
+  const _Fine();
+}
+
+/// The change is refused; [message] is the plain reason.
+class _Refused extends _DateCheck {
+  const _Refused(this.message);
+
+  final String Function(AppLocalizations l) message;
+}
+
+class _LanesLost extends _DateCheck {
+  const _LanesLost(this.count);
+
+  final int count;
 }

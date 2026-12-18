@@ -1359,6 +1359,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get competitionYearLocked =>
+      'Das Jahr des Datums kann nicht geändert werden, solange der Wettkampf gestartet ist: Das Alter der Schwimmer und damit ihre Wertungsklasse würde sich ändern.';
+
+  @override
+  String competitionYearTimes(String names) {
+    return 'Ein anderes Jahr ändert die Wertungsklasse von Schwimmern, die schon eine Zeit haben: $names. Ihre Zeiten bleiben erhalten, deshalb behält das Datum sein Jahr.';
+  }
+
+  @override
   String get lanesLostAction => 'Weiter';
 
   @override

@@ -198,7 +198,9 @@ times can be entered. *(all enforced by the server, in the transaction of the ch
     changes every swimmer's age and so possibly their category. Before the start the dialog
     first says how many swimmers would lose their lane and asks for confirmation, like the
     age group and registration changes do (the server trims the heats in the same write).
-    After the start the dialog does not allow a changed year (the server rejects it).
+    After the start the dialog does not allow a changed year (the server rejects it), and
+    neither does it when a swimmer with a time would change category; both are refused
+    with a plain message and the dialog opens again with what was entered. *(done)*
 17. **Complete the locking (decided 2026-12-17):** started = the whole setup locked; only
     Back to setup unlocks it, also with times, and then no times can be entered; times are
     never lost in the setup. The rules are in §4.5. *(done)*
