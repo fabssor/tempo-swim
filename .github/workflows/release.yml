@@ -13,7 +13,20 @@ env:
   FLUTTER_VERSION: "3.50.3"
 
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the version of client and server
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          client="$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' client/pubspec.yaml)"
+          server="$(sed -n 's/^project(tempo_server VERSION \([0-9.]*\).*/\1/p' server/CMakeLists.txt)"
+          echo "tag=$tag client=$client server=$server"
+          [[ "$tag" == "$client" && "$tag" == "$server" ]] || { echo "::error::tag $GITHUB_REF_NAME does not match client ($client) and server ($server)"; exit 1; }
+
   linux:
+    needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -55,6 +68,7 @@ jobs:
           path: tempo-*-linux-x64.tar.gz
 
   windows:
+    needs: version
     runs-on: windows-2022
     timeout-minutes: 120
     steps:
@@ -66,45 +80,28 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Build client
-        shell: bash
-        run: cd client && flutter pub get && flutter build windows --release
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Local\vcpkg\archives
+          key: vcpkg-${{ runner.os }}-${{ hashFiles('scripts/build.ps1', 'server/CMakeLists.txt') }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-
 
-      # TODO(windows-server): this server build is a standard guess (MSVC + Ninja, protobuf
-      # and sqlite3 from vcpkg, Drogon via FetchContent). It depends on the Windows
-      # portability work of the separate branch (CMake changes, scripts). Adjust the
-      # vcpkg packages, triplet and CMake options here once that has landed, and check
-      # the step actually runs: it has never been run.
+      # cl.exe and Ninja must be on PATH for the server build.
       - uses: ilammy/msvc-dev-cmd@v1
         with:
           arch: x64
 
-      - name: Install server dependencies (vcpkg)
-        shell: bash
-        run: |
-          "$VCPKG_INSTALLATION_ROOT/vcpkg.exe" install \
-            protobuf:x64-windows-static sqlite3:x64-windows-static \
-            jsoncpp:x64-windows-static zlib:x64-windows-static \
-            openssl:x64-windows-static
+      # Builds tempo_server.exe (vcpkg x64-windows-static + Drogon via FetchContent) and the
+      # client, and packages both into dist\windows. Never run on a runner yet.
+      - name: Build client and server
+        shell: pwsh
+        run: scripts/build.ps1 -NoTests -Vcpkg $env:VCPKG_INSTALLATION_ROOT
 
-      - name: Build server
-        shell: bash
-        run: |
-          cmake -S server -B server/build-release -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DTEMPO_BUILD_TESTS=OFF \
-            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" \
-            -DVCPKG_TARGET_TRIPLET=x64-windows-static
-          cmake --build server/build-release
-
-      # tempo_server.exe ships next to the client (CLAUDE.md "Next" item 3).
       - name: Package
         shell: bash
-        run: |
-          mkdir -p dist/windows
-          cp -r client/build/windows/x64/runner/Release/. dist/windows/
-          cp server/build-release/tempo_server.exe dist/windows/
-          7z a "tempo-${GITHUB_REF_NAME}-windows-x64.zip" ./dist/windows/*
+        run: 7z a "tempo-${GITHUB_REF_NAME}-windows-x64.zip" ./dist/windows/*
 
       - uses: actions/upload-artifact@v4
         with:

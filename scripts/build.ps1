@@ -5,12 +5,14 @@
 #   scripts\build.ps1                 Release build of server and client -> dist\windows\
 #   scripts\build.ps1 -What server    only the server (server\build-win\tempo_server.exe)
 #   scripts\build.ps1 -Vcpkg C:\vcpkg use this vcpkg (default: $env:VCPKG_ROOT, else cloned to .vcpkg)
+#   scripts\build.ps1 -NoTests        do not build tempo_tests (release builds)
 #
 # Result: dist\windows\ with TEMPO.exe, its DLLs and data\ and tempo_server.exe in the
 # same folder (the client looks for the server next to itself).
 param(
   [ValidateSet('all', 'server', 'client')][string]$What = 'all',
-  [string]$Vcpkg = $env:VCPKG_ROOT
+  [string]$Vcpkg = $env:VCPKG_ROOT,
+  [switch]$NoTests
 )
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
@@ -37,8 +39,9 @@ if ($What -ne 'client') {
 
   $build = Join-Path $Root 'server\build-win'
   Step 'Building server (Release)'
+  $testFlag = if ($NoTests) { '-DTEMPO_BUILD_TESTS=OFF' } else { '-DTEMPO_BUILD_TESTS=ON' }
   Run cmake @('-S', (Join-Path $Root 'server'), '-B', $build, '-G', 'Ninja',
-    '-DCMAKE_BUILD_TYPE=Release',
+    '-DCMAKE_BUILD_TYPE=Release', $testFlag,
     "-DCMAKE_TOOLCHAIN_FILE=$Vcpkg\scripts\buildsystems\vcpkg.cmake",
     "-DVCPKG_TARGET_TRIPLET=$triplet",
     '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded')
