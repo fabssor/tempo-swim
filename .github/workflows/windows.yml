@@ -35,6 +35,17 @@ jobs:
         shell: pwsh
         run: scripts/build.ps1 -What server -Vcpkg $env:VCPKG_INSTALLATION_ROOT
 
+      # On failure the beginning of the output is also published as an annotation, which can be
+      # read through the API without logging in (job logs cannot).
       - name: Unit tests
         shell: pwsh
-        run: server\build-win\tempo_tests.exe
+        run: |
+          $out = (& server\build-win\tempo_tests.exe 2>&1 | Out-String)
+          $code = $LASTEXITCODE
+          Write-Host $out
+          if ($code -ne 0) {
+            $msg = $out.Substring(0, [Math]::Min(6000, $out.Length))
+            $msg = $msg.Replace('%', '%25').Replace("`r", '').Replace("`n", '%0A')
+            Write-Host "::error title=tempo_tests failed ($code)::$msg"
+            exit $code
+          }
