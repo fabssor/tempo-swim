@@ -54,7 +54,10 @@ Next, in this order (see requirements §5):
    `release.yml` builds client and server for Linux and Windows on a `v*` tag and creates the
    GitHub release). Open: watch the first runs and fix them; the Windows steps of
    `release.yml` call `scripts/build.ps1` and have never run on a runner.
-5. Last: encrypted communication between the devices (today plain HTTP on the local
+5. Performance tests (requirements §7, Testing): benchmarks of server and client that track
+   how a change affects speed (no required targets), run by the pipeline and compared with
+   the last result on `main`.
+6. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 
 ## Commands

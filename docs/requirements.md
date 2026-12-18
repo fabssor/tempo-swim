@@ -292,8 +292,26 @@ All connected clients see changes **live**.
   - a burst of random concurrent changes from all clients ends in the same state on every
     client.
 
+- **Performance tests** *(open)*: benchmarks that measure the speed of server and client.
+  They set no required targets; their purpose is to show when a change makes something
+  noticeably slower. They run in the pipeline and each result is compared with the last one
+  on `main`.
+  - Server: a large synthetic competition (many swimmers, registrations and heats) in a
+    scratch database; the duration of typical REST reads and writes, a burst of writes,
+    event fan-out to many connected clients (SSE), start-up and loading of the whole
+    competition.
+  - Client: building and ranking the larger data sets (results and leaderboards in
+    `domain/results.dart`, heat seeding), and frame times of the heavy pages (Heats,
+    Times, Results) in a widget benchmark.
+  - Results are stored per run (JSON, kept as a pipeline artifact) and shown in the run
+    summary with the change against `main`. Shared CI machines are noisy, so compare
+    medians of several runs, report every change, and fail the check only for a large
+    slowdown (the limit is decided when the tests exist). The tests also run locally, e.g.
+    `scripts/perf.sh`, without failing.
+
 ### Continuous integration and releases *(open)*
 - **Checks**: GitHub Actions run `scripts/check.sh` on every push and pull request.
+  The performance tests run there too (see Testing).
 - **Releases from tags**: pushing a version tag (e.g. `v1.0.0`) builds the client and the
   server for Linux and Windows and creates a GitHub release for that tag with the builds
   attached. No release is created by hand; creating the tag is the only step.
