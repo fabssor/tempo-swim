@@ -1523,6 +1523,12 @@ abstract class AppLocalizations {
   /// **'Keep the competition on this computer, or join one that runs elsewhere on the network.'**
   String get connectIntro;
 
+  /// No description provided for @connectIntroRemoteOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a competition that runs on a computer elsewhere on the network.'**
+  String get connectIntroRemoteOnly;
+
   /// No description provided for @connectModeLocal.
   ///
   /// In en, this message translates to:

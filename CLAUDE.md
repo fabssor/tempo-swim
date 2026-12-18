@@ -34,6 +34,10 @@ About page (`features/about/`, sidebar entry in `AppShell`, on every page): clie
 "Contribute" links through `linkOpenerProvider`. Version: one number in `client/pubspec.yaml` and
 `project(... VERSION)` in `server/CMakeLists.txt`, kept equal by `scripts/check.sh`; a release tag `vX.Y.Z`
 must match it.
+Android and iOS skeleton: `client/android`, `client/ios`, `.github/workflows/mobile.yml`. Phones
+only connect to a server (`canHostServerProvider`, `connection/platform_support.dart`; the start
+page shows only "Connect to server"); never use `dart:io` Process or `window_manager` outside
+that check. Debug APK builds locally; iOS needs a Mac (never built).
 
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements §5:
@@ -61,7 +65,10 @@ Next, in this order (see requirements §5):
 6. Performance tests (requirements §7, Testing): benchmarks of server and client that track
    how a change affects speed (no required targets), run by the pipeline and compared with
    the last result on `main`.
-7. Last: encrypted communication between the devices (today plain HTTP on the local
+7. Phones: usable layouts for Android and iOS and mobile polishing (only the start page is
+   phone-ready), then signing and store release (the skeleton and `mobile.yml` exist, see
+   docs/development.md; the workflow has never run).
+8. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 
 ## Commands

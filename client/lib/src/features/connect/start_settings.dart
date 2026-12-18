@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../connection/local_server.dart';
+import '../../connection/platform_support.dart';
 
 enum StartMode { local, remote }
 
@@ -77,5 +78,7 @@ class StartSettingsStore {
 final startSettingsStoreProvider = Provider<StartSettingsStore>((ref) => const StartSettingsStore());
 
 /// Whether this client can open data on this computer, and with which server
-/// program. Null on the web and in builds without the server. Replaced in tests.
-final serverBinaryProvider = Provider<String?>((ref) => kIsWeb ? null : findServerBinary());
+/// program. Null on the web, on phones (see [canHostServerProvider]) and in builds
+/// without the server. Replaced in tests.
+final serverBinaryProvider =
+    Provider<String?>((ref) => ref.watch(canHostServerProvider) ? findServerBinary() : null);

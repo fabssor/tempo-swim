@@ -691,6 +691,7 @@
   "connectOpenFailed": "Could not open the data",
   "connectFailed": "Could not connect",
   "connectIntro": "Keep the competition on this computer, or join one that runs elsewhere on the network.",
+  "connectIntroRemoteOnly": "Join a competition that runs on a computer elsewhere on the network.",
   "connectModeLocal": "On this computer",
   "connectModeRemote": "Connect to server",
   "connectLocalTitle": "Data on this computer",

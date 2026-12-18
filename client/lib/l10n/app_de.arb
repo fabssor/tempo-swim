@@ -238,6 +238,7 @@
   "connectOpenFailed": "Die Daten konnten nicht geöffnet werden",
   "connectFailed": "Verbindung fehlgeschlagen",
   "connectIntro": "Den Wettkampf auf diesem Computer führen oder einem Wettkampf beitreten, der woanders im Netzwerk läuft.",
+  "connectIntroRemoteOnly": "Einem Wettkampf beitreten, der auf einem Computer im Netzwerk läuft.",
   "connectModeLocal": "Auf diesem Computer",
   "connectModeRemote": "Mit Server verbinden",
   "connectLocalTitle": "Daten auf diesem Computer",
