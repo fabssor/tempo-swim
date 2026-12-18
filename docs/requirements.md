@@ -292,6 +292,21 @@ All connected clients see changes **live**.
   - a burst of random concurrent changes from all clients ends in the same state on every
     client.
 
+- **Static analysis and code style** *(open)*: what exists today is `flutter analyze` with
+  the default `flutter_lints` and the server's compiler warnings (`-Wall -Wextra
+  -Wpedantic`, `/W4` on MSVC). To add, in `scripts/check.sh` and the pipeline, so one
+  command checks everything:
+  - Dart: a stricter `analysis_options.yaml` (strict language modes and a chosen set of
+    extra lints), `dart format --set-exit-if-changed`, a check for unused code, files and
+    dependencies.
+  - C++: `clang-format` with a checked-in `.clang-format`, `clang-tidy` (bug-prone,
+    performance and modernize checks, tuned so it stays quiet) and `cppcheck`; warnings as
+    errors in the pipeline (`-Werror`); unit tests also under AddressSanitizer and
+    UndefinedBehaviorSanitizer (and ThreadSanitizer for the event hub) in a separate
+    pipeline job.
+  - Both: a scan of dependencies for known vulnerabilities, and optionally GitHub CodeQL.
+  New findings are fixed or explicitly suppressed with a reason; existing ones are cleaned
+  up first so the checks can start green.
 - **Performance tests** *(open)*: benchmarks that measure the speed of server and client.
   They set no required targets; their purpose is to show when a change makes something
   noticeably slower. They run in the pipeline and each result is compared with the last one
