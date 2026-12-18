@@ -58,10 +58,15 @@ Next, in this order (see requirements §5):
    with the default `flutter_lints` and the compiler warnings of the server
    (`-Wall -Wextra -Wpedantic`). Add the stricter checks for Dart and C++, in
    `scripts/check.sh` and the pipeline.
-6. Performance tests (requirements §7, Testing): benchmarks of server and client that track
+6. Licence audit of all dependencies (requirements §7, Testing): list every library, font and
+   asset we use or ship (Dart packages, C++ libraries incl. Drogon and the vcpkg packages,
+   Flutter plugins) with its licence, make sure all are permissive (MIT, BSD, Apache-2.0,
+   zlib, OFL for fonts), replace or flag any copyleft one, keep a third-party notices file
+   for the releases, and check new dependencies automatically in the pipeline.
+7. Performance tests (requirements §7, Testing): benchmarks of server and client that track
    how a change affects speed (no required targets), run by the pipeline and compared with
    the last result on `main`.
-7. Last: encrypted communication between the devices (today plain HTTP on the local
+8. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 
 ## Commands
