@@ -29,6 +29,12 @@ running-order strip, form buttons disabled until valid, plain errors (`describeE
 `widgets/messages.dart`, technical text behind "Details"), language dropdown with painted
 flags (`widgets/language_dropdown.dart`).
 
+About page (`features/about/`, sidebar entry in `AppShell`, on every page): client version (pubspec, via
+`package_info_plus`), server version (`ServerInfo.version`), "Report a bug" (GitHub issues) and
+"Contribute" links through `linkOpenerProvider`. Version: one number in `client/pubspec.yaml` and
+`project(... VERSION)` in `server/CMakeLists.txt`, kept equal by `scripts/check.sh`; a release tag `vX.Y.Z`
+must match it.
+
 Next, in this order (see requirements §5):
 1. Usability, the open points in requirements §5:
    - devices and rights (§5.19–22): an optional password set by the host that other
