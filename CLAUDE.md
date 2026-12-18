@@ -68,6 +68,10 @@ Next, in this order (see requirements §5):
    - `ilammy/msvc-dev-cmd@v1` still runs on Node 20 (warning on every Windows run): replace
      it if upstream does not update
    - mobile builds as release assets (APK), signing and store publishing (item 8)
+   - open questions for the owner (asked, not answered yet): should release notes be written
+     from the commits or a change log file (today GitHub generates them from the pull requests
+     and commits, `--generate-notes`), and should the stale `v0.0.1` tag be deleted (it exists
+     on GitHub without a release; left alone for now)
 5. Static analysis and code style (requirements §7, Testing): today only `flutter analyze`
    with the default `flutter_lints` and the compiler warnings of the server
    (`-Wall -Wextra -Wpedantic`). Add the stricter checks for Dart and C++, in
