@@ -49,12 +49,11 @@ Next, in this order (see requirements §5):
 3. Printing/PDF on the client, change log view. Windows build: written (`scripts/build.ps1`, CMake
    for MSVC/vcpkg, UTF-8 arguments in `main.cpp`) but untested on Windows; first run on a
    Windows machine will need fixes.
-4. GitHub pipeline (none yet, no `.github/`): Actions that run `scripts/check.sh` on every
-   push and pull request (server without warnings, `tempo_tests`, `flutter analyze`,
-   `flutter test`, integration tests). Releases come from tags: pushing a version tag
-   (e.g. `v1.0.0`) builds the client and server for Linux and Windows and creates the
-   GitHub release with the builds attached (requirements §7). Cache the Drogon build and
-   Flutter.
+4. GitHub pipeline: written in `.github/workflows/` but never run yet (`ci.yml` runs
+   `scripts/check.sh` on every push and pull request, Drogon build and Flutter cached;
+   `release.yml` builds client and server for Linux and Windows on a `v*` tag and creates the
+   GitHub release). Open: watch the first runs and fix them; the Windows steps of
+   `release.yml` call `scripts/build.ps1` and have never run on a runner.
 5. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 
