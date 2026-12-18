@@ -71,7 +71,11 @@ Next, in this order (see requirements §5):
    how a change affects speed (no required targets), run by the pipeline and compared with
    the last result on `main`.
 8. Phones: usable layouts for Android and iOS and mobile polishing (only the start page is
-   phone-ready), then signing and store release (the skeleton and `mobile.yml` exist, see
+   phone-ready). Tried on the Android 16 emulator (connects to a server on the host through
+   `10.0.2.2`, About page works); found: no safe area (the language dropdown and the sidebar
+   logo sit under the status bar, so handle system bars/edge-to-edge), the "TEMPO" logo wraps
+   to "TEMP/O" in the icon-only sidebar, and the sidebar is always a rail beside the page
+   (a bottom bar or drawer would suit phones better). Then signing and store release (the skeleton and `mobile.yml` exist, see
    docs/development.md; the workflow has never run).
 9. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
