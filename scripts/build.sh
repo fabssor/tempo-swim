@@ -49,6 +49,7 @@ if [[ $release -eq 1 && $what == all ]]; then
   strip "$dist/tempo_server"
   echo "Done: $dist"
 else
-  [[ $what != client ]] && echo "Server: $server_build/tempo_server"
-  [[ $what != server ]] && echo "Client: $bundle/"
+  # "if", not "&&": a false test as the last command would make the script exit 1.
+  if [[ $what != client ]]; then echo "Server: $server_build/tempo_server"; fi
+  if [[ $what != server ]]; then echo "Client: $bundle/"; fi
 fi
