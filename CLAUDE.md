@@ -49,12 +49,11 @@ Next, in this order (see requirements §5):
 2. Multi-device integration test (requirements §7, Testing).
 3. Printing/PDF on the client, change log view, Windows build of the server (and ship
    `tempo_server.exe` next to the client).
-4. GitHub pipeline (none yet, no `.github/`): Actions that run `scripts/check.sh` on every
-   push and pull request (server without warnings, `tempo_tests`, `flutter analyze`,
-   `flutter test`, integration tests). Releases come from tags: pushing a version tag
-   (e.g. `v1.0.0`) builds the client and server for Linux and Windows and creates the
-   GitHub release with the builds attached (requirements §7). Cache the Drogon build and
-   Flutter.
+4. GitHub pipeline: written in `.github/workflows/` but never run yet (`ci.yml` runs
+   `scripts/check.sh` on every push and pull request, Drogon build and Flutter cached;
+   `release.yml` builds client and server for Linux and Windows on a `v*` tag and creates the
+   GitHub release). Open: watch the first runs and fix them; the Windows server step in
+   `release.yml` (marked TODO) depends on the Windows server build of item 3.
 5. Last: encrypted communication between the devices (today plain HTTP on the local
    network, so the optional password and all data travel readable).
 

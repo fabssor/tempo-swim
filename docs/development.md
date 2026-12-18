@@ -75,3 +75,22 @@ Only add fields with new numbers; never reuse or renumber existing ones.
 Not set up yet. The client builds with `flutter build windows`. For the server the
 plan is CMake with protobuf and SQLite from vcpkg; Drogon is fetched by CMake as on
 Linux.
+
+## GitHub Actions
+
+Workflows are in `.github/workflows/` (written without being run yet; the first runs may
+need fixes).
+
+- `ci.yml`: on every push and pull request, installs the apt packages from "Building on
+  Linux" and Flutter 3.50.3 (pinned in `FLUTTER_VERSION`, change it together with the
+  local Flutter), then runs `scripts/check.sh`. The server build folder (Drogon) and the
+  Flutter/pub caches are cached.
+- `release.yml`: pushing a tag like `v1.0.0` builds client and server for Linux
+  (`scripts/build.sh --release`, tar.gz) and Windows (zip with `tempo_server.exe` next to
+  the client) and creates the GitHub release with both attached:
+
+  ```bash
+  git tag v1.0.0 && git push origin v1.0.0
+  ```
+
+  The Windows server step is marked TODO until the Windows server build is merged.

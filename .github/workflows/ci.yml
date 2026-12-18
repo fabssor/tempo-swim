@@ -1,0 +1,59 @@
+# Runs scripts/check.sh (server build without warnings, tempo_tests, flutter analyze,
+# flutter test, integration tests) on every push and pull request.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Keep in sync with the Flutter version the project is developed with (CLAUDE.md).
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang cmake ninja-build pkg-config git curl \
+            libgtk-3-dev libx11-dev libxi-dev liblzma-dev \
+            protobuf-compiler libprotobuf-dev libsqlite3-dev libjsoncpp-dev \
+            uuid-dev zlib1g-dev libssl-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      # The whole server build folder, so Drogon (FetchContent, ~2 min) is not rebuilt.
+      # Our own sources are newer than the cached objects after checkout, so they are
+      # recompiled and the "no warnings" check still sees them.
+      - name: Cache server build (Drogon)
+        uses: actions/cache@v4
+        with:
+          path: server/build
+          key: server-build-${{ runner.os }}-${{ hashFiles('server/CMakeLists.txt', 'server/cmake/**') }}-${{ hashFiles('protocol/proto/**') }}
+          restore-keys: |
+            server-build-${{ runner.os }}-${{ hashFiles('server/CMakeLists.txt', 'server/cmake/**') }}-
+            server-build-${{ runner.os }}-
+
+      - name: Flutter pub get
+        run: cd client && flutter pub get
+
+      - name: Run all checks
+        run: scripts/check.sh
